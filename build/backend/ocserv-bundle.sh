@@ -123,7 +123,13 @@ fi
 # apk archives. Point pkg-config at our static GnuTLS in /usr/local and force
 # --static so gnutls.pc emits its whole transitive static graph (nettle/gmp/…).
 cd /tmp
-fetch \
+# kernel.org mirrors Debian's source pool and is far more reliable than
+# infradead's own server for CI traffic (the infradead mirrors below have
+# flaked intermittently, see build.sh commit history). Debian's tarball is
+# the unmodified upstream .orig source, so content matches byte-for-byte;
+# only the filename differs (underscore + .orig), hence -O to rename it back.
+fetch -O "ocserv-${OCSERV_VER}.tar.xz" \
+  "https://mirrors.edge.kernel.org/debian/pool/main/o/ocserv/ocserv_${OCSERV_VER}.orig.tar.xz" \
   "https://www.infradead.org/ocserv/download/ocserv-${OCSERV_VER}.tar.xz" \
   "https://ftp.infradead.org/pub/ocserv/ocserv-${OCSERV_VER}.tar.xz"
 tar xf "ocserv-${OCSERV_VER}.tar.xz"
@@ -188,7 +194,10 @@ ls -lh /out/ocserv
 # while musl's resolver is self-contained, so looking up the remote gateway keeps
 # working on a host whose libc we know nothing about.
 cd /tmp
-fetch \
+# Same kernel.org/Debian-mirror-first strategy as the ocserv fetch above: the
+# Debian .orig tarball is the identical unmodified upstream source.
+fetch -O "openconnect-${OPENCONNECT_VER}.tar.gz" \
+  "https://mirrors.edge.kernel.org/debian/pool/main/o/openconnect/openconnect_${OPENCONNECT_VER}.orig.tar.gz" \
   "https://www.infradead.org/openconnect/download/openconnect-${OPENCONNECT_VER}.tar.gz" \
   "https://ftp.infradead.org/pub/openconnect/openconnect-${OPENCONNECT_VER}.tar.gz"
 tar xf "openconnect-${OPENCONNECT_VER}.tar.gz"
