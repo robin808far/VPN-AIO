@@ -46,6 +46,40 @@ VPNC_SCRIPT_REV="${VPNC_SCRIPT_REV:-ce9e961bd0f6b867e1c7c35f78f6fb973f6ff101}"
 
 echo "== ocserv-bundle: arch=$ARCH gnutls=$GNUTLS_VER ocserv=$OCSERV_VER openconnect=$OPENCONNECT_VER =="
 
+# fetch URL... [-O outfile]: try each mirror URL in order, retrying each one a
+# few times with backoff before moving to the next. wget's own --tries only
+# retries the SAME host; it does nothing for a dead mirror and nothing for the
+# transient "connection reset / 000" blips this step sees in CI (observed
+# exit 4/5 straight out of a quiet `wget -q A || wget -q B`, no other mirror
+# fallback, no retry at all — the exact failure this replaces). Kept POSIX sh:
+# no bash arrays, since this script runs under Alpine's /bin/sh.
+fetch() {
+    outfile=""
+    if [ "$1" = "-O" ]; then
+        outfile="$2"
+        shift 2
+    fi
+    for url in "$@"; do
+        attempt=1
+        while [ "$attempt" -le 3 ]; do
+            if [ -n "$outfile" ]; then
+                if wget -q --timeout=30 -O "$outfile" "$url"; then
+                    return 0
+                fi
+            else
+                if wget -q --timeout=30 "$url"; then
+                    return 0
+                fi
+            fi
+            echo "fetch: attempt $attempt failed for $url" >&2
+            attempt=$((attempt + 1))
+            sleep 5
+        done
+    done
+    echo "FATAL: fetch failed for all mirrors/attempts: $*" >&2
+    return 1
+}
+
 # --- toolchain + static deps from Alpine ---------------------------------------
 apk add --no-cache \
     build-base linux-headers pkgconf git wget file xz \
@@ -67,7 +101,7 @@ if [ -f /usr/local/lib/pkgconfig/gnutls.pc ]; then
   echo "== gnutls static already present (cached /usr/local) — skipping build =="
 else
 cd /tmp
-wget -q "https://www.gnupg.org/ftp/gcrypt/gnutls/v${GNUTLS_VER%.*}/gnutls-${GNUTLS_VER}.tar.xz"
+fetch "https://www.gnupg.org/ftp/gcrypt/gnutls/v${GNUTLS_VER%.*}/gnutls-${GNUTLS_VER}.tar.xz"
 tar xf "gnutls-${GNUTLS_VER}.tar.xz"
 cd "gnutls-${GNUTLS_VER}"
 ./configure --prefix=/usr/local \
@@ -89,8 +123,9 @@ fi
 # apk archives. Point pkg-config at our static GnuTLS in /usr/local and force
 # --static so gnutls.pc emits its whole transitive static graph (nettle/gmp/…).
 cd /tmp
-wget -q "https://www.infradead.org/ocserv/download/ocserv-${OCSERV_VER}.tar.xz" \
-  || wget -q "https://ftp.infradead.org/pub/ocserv/ocserv-${OCSERV_VER}.tar.xz"
+fetch \
+  "https://www.infradead.org/ocserv/download/ocserv-${OCSERV_VER}.tar.xz" \
+  "https://ftp.infradead.org/pub/ocserv/ocserv-${OCSERV_VER}.tar.xz"
 tar xf "ocserv-${OCSERV_VER}.tar.xz"
 cd "ocserv-${OCSERV_VER}"
 
@@ -153,8 +188,9 @@ ls -lh /out/ocserv
 # while musl's resolver is self-contained, so looking up the remote gateway keeps
 # working on a host whose libc we know nothing about.
 cd /tmp
-wget -q "https://www.infradead.org/openconnect/download/openconnect-${OPENCONNECT_VER}.tar.gz" \
-  || wget -q "https://ftp.infradead.org/pub/openconnect/openconnect-${OPENCONNECT_VER}.tar.gz"
+fetch \
+  "https://www.infradead.org/openconnect/download/openconnect-${OPENCONNECT_VER}.tar.gz" \
+  "https://ftp.infradead.org/pub/openconnect/openconnect-${OPENCONNECT_VER}.tar.gz"
 tar xf "openconnect-${OPENCONNECT_VER}.tar.gz"
 cd "openconnect-${OPENCONNECT_VER}"
 
@@ -191,7 +227,7 @@ fi
 # decision to this script: without it a session authenticates and carries no
 # traffic. It is a plain POSIX script driving iproute2 (already a host
 # requirement), so it ships as a data file beside the binaries, not compiled in.
-wget -q "https://gitlab.com/openconnect/vpnc-scripts/-/raw/${VPNC_SCRIPT_REV}/vpnc-script" -O /out/vpnc-script
+fetch -O /out/vpnc-script "https://gitlab.com/openconnect/vpnc-scripts/-/raw/${VPNC_SCRIPT_REV}/vpnc-script"
 head -1 /out/vpnc-script | grep -q '^#!' \
     || { echo "FATAL: vpnc-script fetch returned something that is not a script" >&2; exit 1; }
 sh -n /out/vpnc-script || { echo "FATAL: fetched vpnc-script does not parse" >&2; exit 1; }
