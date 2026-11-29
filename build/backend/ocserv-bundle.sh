@@ -38,7 +38,7 @@ set -eu
 
 ARCH="${ARCH:-x86_64}"
 GNUTLS_VER="${GNUTLS_VER:-3.8.13}"     # matches Alpine 3.22's gnutls; source build for the .a
-OCSERV_VER="${OCSERV_VER:-1.3.0}"
+OCSERV_VER="${OCSERV_VER:-1.4.1}"
 OPENCONNECT_VER="${OPENCONNECT_VER:-9.21}"
 # vpnc-scripts has never cut a release, so the client's routing/DNS script is
 # pinned by commit the way a submodule would be. Bump deliberately, not by drift.
