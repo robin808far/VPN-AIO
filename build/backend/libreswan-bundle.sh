@@ -39,7 +39,7 @@ PREFIX=/usr/libexec/vpn-aio/libreswan     # must equal backend.LibreswanBundleRo
 EXECDIR="$PREFIX/libexec/ipsec"
 ARCH="${ARCH:-x86_64}"                    # musl loader arch (amd64 => x86_64)
 LOADER="ld-musl-${ARCH}.so.1"
-LIBRESWAN_VER="${LIBRESWAN_VER:-4.15}"    # pinned; 4.15 is a widely-packaged, musl-friendly stable
+LIBRESWAN_VER="${LIBRESWAN_VER:-5.3.3}"   # pinned; fixes CVE-2026-77205/77206/77207/94453 (was 4.15); does not need NSS ML-KEM (that landed in 5.4+)
 ROOT=/tmp/lswanroot
 # Assemble the tree at its REAL deploy path inside the (disposable) build
 # container, not under a staging root — the launcher wrappers hard-code $PREFIX,
@@ -87,7 +87,7 @@ MAKE_VARS="
     USE_XFRM=true
     INITSYSTEM=sysvinit
     PREFIX=/usr
-    FINALLIBEXECDIR=$EXECDIR
+    LIBEXECDIR=$EXECDIR
     WERROR_CFLAGS=-Wno-error
 "
 # STAGE is overridable so an already-compiled tree can be reused (fast iteration
