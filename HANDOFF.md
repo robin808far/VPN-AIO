@@ -1,8 +1,51 @@
 # HANDOFF
 
-Last updated: 2026-11-28 (state save: v7.1.0 released, five cloudflared bugs fixed and live-tested, OpenVPN endpoint fix in progress)
+Last updated: 2026-11-29 (state save: VPN core version/security review — sing-box 1.14.6 and libreswan 5.3.3 committed; ocserv 1.6.0 builds statically but has RADIUS disabled and no runtime handshake test yet)
 
-## Latest task — v7.1.0 release + live sing-box runtime testing (2026-11-28)
+## Latest task — VPN core version/security review (2026-11-29, in progress)
+
+- User asked to review and update the engines/daemons behind every supported
+  protocol (AnyTLS, TUIC, NaiveProxy, L2TP, IPsec, PPTP, OpenVPN, OpenConnect,
+  SSTP, IKEv2, WireGuard, AmneziaWG, GRE, MTProto, SSH, RADIUS) before starting a
+  new, still-undescribed large feature. Hard constraint: zero risk of breaking
+  the bundled cores, so every bump must pass a full build in a throwaway Alpine
+  container on `sweden` before commit; for ocserv the user additionally requires a
+  **real connection test** (actual OpenConnect handshake, traffic, DTLS/ESP).
+- **Committed, local `main`, not pushed** (base `35601136`): `d759cba5`
+  (sing-box 1.14.5 -> 1.14.6, builder image -> `golang:1.26.11-alpine`),
+  `17326972` (libreswan 4.15 -> 5.3.3, `FINALLIBEXECDIR` -> `LIBEXECDIR`),
+  `2a9e6423` (ocserv 1.3.0 -> 1.4.1).
+- **`2a9e6423` is superseded by user decision**: the target for ocserv is now
+  **1.6.0**, not 1.4.1. `build/backend/ocserv-bundle.sh` is modified but
+  uncommitted with `OCSERV_VER=1.6.0`, the autotools -> meson/ninja switch, and
+  five chained fixes (drop `radcli-dev` + `-Dradius=disabled`; absolute `.a`
+  paths inside `--start-group/--end-group` in `gnutls.pc`/`nettle.pc`/
+  `hogweed.pc`/`liblz4.pc`; `-Dc_link_args='-static -lreadline -lncursesw -ltinfo'`;
+  build only the `openconnect` target instead of `make all`; `LIBS="-llz4"`).
+- **Verified by real build output (3 identical runs):** `ocserv` +
+  `ocserv-worker` (`OpenConnect VPN Server 1.6.0`, GnuTLS 3.8.13) and
+  `openconnect` 9.21 are all `statically linked`; `occtl` and `vpnc-script` are
+  produced. A temporary copy of the script also emitted `ocpasswd` for testing.
+- **Open blocker 1 (found during this save):** `-Dradius=disabled` removes
+  RADIUS support from the ocserv binary, but the product depends on it —
+  `web/service/openconnect.go` emits `auth = "radius[config=...]"` and
+  `acct = "radius[...]"` (lines 304-305), wired from `web/web.go:354`. Shipping
+  this build as-is would break OpenConnect authentication. `-Dradius=enabled`
+  plus `radcli-dev` (and a `radcli.pc` absolute-`.a` rewrite if static linking
+  fails) must be restored before commit.
+- **Open blocker 2:** no real connection test has been run — only `--version`
+  was checked. A test environment is half-prepared on `sweden` in `/tmp/octest`
+  (self-signed cert `CN=vpntest.local`, `ocpasswd` with a random disposable
+  `testuser`). Writing the multi-line `ocserv.conf` repeatedly produced
+  malformed content in the tool channel, so the config must be created
+  line-by-line or copied with `scp` instead of a heredoc.
+- Level 2 (strongswan 6.1.0 source build, accel-ppp 1.15.0 source build, telemt
+  patch rebase onto upstream 3.5.17) and level 3 (pin xl2tpd 1.3.20, choose
+  OpenVPN 2.6.x vs 2.7.9) are untouched. Push/release decision is still open.
+- Exact state, file list, failed approaches and next steps:
+  [PROGRESS.md](PROGRESS.md). No live host service (port 12301) was touched.
+
+## Previous task — v7.1.0 release + live sing-box runtime testing (2026-11-28)
 
 - Released **v7.1.0** (version bump from 7.0.2): pushed `main` + tag, both
   release/validation CI succeeded, amd64/arm64 assets + SHA256SUMS verified.

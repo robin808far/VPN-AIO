@@ -38,7 +38,7 @@ set -eu
 
 ARCH="${ARCH:-x86_64}"
 GNUTLS_VER="${GNUTLS_VER:-3.8.13}"     # matches Alpine 3.22's gnutls; source build for the .a
-OCSERV_VER="${OCSERV_VER:-1.4.1}"
+OCSERV_VER="${OCSERV_VER:-1.6.0}"
 OPENCONNECT_VER="${OPENCONNECT_VER:-9.21}"
 # vpnc-scripts has never cut a release, so the client's routing/DNS script is
 # pinned by commit the way a submodule would be. Bump deliberately, not by drift.
@@ -87,8 +87,9 @@ apk add --no-cache \
     nettle-dev nettle-static gmp-dev gmp-static \
     libidn2-static libunistring-static \
     lz4-dev lz4-static \
+    radcli-dev \
     libseccomp-dev libseccomp-static \
-    libev-dev radcli-dev \
+    libev-dev \
     readline-dev readline-static ncurses-dev ncurses-static \
     libxml2-dev libxml2-static xz-dev xz-static \
     zlib-dev zlib-static >/dev/null
@@ -113,15 +114,119 @@ cd "gnutls-${GNUTLS_VER}"
     --without-tpm --without-tpm2 --disable-full-test-suite >/dev/null
 make -j"$(nproc)" >/dev/null
 make install >/dev/null
+# gnutls.pc's bare -lgmp/-lhogweed/... (Libs.private, populated only under
+# --static) let pkgconf --static pick whichever of the .a/.so pair is first
+# on the linker search path -- which was the .so, breaking the fully-static
+# link ocserv/openconnect need ("attempted static link of dynamic object
+# .../libgmp.so"). Rewriting Libs.private with the exact .a path for every
+# transitive dep removes that ambiguity; wrapping them in
+# --start-group/--end-group is required too, because hogweed's symbols
+# (__gmpz_*) resolve into gmp, and a plain left-to-right static link only
+# visits each archive once, so hogweed-before-gmp alone still leaves
+# "undefined reference to `__gmpz_...'" — the group lets the linker re-scan
+# until everything resolves. Verified standalone (trivial gnutls_global_init
+# program links fully static) before wiring this into the real build.
+#
+# ocserv's own meson.build ALSO calls dependency('nettle', ...) directly
+# (not just transitively through gnutls.pc), so Alpine's system nettle.pc/
+# hogweed.pc need the identical .a-path + start-group rewrite, or the
+# ocpasswd/occtl link picks up /usr/lib/libnettle.so instead ("attempted
+# static link of dynamic object /usr/lib/libnettle.so").
+cat > /usr/local/lib/pkgconfig/gnutls.pc <<PCEOF
+prefix=/usr/local
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: GnuTLS
+Description: Transport Security Layer implementation for the GNU system
+URL: https://www.gnutls.org/
+Version: ${GNUTLS_VER}
+Libs: -L\${libdir} \${libdir}/libgnutls.a
+Libs.private: -Wl,--start-group /usr/lib/libhogweed.a /usr/lib/libnettle.a /usr/lib/libgmp.a /usr/lib/libidn2.a /usr/lib/libunistring.a /usr/lib/libz.a /usr/lib/libatomic.a -Wl,--end-group
+Cflags: -I\${includedir}
+PCEOF
+cat > /usr/lib/pkgconfig/nettle.pc <<PCEOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=/usr/lib
+includedir=\${prefix}/include
+
+Name: Nettle
+Description: Nettle low-level cryptographic library (symmetric algorithms)
+URL: http://www.lysator.liu.se/~nisse/nettle
+Version: 3.10.2
+Libs: -Wl,--start-group /usr/lib/libnettle.a /usr/lib/libgmp.a -Wl,--end-group
+Cflags: -I\${includedir}
+PCEOF
+cat > /usr/lib/pkgconfig/hogweed.pc <<PCEOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=/usr/lib
+includedir=\${prefix}/include
+
+Name: Hogweed
+Description: Nettle low-level cryptographic library (public-key algorithms)
+URL: http://www.lysator.liu.se/~nisse/nettle
+Version: 3.10.2
+Requires:
+Libs: -Wl,--start-group /usr/lib/libhogweed.a /usr/lib/libnettle.a /usr/lib/libgmp.a -Wl,--end-group
+Cflags: -I\${includedir}
+PCEOF
+# Same .so/.a ambiguity as nettle above: Alpine's lz4-dev ships both
+# liblz4.a and liblz4.so, and ocserv's meson.build resolves "liblz4" purely
+# via pkg-config (dependency('liblz4', ...)), so plain -llz4 picks the
+# dynamic object first ("attempted static link of dynamic object
+# .../liblz4.so"). Point Libs at the .a by absolute path, same fix pattern.
+cat > /usr/lib/pkgconfig/liblz4.pc <<PCEOF
+prefix=/usr
+libdir=\${prefix}/lib
+includedir=\${prefix}/include
+
+Name: lz4
+Description: extremely fast lossless compression algorithm library
+URL: http://www.lz4.org/
+Version: 1.10.0
+Libs: -L\${libdir} \${libdir}/liblz4.a
+Cflags: -I\${includedir}
+PCEOF
+# Same .so/.a ambiguity again: Alpine's radcli-dev ships both libradcli.a and
+# libradcli.so, and radcli.pc's stock "Libs: -L\${libdir} -lradcli" lets the
+# linker pick either. ocserv's RADIUS support (auth/acct via radcli) is
+# required by the product (web/service/openconnect.go generates
+# auth = "radius[...]" / acct = "radius[...]" unconditionally), so this must
+# resolve to the .a under --static the same way liblz4.pc was fixed above.
+# radcli.pc's Requires.private: gnutls is harmless -- it resolves against the
+# gnutls.pc rewritten above, not Alpine's system one.
+cat > /usr/lib/pkgconfig/radcli.pc <<PCEOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: radcli
+Description: A small radius client library
+URL: http://radcli.github.io/radcli/
+Version: 1.3.1
+Libs: -L\${libdir} \${libdir}/libradcli.a
+Requires.private: gnutls
+Cflags: -I\${includedir}
+PCEOF
 echo "== gnutls static installed =="
 fi
 
-# --- ocserv (autotools, fully static) ------------------------------------------
-# ocserv 1.3.0 is autotools (NOT meson). RADIUS is auto-enabled when radcli is
-# found (radcli-dev ships libradcli.a + radcli.pc); --without-radius would drop
-# it. Use ocserv's bundled talloc/protobuf-c/PCL so we don't need their static
-# apk archives. Point pkg-config at our static GnuTLS in /usr/local and force
-# --static so gnutls.pc emits its whole transitive static graph (nettle/gmp/…).
+# --- ocserv (meson, fully static) -----------------------------------------------
+# ocserv 1.4.2+ replaced autoconf/automake with meson (upstream NEWS: "Replaced
+# autoconf/automake build system with meson (#699)"). meson/ninja/samurai are
+# already in the apk list above because this switch was anticipated. RADIUS is
+# explicitly forced on (-Dradius=enabled, not left at the 'auto' default):
+# VPN-AIO's OpenConnect service (web/service/openconnect.go) unconditionally
+# generates auth = "radius[...]" / acct = "radius[...]" in ocserv.conf, so a
+# build without RADIUS support silently fails every OpenConnect handshake.
+# radcli-dev (libradcli.a + radcli.pc, rewritten above to the .a's absolute
+# path the same way liblz4.pc was) is on the image for meson to find it. Point
+# pkg-config at our static GnuTLS in /usr/local (rewritten above to list every
+# transitive dep's .a by absolute path) and force --static.
 cd /tmp
 # kernel.org mirrors Debian's source pool and is far more reliable than
 # infradead's own server for CI traffic (the infradead mirrors below have
@@ -138,35 +243,44 @@ cd "ocserv-${OCSERV_VER}"
 export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
 export PKG_CONFIG="pkgconf --static"
 
-# --disable-seccomp: static libseccomp.a carries a gperf-generated `in_word_set`
+# -Dseccomp=disabled: static libseccomp.a carries a gperf-generated `in_word_set`
 # that clashes ("multiple definition") with ocserv's own gperf HTTP-header parser
-# under static link. seccomp only powers the optional isolate-workers syscall
-# sandbox; dropping it keeps parity with our other bundled daemons (openvpn/pppd
-# have no such sandbox). Re-add later via a libseccomp source-rebuild that renames
-# the symbol if per-worker seccomp is wanted.
-./configure \
+# under static link -- same conflict the old ./configure --disable-seccomp
+# avoided. seccomp only powers the optional isolate-workers syscall sandbox;
+# dropping it keeps parity with our other bundled daemons (openvpn/pppd have no
+# such sandbox). Re-add later via a libseccomp source-rebuild that renames the
+# symbol if per-worker seccomp is wanted.
+# meson has no single "fully static executable" switch like autotools'
+# LDFLAGS=-static did (meson.build/meson_options.txt define no static option
+# at all), so -static is supplied via c_link_args on the command line instead;
+# the gnutls.pc rewrite above is what actually fixes the .so/.a ambiguity.
+# -Dtests=false skips compiling the test suite we never run in this bundle.
+meson setup build \
     --sysconfdir=/etc \
-    --with-local-talloc \
-    --without-protobuf \
-    --without-pcl-lib \
-    --without-maxmind \
-    --without-libwrap \
-    --without-gssapi \
-    --disable-seccomp \
-    LDFLAGS="-static -s" \
-    LIBS="-Wl,--start-group -lreadline -lncurses -Wl,--end-group"
-echo "== ocserv ./configure summary =="
-grep -iE "radius|gnutls|seccomp|lz4|talloc|protobuf|pcl|compat" config.log | grep -iE "yes|no|enabled|disabled|found" | head -20 || true
-make -j"$(nproc)"
+    --default-library=static \
+    -Dc_link_args='-static -lreadline -lncursesw -ltinfo' \
+    -Dlocal-talloc=true \
+    -Dlocal-pcl=true \
+    -Dmaxmind=disabled \
+    -Dgeoip=disabled \
+    -Dlibwrap=disabled \
+    -Dgssapi=disabled \
+    -Dradius=enabled \
+    -Dseccomp=disabled \
+    -Dsystemd=disabled \
+    -Dtests=false
+echo "== ocserv meson setup summary =="
+grep -iE "radius|gnutls|seccomp|lz4|talloc|protobuf|pcl|readline" build/meson-logs/meson-log.txt | head -20 || true
+ninja -C build
 
 mkdir -p /out
-cp src/ocserv /out/ocserv
+cp build/src/ocserv /out/ocserv
 # ocserv is multi-process: the main daemon exec()s a SEPARATE ocserv-worker binary
 # for every connection, resolved next to the main binary. Without it, ocserv binds
 # its ports but drops every handshake ("exec ocserv-worker failed"). Ship both; they
 # get extracted side by side into backend/bin.
-cp src/ocserv-worker /out/ocserv-worker
-cp src/occtl/occtl /out/occtl 2>/dev/null || cp src/occtl /out/occtl 2>/dev/null || true
+cp build/src/ocserv-worker /out/ocserv-worker
+cp build/src/occtl/occtl /out/occtl 2>/dev/null || cp build/src/occtl /out/occtl 2>/dev/null || true
 strip /out/ocserv /out/ocserv-worker /out/occtl 2>/dev/null || true
 
 echo "== ocserv-worker (static?) =="
@@ -218,7 +332,14 @@ cd "openconnect-${OPENCONNECT_VER}"
     || { echo "FATAL: openconnect configure failed" >&2; tail -30 /tmp/openconnect-conf.log >&2; exit 1; }
 echo "== openconnect ./configure summary =="
 sed -n '/SSL library/,$p' /tmp/openconnect-conf.log | head -14
-make -j"$(nproc)" LDFLAGS="-all-static -s" >/tmp/openconnect-make.log 2>&1 \
+# Build only the openconnect binary target (sbin_PROGRAMS = openconnect in
+# the root Makefile.am), NOT `make all`: the root Makefile's SUBDIRS = tests
+# also builds tests/serverhash (a noinst_PROGRAMS helper for `make check`,
+# never shipped), and that helper links libopenconnect.a directly without
+# picking up its -llz4 dependency ("undefined reference to
+# `LZ4_decompress_safe'") -- a libtool/Makefile.am quirk in upstream's own
+# test harness, unrelated to the real binary this bundle ships.
+make openconnect -j"$(nproc)" LDFLAGS="-all-static -s" LIBS="-llz4" >/tmp/openconnect-make.log 2>&1 \
     || { echo "FATAL: openconnect build failed" >&2; tail -40 /tmp/openconnect-make.log >&2; exit 1; }
 cp .libs/openconnect /out/openconnect 2>/dev/null || cp openconnect /out/openconnect
 strip /out/openconnect 2>/dev/null || true
