@@ -66,6 +66,10 @@ func (a *APIController) initRouter(g *gin.RouterGroup, customGeo *service.Custom
 	customGeoGroup.Use(requireXrayOrOverviewManage())
 	NewCustomGeoController(customGeoGroup, customGeo)
 
+	// Tunnel state is separately permissioned and has no implicit access to the
+	// broad Core Settings provisioning path.
+	NewTunnelController(api.Group("/tunnels"))
+
 	// Extra routes
 	// Mails the entire SQLite DB (every admin's inbounds, client credentials, and
 	// the users table with its bcrypt hashes) to a Telegram chat: escalation-class.

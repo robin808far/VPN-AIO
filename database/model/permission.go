@@ -59,6 +59,9 @@ const (
 	//
 	// APPENDED, for the reason above.
 	PermAccessOverview
+	// Tunnel management is intentionally appended: permission values are stored
+	// positionally and existing masks must not change meaning.
+	PermTunnel
 )
 
 // resellerPerms is what a reseller may do, derived from the role rather than
@@ -109,6 +112,7 @@ var AllPermissions = []PermissionDef{
 	{PermManageResellers, "manageResellers"},
 	{PermAccessOverview, "accessOverview"},
 	{PermOverviewManage, "manageOverview"},
+	{PermTunnel, "accessTunnel"},
 }
 
 // Has reports whether every bit in q is set in p.

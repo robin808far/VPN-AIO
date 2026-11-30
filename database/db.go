@@ -53,6 +53,11 @@ func initModels() error {
 		// on this master. Both are additive, like the accounts layer above.
 		&model.ApiToken{},
 		&model.Node{},
+		// Tunnel state is an independent, additive contract. It has no relation to
+		// VPN inbound provisioning and can safely be migrated before an engine exists.
+		&model.TunnelGroup{},
+		&model.TunnelPath{},
+		&model.TunnelPortMapping{},
 	}
 	for _, model := range models {
 		if err := db.AutoMigrate(model); err != nil {

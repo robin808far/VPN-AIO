@@ -558,6 +558,24 @@ func TestAccessOverviewSlugIsStable(t *testing.T) {
 	}
 }
 
+func TestTunnelPermissionSlugIsStable(t *testing.T) {
+	var found bool
+	for _, def := range model.AllPermissions {
+		if def.Bit == model.PermTunnel {
+			found = true
+			if def.Slug != "accessTunnel" {
+				t.Fatalf("Tunnel permission slug = %q, want accessTunnel", def.Slug)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("Tunnel permission is missing from AllPermissions")
+	}
+	if got := model.PermissionsFromSlugs([]string{"accessTunnel"}); got != model.PermTunnel {
+		t.Fatalf("Tunnel permission round trip = %d, want %d", got, model.PermTunnel)
+	}
+}
+
 // The bits are positional and stored as an integer column, so a bit INSERTED rather
 // than appended rewrites what every mask already in the database means: an admin
 // holding "manage resellers" would come back holding whatever now sits on that bit.
@@ -572,6 +590,7 @@ func TestOverviewBitsWereAppendedNotInserted(t *testing.T) {
 		{"manageResellers", model.PermManageResellers, 1 << 11},
 		{"manageOverview", model.PermOverviewManage, 1 << 12},
 		{"accessOverview", model.PermAccessOverview, 1 << 13},
+		{"accessTunnel", model.PermTunnel, 1 << 14},
 	} {
 		if tc.bit != tc.want {
 			t.Errorf("%s is %d, want %d: a bit was inserted instead of appended, which "+

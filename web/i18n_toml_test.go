@@ -124,6 +124,7 @@ var knownMissing = keySet(
 	"pages.resellers.deleteCascadeDesc",
 	"pages.resellers.allowOverviewManage", "pages.resellers.allowOverviewManageDesc",
 	"pages.admins.accessOverview", "pages.admins.manageOverview",
+	"pages.admins.accessTunnel",
 
 	"pages.index.importForeignTitle", "pages.index.importForeignDesc",
 	"pages.index.importForeignConfirm",

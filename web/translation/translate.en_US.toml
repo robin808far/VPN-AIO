@@ -1641,6 +1641,7 @@ singboxNoStats = "Per-account traffic is tracked on the Clients page."
 "manageResellers" = "Manage Resellers"
 "accessOverview" = "Access Overview"
 "manageOverview" = "Manage Overview"
+"accessTunnel" = "Access Tunnel"
 
 [pages.resellers]
 "title" = "Resellers"

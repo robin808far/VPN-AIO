@@ -1,28 +1,52 @@
-# بررسی فنی هفت پروژهٔ تانل برای VPN-AIO
+# بررسی فنی هشت پروژهٔ تانل برای VPN-AIO
 
-تاریخ بررسی: **2026-11-28**. درخواست کاربر: بررسی عمیق امکانات و روش پیاده‌سازی و نگهداری یافته‌ها؛ انتخاب طرح، پیاده‌سازی، نصب و انتشار به تصمیم بعدی کاربر موکول است.
+تاریخ بررسی: **2026-11-29**. درخواست کاربر: بررسی عمیق امکانات و روش پیاده‌سازی و نگهداری یافته‌ها؛ انتخاب طرح، پیاده‌سازی، نصب و انتشار به تصمیم بعدی کاربر موکول است.
 
 این سند نتیجهٔ مطالعهٔ سورس، مستندات، قراردادهای کانفیگ، مسیرهای اصلی انتقال و مدیریت، نصب، مجوزها و اطلاعات انتشار است. «وجود در کد»، «ادعای مستندات» و «تأیید عملی» معادل نیستند. در این بررسی هیچ نصاب، هسته، پنل، تست شبکه یا benchmark این پروژه‌ها اجرا نشد. ارقام سرعت READMEها تأیید مستقل نشده‌اند. این سند گزارش بررسی معماری و قابلیت‌هاست، نه ادعای ممیزی خط‌به‌خط تمام وابستگی‌ها یا تضمین نبود باگ.
 
 ## نسخه و منشأ شواهد
 
-هر هفت مخزن به‌صورت shallow clone در مسیر موقت زیر دریافت شدند؛ هیچ سورس خارجی وارد محصول نشده است:
+هشت مخزن به‌صورت shallow clone در مسیر موقت زیر دریافت شدند؛ هیچ سورس خارجی وارد محصول نشده است:
 
-`C:\Users\mef\AppData\Local\Temp\opencode\tunnel-review-20261128\<owner>--<repo>`
+`C:\Users\mef\AppData\Local\Temp\opencode\tunnel-review-20261129\<owner>--<repo>`
 
-این مسیر cache است؛ حافظهٔ ماندگار همین سند و فایل‌های وضعیت پروژه است. برای بازیابی آینده از commitهای جدول استفاده شود، نه صرفاً `main` یا نام نسخه.
+این مسیر cache است؛ حافظهٔ ماندگار همین سند و فایل‌های وضعیت پروژه است. برای بازیابی آینده از commitهای جدول استفاده شود، نه صرفاً `main` یا نام نسخه. جزئیات هفت پروژهٔ اول از بررسی 2026-11-28 حفظ شده و در بخش «به‌روزرسانی snapshot» با HEAD فعلی تطبیق داده شده است.
 
-| مخزن | commit بررسی‌شده از main | انتشار پایدار مشاهده‌شده در GitHub API | زبان/ساختار |
+| مخزن | commit بررسی‌شده از main | انتشار پایدار مشاهده‌شده در GitHub API در 2026-11-29 | زبان/ساختار |
 |---|---|---|---|
-| [BackPack](https://github.com/AminMGMT/BackPack) | `ca59b8bdd8d568e330f16e076e560b18c583062d` | `v2.0.0`، 2026-11-20 | Go، هسته و مدیریت در یک باینری |
-| [WatTunnel](https://github.com/JohnWatsoon/WatTunnel) | `d67047970dba95a6742063e489e821aa87b8a276` | `v4.0.4`، 2026-11-27 | Go، کتابخانهٔ `wat` و برنامهٔ `wattun` |
+| [BackPack](https://github.com/AminMGMT/BackPack) | `4ccd3030cc21bbeaea10805a02475ecc1fb57c11` | `v2.0.0`، 2026-11-20؛ target برابر `2d254553cda2c52ac2b1add6ee82d0e49d6ceb3c`، متفاوت از main | Go، هسته و مدیریت در یک باینری |
+| [WatTunnel](https://github.com/JohnWatsoon/WatTunnel) | `e7114120312434213ea4bc9b26f3318e8f07880d` | `v4.0.10`، 2026-11-28 | Go، کتابخانهٔ `wat` و برنامهٔ `wattun` |
 | [Kariz](https://github.com/Erfan-XRay/Kariz) | `c6d322508faaea91da846e96ac2487c86c05eed3` | `v2.8.5`، 2026-11-16 | Rust، core و crate جداگانهٔ panel/agent |
 | [C-TUNNEL](https://github.com/CIAUB/C-TUNNEL) | `5702a87a2650d9a3a870be178e6e277d32e48e37` | `v2.1.1`، 2026-11-26 | Go، دو باینری و helper شبکهٔ Bash |
 | [tuntunnel](https://github.com/mahdiweb3/tuntunnel) | `887e0da588d9324415d44e607723cc8501adb4d5` | `v2.7.1`، 2026-11-26 | Bash با مدیر Python و چند هستهٔ بیرونی |
-| [Overal-Tun](https://github.com/ibooplay/Overal-Tun) | `cdee06b891f18bbd5bddcfbec6de0b7ad2d0c64f` | endpoint آخرین release برابر 404؛ سورس خود را `5.0` معرفی می‌کند | Bash، FRP رسمی و پنل Python توکار |
+| [Overal-Tun](https://github.com/ibooplay/Overal-Tun) | `1aa727eb0447d68d1f795e1bd70df1b4b7865618` | endpoint آخرین release برابر 404؛ script برابر `5.1` و README برابر `5.0` | Bash، FRP رسمی و پنل Python توکار |
 | [Arange-tun](https://github.com/MAHDI-byte64/Arange-tun) | `f10849338e2b9182f041c5ea14d4d07557925e66` | endpoint آخرین release برابر 404؛ `internal/app/app.go` برابر `v1.31.1` | Go، مشتق از BackPack با هسته‌های اضافی |
+| [NeoTunnel](https://github.com/neoauroraproject/neotunnel) | `51c8257f0603c35bae25a746e9a783852b90b981` | `v0.8.21`، 2026-11-19 | Go، daemon کرنلی + پنل HTTPS توکار |
 
-404 در `releases/latest` یعنی انتشار پایدار Latest از آن endpoint پیدا نشد؛ به‌تنهایی نبود هر tag یا prerelease را ثابت نمی‌کند. BackPack main جلوتر از release است؛ قابلیت‌های جدید main را نباید به باینری `v2.0.0` نسبت داد.
+404 در `releases/latest` یعنی انتشار پایدار Latest از آن endpoint پیدا نشد؛ به‌تنهایی نبود هر tag یا prerelease را ثابت نمی‌کند. BackPack main ممکن است جلوتر از release باشد؛ قابلیت‌های جدید main را نباید به باینری `v2.0.0` نسبت داد.
+
+### به‌روزرسانی snapshot نسبت به بررسی 2026-11-28
+
+چهار مخزن Kariz، C-TUNNEL، tuntunnel و Arange-tun دقیقاً همان SHA قبلی بودند. برای سه مخزن تغییرکرده، commit قبلی در clone جدید fetch و diff سورس بررسی شد؛ ارجاع‌های قدیمی بخش‌های اصلی همچنان به snapshot قبلی pin هستند. موارد این بخش در تعارض با متن تاریخی اولویت دارند:
+
+- **BackPack:** ۹۶ فایل تغییر کرده‌اند. نام نمایشی Naive/HTTP2 به **Native** و REALITY به **Vision** تغییر کرده؛ TOML با `mode="reality"` قدیمی هنوز خوانده می‌شود. `Sudoku` و `Ledger` در خانوادهٔ آزمایشی اضافه شده‌اند: هر دو `transport="tcpmux"` با `encryption="sudoku"|"ledger"` هستند، نه دو transport مستقل در factory. Sudoku، Noise را با encoding چاپ‌شدنی می‌پوشاند؛ Ledger آن را در NDJSON و HTTP/1.1 chunked POSTهای ۱ تا ۸ MiB قرار می‌دهد و nonce/HMAC زمان‌دار با جلوگیری از replay دارد. هر دو سر باید wire/تنظیم سازگار داشته باشند. فایل Sudoku از Xray FinalMask با مجوز MPL-2.0 port شده و NOTICE جدید دارد.
+- **BackPack helperها:** نصب خودکار در setup، apply-link، connection test و startup اضافه شده؛ مسیر custom جایگزین نمی‌شود. Xray `v26.3.27`، sing-box `v1.14.2` و NaiveProxy `v154.0.8037.49-5` با hash ثابت و staging نصب می‌شوند؛ sing-box helper علاوه بر باینری `libcronet.so` هم می‌خواهد، NaiveProxy به glibc و `xz` وابسته است. helperهای فعلی پنل ما جایگزین تأییدشدهٔ این قرارداد نیستند. `stealth/stealth+` حالا داخل wrapper HTTPS هم قابل اعمال‌اند. پنل setup link سمت مقابل را از route جدید `/api/tunnel/link/apply` می‌پذیرد؛ نام carrier و RTT helper در کارت‌ها اصلاح شده‌اند. رفع socketهای مانده بعد از reconnect و retry هنگام کمبود file descriptor هم در diff دیده شد.
+- **WatTunnel:** از `4.0.4` به `4.0.10` رسیده و ۳۵ فایل تغییر کرده‌اند؛ بیشتر تغییرات manager/panel هستند. `ptcp/spray` از bond عمومی auto خارج می‌مانند و default sessions فقط برای carrierهای مجاز چندگانه است؛ reverse switch آدرس `listen` معتبر می‌نویسد و برای اتصال جدید صبر می‌کند. تشخیص IP واقعی peer در reverse، update با mirrorهای امضاشده، fresh update-check و job log ساده‌شده اضافه/اصلاح شده‌اند. ساخت دوطرفه اگر پس از ساخت Kharej در Iran شکست بخورد، حذف جبرانی دو سر را تلاش و شکست پاک‌سازی را گزارش می‌کند. از `4.0.8` نمایش token، update، key/pair rotation، backup download و certificate دیگر re-auth اضافه نمی‌خواهند؛ حذف/restore و تغییر دسترسی پنل همچنان نیاز دارند. یادداشت قدیمی دربارهٔ re-auth همهٔ عملیات حساس برای نسخهٔ جدید صدق نمی‌کند.
+- **Overal-Tun:** تنها `tunnel.sh` عوض شده است؛ کد `5.1` روی هر دو سر `transport.tcpMux=false` تولید می‌کند، migrate هم mux را خاموش و keepalive مربوط به آن را پاک می‌کند. پیش‌فرض انتخاب اکنون WSS است و `tcp_mtu_probing=1` شده؛ README هنوز `5.0`، Yamux و Stealth پیش‌فرض را شرح می‌دهد. بنابراین «۲ تا ۶ session mux» را نباید قرارداد generator فعلی فرض کرد؛ `poolCount`، تعداد اتصال فعال کاربران و اتصال control مفاهیم جدا هستند. برچسب «zero HoL/browser-like» در متن نویسنده تضمین رفتار واقعی نیست.
+
+منابع این نوبت: [BackPack config/encryption](https://github.com/AminMGMT/BackPack/blob/4ccd3030cc21bbeaea10805a02475ecc1fb57c11/config/encryption.go)، [Ledger](https://github.com/AminMGMT/BackPack/blob/4ccd3030cc21bbeaea10805a02475ecc1fb57c11/internal/plain/core/ledger.go)، [helper pin/install](https://github.com/AminMGMT/BackPack/blob/4ccd3030cc21bbeaea10805a02475ecc1fb57c11/internal/helpers/helpers.go)، [WatTunnel notes](https://github.com/JohnWatsoon/WatTunnel/tree/e7114120312434213ea4bc9b26f3318e8f07880d/docs/release-notes)، [WatTunnel permissions](https://github.com/JohnWatsoon/WatTunnel/blob/e7114120312434213ea4bc9b26f3318e8f07880d/cmd/wattun/panel/routes.go)، [Overal generator/migrate](https://github.com/ibooplay/Overal-Tun/blob/1aa727eb0447d68d1f795e1bd70df1b4b7865618/tunnel.sh).
+
+## جهت‌گیری کاربر پس از بررسی مخازن (2026-11-29)
+
+- ماژول باید **L2 و L3** و نیز port tunnel/forwarding داشته باشد. L2 باید بین **MikroTik و Linux** interoperable باشد. یک سرور ایران می‌تواند به چند سرور خارج وصل شود؛ هر مقصد/جفت مستقل تنظیم می‌شود. Load balancing در MVP نیست.
+- مسیر آینده می‌تواند active/backup failover بین protocol/pathهای متفاوت داشته باشد؛ هر دو endpoint باید policy و revision مشترک داشته باشند. در MVP تنها پیش‌زمینهٔ مدل مسیر primary و فهرست standby لازم است؛ active-active و توزیع بار اجرا نمی‌شود.
+- نصب از Core Settings و ورودی sidebar فقط پس از نصب/فعال‌شدن core باشد؛ ماژول بعد از نصب پنل هم از وب نصب شود. role عملیاتی فعلی: ایران Tunnel-only با همان پنل شامل Dashboard/Core Settings/Panel Settings/Tunnel؛ خارج full VPN-AIO با تمام ماژول‌ها و inbound/user management. اتصال و enrollment peer می‌تواند از SSH یا فرمان کوتاه‌عمر باشد؛ مدل خارجِ agent-only کافی نیست.
+- مصرف tunnel و port برای **مانیتورینگ** لازم است؛ quota برای tunnel لازم نیست. quota روی inbound و user در پنل کامل VPN-AIO سرور خارج اعمال می‌شود. سقف سرعت tunnel/port از درخواست قبلی برقرار است و جداگانه از quota تعریف می‌شود. مقدار interface/wire با payload و شمارش دو طرف فرق می‌کند؛ semantics و جلوگیری از دوباره‌شماری باید در طراحی ثبت شود.
+- کاربر درخواست کرده پروتکل‌ها/انواع پوشش‌داده‌شده بر پایهٔ هسته‌های version-pinned و به‌روز باشند و پیش از ایجاد tunnel تست اتصال و سرعت انجام شود. wizard باید با UI و RTL فعلی همخوان باشد.
+- کاربر صریحاً گفته از نویسندگان **Kariz، TunTunnel و Overal-Tun** مجوز جداگانه گرفته و تصریح کرده لازم نیست نامه یا scope مجوز و attribution در کنار رکورد dependency نگهداری شود. این گزارش همین گفتهٔ کاربر را ثبت می‌کند؛ licenseهای عمومی upstream و dependencyها همچنان مستقل و لازم‌الرعایه‌اند.
+- کاربر اجرای کامل تست‌ها روی دو میزبان را مجاز کرده و دسترسی آن‌ها را با `ssh sweden` و `ssh ubuntu-test` معرفی کرده است. در به‌روزرسانی مستندات هیچ SSH/test اجرا نشده؛ مرحلهٔ تست بعدی باید ابتدا disposable/local باشد و سپس با snapshot/rollback و جداسازی از سرویس‌های موجود روی دو میزبان پیش برود.
+
+نقشهٔ مرحله‌ای و gateهای تست: [نقشهٔ راه ماژول تونل](tunnel-module-roadmap-20261129.md). موارد باز شامل topology دقیق interop L2 با MikroTik/Linux، روش حفظ IP/نوع forward، semantics counterهای مانیتورینگ، محدودیت SSH/sudo و رمزنگاری است. tunnel quota خارج از نیاز است؛ quota inbound/user روی پنل VPN-AIO خارج اعمال می‌شود. هیچ engine یا architecture نهایی انتخاب نشده است.
 
 ## تفاوت‌هایی که برای طراحی پنل تعیین‌کننده‌اند
 
@@ -35,6 +59,7 @@
 | TunTunnel | تولید کانفیگ و orchestration چند هسته | بومی یا با adapter | setup link و benchmark pair | CLI، systemd و probe؛ API وب عمومی ندارد |
 | Overal-Tun | FRP رسمی با Nginx اختیاری | reverse | connection code؛ چند frpc روی یک frps | API محلی FRP و ledger پنل |
 | Arange-tun | reverseهای اختصاصی و خروجی SOCKS برای برخی موتورهای مستقیم | بسته به نوع | تنظیم دو طرف؛ read token پنل | فایل JSON، Prometheus و API پنل |
+| NeoTunnel | تونل‌های L2/L3 کرنل، TUN کاربرفضا، stream-mux و port forwarding مجزا | متقارن؛ master به peer push می‌کند | agent با TLS 1.3 و کلید Ed25519 pin‌شده | API پنل HTTPS، counter کرنل/پورت و تاریخچه |
 
 - **جهت اتصال** تعیین می‌کند چه ماشینی dial می‌کند؛ با محل ورود کاربر یا server/client بودن در نام محصول یکی نیست.
 - **port forwarding** با **شبکهٔ L3/TUN** و **خروجی SOCKS** سه قرارداد متفاوت است. داشتن هرکدام، دیگری را ایجاد نمی‌کند.
@@ -74,6 +99,7 @@
 - L3 رمز‌شده از Noise، replay window، rekey، FEC اختیاری، MTU probe و MSS clamp استفاده می‌کند. محدودیت اتصال forwardها، محدودیت تمام ترافیک routed نیست.
 - main افزونهٔ encryption با مقادیر `none`, `stealth`, `stealth+`, `shadow`, `scrap` دارد؛ **تعریف enum به معنای قابل انتخاب بودن نیست**: `EncryptionModes` در commit بررسی‌شده `shadow` را در فهرست مجاز transportها قرار نمی‌دهد.
 - main همچنین helperهای اختیاری **Naive/HTTP2** با sing-box سمت ایران و NaiveProxy رسمی سمت خارج، و **XHTTP/TLS** یا **RAW/REALITY/Vision** با Xray رسمی دارد. این‌ها wrapper موتور reverse TCP هستند، نه transport مستقل قابل ترکیب با هر گزینه.
+- snapshot جاری `v2.0.0` یک web panel محلی هم دارد: health/logs/metrics، تنظیم تونل، backup و 2FA اختیاری TOTP با recovery code. مدیریت «managed servers» از مسیر SSH outbound و ذخیرهٔ host-key fingerprint با TOFU است؛ root password در فایل محلی root-only نگه‌داری می‌شود. پنل به‌همین دلیل اختیار root روی سرورهای ثبت‌شده دارد. ساخت agent با allowlist عملیات، که در معماری قدیمی‌تر دیده می‌شد، در snapshot فعلی طرح منتخب نیست.
 - helperها قرارداد نسخه‌دار، credentials مستقل و lifecycle زیر context تانل دارند. در نسخهٔ بررسی‌شده forwarding فقط TCP و یک endpoint است؛ UDP، address/transport fallback و چند ترکیب دیگر رد می‌شوند. wizard ترمینال helperها را تنظیم می‌کند؛ web wizard آن credentials را جمع نمی‌کند. تغییر معتبر certificate/key می‌تواند generation را reload کند.
 - این قابلیت‌های main به نسخهٔ helper و build سازگار روی هر دو endpoint وابسته‌اند؛ موجود بودن Xray یا sing-box در VPN-AIO به‌تنهایی سازگاری باینری یا adapter را ثابت نمی‌کند. [قرارداد helperها](https://github.com/AminMGMT/BackPack/blob/ca59b8bdd8d568e330f16e076e560b18c583062d/docs/transports.md).
 
@@ -119,6 +145,7 @@
 ### Scepter و استقرار
 
 - management داخل stream رزروشدهٔ تانل، با JSONL، request ID، deadline/TTL، capability و journal برای جلوگیری از اعمال دوبارهٔ درخواست.
+- snapshot `v4.0.10` علاوه بر CLI، web panel اختیاری در سمت Iran دارد: health/traffic/history/logs، تغییر tunnel و carrier، bonding، quota و عملیات remote از طریق Scepter. Scepter agent نیست که روی پورت جدا از تونل قابل‌دسترسی باشد؛ auth/capability آن در مسیر control جداگانه‌ای روی خود tunnel اجرا می‌شود. در این نسخه token pair، pairing token مجزا، قابلیت‌ها، recovery latch و audit وجود دارند.
 - scopeها: `tunnel`, `create`, `manage`, `full`؛ شامل status، create/edit/delete، lifecycle، carrier test/change، backup و update با rollback در سطح مجاز.
 - عملیات remote سطح بالا همچنان به فایل‌ها و systemd خود WatTunnel وابسته‌اند؛ فراخوانی Scepter معادل adapter آماده برای VPN-AIO نیست.
 - نسخه‌های جدید برای بعضی تانل‌های قدیمی auto-pair دارند؛ برای پنل ما نقش tunnel token و مجوز مدیریت باید روشن و مستقل مدل شود.
@@ -150,15 +177,12 @@
 - token تانل روی دو endpoint ذخیره می‌شود؛ panel طبق طراحی آن را نگه نمی‌دارد. backup پنل جای backup کانفیگ تانل‌های تمام agentها نیست.
 - systemd حالت عادی است؛ `services="process"` برای child process وجود دارد، با تفاوت در پایداری هنگام توقف agent و نگهداری log.
 
-### محدودیت مجوز برای این درخواست
+### محدودیت مجوز و گفتهٔ بعدی کاربر
 
-**مجوز فعلی Kariz اجازهٔ ادغام با VPN-AIO را نمی‌دهد.** صرف public بودن سورس، مجوز open source نیست.
-
-- LICENSE بند 3.1 صریحاً wrap/bundle/call و مدیریت، drive یا orchestration هسته از نرم‌افزار دیگر را منع می‌کند.
-- بند 3.2 کپی، port و پیاده‌سازی سازگار با protocol/config را نیز منع می‌کند؛ بند 2.1 مطالعه و بررسی را اجازه می‌دهد.
-- اجرای مستقل نسخهٔ رسمی برای سرویس‌های خود طبق بند 2.2 با مدیریت کردن آن از پنل خودمان یکی نیست.
-- بنابراین ثبت معماری برای شناخت محصول مجاز است، اما adapter یا کپی کد را بدون مجوز مستقل صاحب پروژه نباید گزینهٔ آمادهٔ اجرا دانست.
-- این نتیجه دربارهٔ commit/مجوز همین نسخه است؛ وضعیت قانونی نسخه‌های قدیمی باید جدا از روی مجوز همان نسخه بررسی شود. پشتیبانی TunTunnel از Kariz این محدودیت را برای ما برنمی‌دارد.
+- LICENSE در snapshot `c6d322...` محدودیت صریح روی wrap/bundle/call و مدیریت/orchestrate کردن core از نرم‌افزار دیگر دارد؛ مطالعهٔ سورس را جدا مجاز می‌داند. صرف public بودن مخزن به‌تنهایی مجوز استفاده نیست.
+- **به‌روزرسانی از کاربر (2026-11-29):** کاربر مجوز جداگانه از نویسندگان Kariz، TunTunnel و Overal-Tun را اعلام کرده و گفته نیازی به نگهداری نامه یا scope آن مجوزها کنار dependency نیست. این گزارش گفتهٔ کاربر را ثبت می‌کند؛ grant به‌طور مستقل راستی‌آزمایی نشده است.
+- لازم نیست نامه/scope مجوزهای جداگانه به vendor/release record افزوده شود. LICENSEهای عمومی خود مخزن و dependencyهای ثالث همچنان باید رعایت شوند؛ اظهارنظر کاربر دربارهٔ grant، شرایط عمومی مجوزها را تغییر نمی‌دهد.
+- جدول پایین وضعیت LICENSE عمومی snapshot را گزارش می‌کند؛ وجود grant جداگانه، چنان‌که کاربر اعلام کرده، از آن جداست.
 
 منابع ثابت: [workspace/dependencies](https://github.com/Erfan-XRay/Kariz/blob/c6d322508faaea91da846e96ac2487c86c05eed3/Cargo.toml)، [schema](https://github.com/Erfan-XRay/Kariz/blob/c6d322508faaea91da846e96ac2487c86c05eed3/src/config.rs)، [pair orchestration](https://github.com/Erfan-XRay/Kariz/blob/c6d322508faaea91da846e96ac2487c86c05eed3/panel/src/pair.rs)، [agent](https://github.com/Erfan-XRay/Kariz/blob/c6d322508faaea91da846e96ac2487c86c05eed3/panel/src/agent.rs)، [API](https://github.com/Erfan-XRay/Kariz/blob/c6d322508faaea91da846e96ac2487c86c05eed3/panel/src/api.rs)، [config documentation](https://github.com/Erfan-XRay/Kariz/blob/c6d322508faaea91da846e96ac2487c86c05eed3/docs/configuration.md)، [LICENSE](https://github.com/Erfan-XRay/Kariz/blob/c6d322508faaea91da846e96ac2487c86c05eed3/LICENSE).
 
@@ -302,28 +326,78 @@
 
 منابع ثابت: [dispatch](https://github.com/MAHDI-byte64/Arange-tun/blob/f10849338e2b9182f041c5ea14d4d07557925e66/cmd/cmd.go)، [schema](https://github.com/MAHDI-byte64/Arange-tun/blob/f10849338e2b9182f041c5ea14d4d07557925e66/config/config.go)، [frp اختصاصی](https://github.com/MAHDI-byte64/Arange-tun/blob/f10849338e2b9182f041c5ea14d4d07557925e66/internal/frp/frp.go)، [Rathole](https://github.com/MAHDI-byte64/Arange-tun/blob/f10849338e2b9182f041c5ea14d4d07557925e66/internal/rathole/rathole.go)، [SSH](https://github.com/MAHDI-byte64/Arange-tun/blob/f10849338e2b9182f041c5ea14d4d07557925e66/internal/ssh/ssh.go)، [WireGuard](https://github.com/MAHDI-byte64/Arange-tun/blob/f10849338e2b9182f041c5ea14d4d07557925e66/internal/wireguard/wg.go)، [Hedioum notice](https://github.com/MAHDI-byte64/Arange-tun/blob/f10849338e2b9182f041c5ea14d4d07557925e66/internal/hedioum/engine/NOTICE.md)، [build](https://github.com/MAHDI-byte64/Arange-tun/blob/f10849338e2b9182f041c5ea14d4d07557925e66/Makefile).
 
+## ۸. NeoTunnel
+
+### معماری و مدل داده
+
+- یک باینری Go (`neotunnel`) هم daemon، هم CLI و هم پنل HTTPS را ارائه می‌کند. daemon از طریق systemd اجرا می‌شود و هر ۱۵ ثانیه state را با کرنل، agentها، relayها، firewall و data plane همگرا می‌کند.
+- state پایدار در `/etc/neotunnel/state.json` با lock، `fsync` و rename اتمیک ذخیره می‌شود. تعریف هر tunnel متقارن است: دو `Side` دارد و هر node end محلی خودش را render می‌کند. بخش `Managed` از master دریافت می‌شود و با local state جداست؛ یک node می‌تواند چند master داشته باشد.
+- هر node یک کلید Ed25519 دارد. setup link با فشرده‌سازی JSON و امضای Ed25519 ساخته می‌شود؛ agent روی TLS 1.3 با certificate خودامضا کار می‌کند و طرف مقابل کلید عمومی pin‌شده را بررسی می‌کند. enrollment token فقط برای pair اولیه و دریافت باینری از `/dl/{token}` است، سپس پاک می‌شود.
+- master با `POST /v1/apply` revision، tunnelها و forwardها را به peer می‌دهد. `safe hold/confirm` برای تغییرات پرریسک وجود دارد تا اگر master بعد از تغییر قابل دسترس نبود، peer به state قبلی برگردد. upgrade باینری با SHA-256، اجرای `version` پیش از جایگزینی و rollback watchdog انجام می‌شود.
+
+### انواع واقعی tunnel و data plane
+
+| خانواده | پیاده‌سازی | خروجی/نیاز |
+|---|---|---|
+| SIT/6to4، IPIP، GRE/GRETAP، GRE روی IPv6، IPIP6، IP6IP6 | لینک‌های kernel با netlink | L3 یا L2؛ raw protocol یا FOU روی UDP |
+| VXLAN، GENEVE، L2TPv3 | kernel link | L2؛ UDP یا IP protocol 115، با VNI/tunnel-id |
+| WireGuard | تنظیم مستقیم generic netlink | L3 رمز‌شده؛ برای peer غیر-NeoTunnel امکان `PeerKey` دارد |
+| NeoObfs | data plane user-space روی TUN | UDP رمز‌شده/مبهم، AEAD، padding و replay protection |
+| TCP | data plane user-space روی TUN | packet tunnel روی TCP؛ cipher داخلی اختیاری |
+| EoIP | data plane user-space | L2 با tunnel-id، مناسب interop با MikroTik |
+| TCP + mux، TLS + mux | sessionهای طولانی با `smux` | بدون interface و route؛ هر اتصال کاربر یک stream است |
+
+- IPsec در این پروژه IKE نیست: ESP transport-mode برای outer packetهای همان tunnel است، SA/SPI و کلیدهای هر جهت از secret و نام tunnel مشتق می‌شوند و key exchange جداگانه‌ای ندارد. برای tunnelهای رمز‌شده، nftables بستهٔ unencrypted را drop می‌کند.
+- NeoObfs، WireGuard و stream-TLS به‌ترتیب قراردادهای رمزنگاری جدا دارند؛ stream-TLS روی TLS 1.3 و uTLS ClientHello مرورگر است و session را به exporter همان TLS متصل می‌کند. certificate روی wire self-signed است و TLS config سمت client verification عادی CA را خاموش می‌کند؛ هویت master از Ed25519 key pin و session ownership از secret تونل/handshake می‌آید. بنابراین «TLS» در اینجا معادل PKI عمومی یا یک VPN استاندارد با interop خودکار نیست.
+- tunnelها می‌توانند روی tunnel دیگری stack شوند (`Over`) و حداکثر عمق محدود دارند. laneهای موازی تا سقف ۸ رابط برای پخش بار CPU ساخته می‌شوند. MTU probe، PMTUD، TTL، DSCP، no-DF/ignore-DF و profileهای `lean/balanced/max` در render kernel اعمال می‌شوند.
+- forwardها قرارداد جدا از خود tunnel هستند: `nat` با DNAT/SNAT، `transparent` با حفظ IP واقعی و policy routing برگشت، و `proxy` با PROXY v1/v2 برای TCP/UDP. relay برای TCP بدون packet tunnel و `socks` برای SOCKS5/HTTP proxy نیز وجود دارد. مقصد می‌تواند loopback یا public address سمت مقابل باشد.
+- backup tunnelها با health probe واقعی، loss/RTT rolling window و `failover` مدیریت می‌شوند. دو حالت failover وجود دارد: جابه‌جایی فوری بعد از چند round بد و انتقال آهسته به مسیر بهتر بر اساس loss، RTT و نتیجهٔ nightly speed test.
+- quota/expiry/rate/client cap در مدل **forward فروشی** جدا از quota tunnel است؛ nftables counterهای named برای هر forward ثبت می‌کند، daemon totals/history را ذخیره می‌کند و رسیدن به quota/expiry، port را در ruleset می‌بندد. `rate` در interface با TBF و `queue` با CAKE یا fallback پیاده می‌شود. این accounting برای port/NAT/relay است، نه شناسه و quota کاربر VPN.
+
+### پنل، مدیریت و آمار
+
+- پنل روی HTTPS و secret path تصادفی، با bcrypt، session cookie امن، قفل پس از ۵ تلاش ناموفق و header ضد-CSRF `X-NeoTunnel: 1` اجرا می‌شود. certificate می‌تواند self-signed، custom یا ACME باشد.
+- API JSON شامل peer/master، setup/sync/upgrade، ساخت/ویرایش/حذف tunnel، forward و port plan، restart/MTU/MTR، traffic/metrics، backup/restore، guard، Telegram، webhook و safe rollback است. API tokenها فقط hash می‌شوند و scopeهای `read`، `ports` و `full` دارند؛ token به‌تنهایی اجازهٔ تنظیمات panel، backup، secret و upgrade را ندارد مگر مسیرهای مجاز.
+- هنگام اضافه‌کردن peer، master signed setup link و enrollment token زمان‌دار می‌سازد؛ اگر peer در دسترس نباشد setup link برای apply آفلاین می‌دهد. برای paired peer، `Commit` revision را زیاد می‌کند، local `engine.Apply` را صدا می‌زند و نتیجهٔ هر peer را جدا در `Change.Peers` برمی‌گرداند؛ push پذیرفته‌شدن config را گزارش می‌کند، اما health data plane باید مستقل probe شود.
+- daemon وضعیت tunnel، interface، counters، پینگ و loss را از kernel/user-space می‌گیرد. `traffic.json` مصرف tunnel و forward را با تفکیک speed-test نگه می‌دارد؛ `metrics.gob.gz` تاریخچهٔ ۱۰ ثانیه‌ای تا روزانهٔ سه‌ساله را با average/peak نگه می‌دارد؛ webhook رویدادها را با HMAC-SHA256 امضا می‌کند.
+- راه‌اندازی شامل نصب moduleهای kernel، nftables در صورت نبودن، boost شبکه (BBR/fq/buffer)، unit `neotunnel.service` و پنل اختیاری است. نصاب برای Ubuntu/Debian و amd64/arm64 طراحی شده و `--no-panel` برای peer مقصد دارد. اتصال peer از master یک setup command یک‌خطی می‌گیرد و باینری را از master، نه الزاماً GitHub، دریافت می‌کند.
+
+### نکات ادغام با VPN-AIO
+
+- برای VPN-AIO، ساده‌ترین seam اجرای NeoTunnel به‌عنوان engine مستقل و تولید/خواندن `state.json`، health و metrics است؛ کپی کردن پنل داخلی لازم نیست. با این حال، lifecycle آن فقط process نیست: netlink، module، XFRM/ESP، TUN، nftables/ufw، route و interface ownership باید به‌صورت یک واحد مدیریت شوند.
+- `native` بودن L3 را نباید با port-forward یا SOCKS یکی گرفت. در معماری فعلی VPN-AIO، NeoTunnel برای driverی که باید netdev واقعی بسازد مناسب‌تر است؛ relay/port-forward باید adapter جدا از `VpnOutDriver` داشته باشد.
+- adapter interface در VPN-AIO باید device واقعی را مدیریت و route اختصاصی و fail-closed را حفظ کند؛ اجرای process یا listener به‌تنهایی `VpnOutDriver.Up` را برآورده نمی‌کند. NeoTunnel kernel link، userspace packet tunnel روی TUN، connection tunnel بدون interface و relay/SOCKS را صریحاً جدا کرده؛ برای هرکدام seam و تست مجزا لازم است. L2 bridging و تغییر route سیستم را نیز نباید خودکار معادل خروجی ترافیک یک کاربر VPN تلقی کرد.
+- برای ساخت داخل bundle باید نسخه/commit، معماری، نیازمندی‌های kernel و capabilityهای هر نوع (raw protocol، FOU، WireGuard، XFRM، TUN/TAP، nftables) pin و preflight شوند. اجرای daemon بدون root/capabilityهای شبکه یا روی kernel فاقد module، فقط process سالم نشان می‌دهد و tunnel سالم ایجاد نمی‌کند.
+- پنل VPN-AIO می‌تواند master موجود خود را نگه دارد و به‌جای agent داخلی NeoTunnel یک adapter محدود برای API/agent بسازد؛ یا در صورت نیاز، مدل pair/revision/rollback آن را به‌عنوان الگوی طراحی استفاده کند. اضافه‌کردن direct source به محصول از نظر مجوز MIT ممکن است، اما برای این بررسی انتخاب معماری یا ادغام انجام نشده است.
+- installer برای Ubuntu/Debian، amd64/arm64 است؛ kernel modules را load-at-boot می‌کند، در صورت نبودن nftables آن را با apt نصب می‌کند، BBR/fq/buffers را تغییر می‌دهد و unit systemd می‌سازد. daemon نیز UFW را برای tunnel/peer rules دست‌کاری و reconcile می‌کند. این تغییرات host-wide باید ownership/rollback مستقل داشته باشند؛ «نصب یک باینری child» نیستند. Release `v0.8.21` دو باینری و `SHA256SUMS` دارد؛ در assets بررسی‌شده امضای release دیده نشد.
+
+منابع ثابت: [README و انواع tunnel](https://github.com/neoauroraproject/neotunnel/blob/51c8257f0603c35bae25a746e9a783852b90b981/README.md)، [مدل state](https://github.com/neoauroraproject/neotunnel/blob/51c8257f0603c35bae25a746e9a783852b90b981/internal/config/model.go)، [render و apply کرنل](https://github.com/neoauroraproject/neotunnel/blob/51c8257f0603c35bae25a746e9a783852b90b981/internal/engine/engine_linux.go)، [agent/pairing](https://github.com/neoauroraproject/neotunnel/blob/51c8257f0603c35bae25a746e9a783852b90b981/internal/agent/server.go)، [API پنل](https://github.com/neoauroraproject/neotunnel/blob/51c8257f0603c35bae25a746e9a783852b90b981/internal/web/api.go)، [احراز هویت و پنل](https://github.com/neoauroraproject/neotunnel/blob/51c8257f0603c35bae25a746e9a783852b90b981/internal/web/server.go)، [systemd/install](https://github.com/neoauroraproject/neotunnel/blob/51c8257f0603c35bae25a746e9a783852b90b981/internal/service/service.go)، [LICENSE](https://github.com/neoauroraproject/neotunnel/blob/51c8257f0603c35bae25a746e9a783852b90b981/LICENSE).
+
 ## مجوزها و نحوهٔ استفاده در تصمیم بعدی
 
 | پروژه | وضعیت مشاهده‌شده | اثر بر طرح آینده |
 |---|---|---|
 | BackPack | AGPL-3.0 + NOTICE/trademark | reuse با رعایت تعهدات مجوز و attribution؛ ادغام source با GPL فعلی پنل نیازمند بررسی نحوهٔ توزیع است |
 | WatTunnel | MIT | گزینهٔ قابل بررسی برای باینری مستقل یا reuse کتابخانه با حفظ notice |
-| Kariz | مجوز اختصاصی source-available | wrapper/orchestration از پنل دیگر صریحاً ممنوع؛ نیاز به مجوز مستقل |
+| Kariz | LICENSE عمومی snapshot محدودیت مدیریت بیرونی دارد؛ کاربر grant جداگانه را اعلام کرده | کاربر نگهداری نامه/scope کنار dependency را لازم نمی‌داند؛ شروط LICENSE و وابستگی‌های ثالث همچنان رعایت شوند |
 | C-Tunnel | AGPL-3.0 + notices خود و BackPack | همان ملاحظات copyleft/attribution و اجزای helper |
-| TunTunnel | LICENSE ندارد | مطالعهٔ معماری؛ کپی/توزیع manager مجاز فرض نشود؛ engineها مستقل‌اند |
-| Overal-Tun | badge MIT، grant صریح پیدا نشد | مجوز script روشن نیست؛ FRP رسمی را جدا ارزیابی کنیم |
+| TunTunnel | LICENSE در snapshot نیست؛ کاربر grant جداگانه را اعلام کرده | نگهداری نامه/scope جداگانه لازم نیست؛ manager و مجوز هر engine وابسته مستقل ارزیابی شوند |
+| Overal-Tun | badge MIT ولی grant در snapshot نیست؛ کاربر grant جداگانه را اعلام کرده | نگهداری نامه/scope جداگانه لازم نیست؛ مجوز upstream FRP مستقل است |
 | Arange-tun | AGPL-3.0 + اجزای ثالث | مجوزهای تمام engineهای vendored و دامنهٔ permission Hedioum بررسی شود |
+| NeoTunnel | MIT در `LICENSE` | کپی/توزیع سورس از نظر مجوز اصلی مجاز است؛ notice وابستگی‌ها و مجوزهای build نهایی جدا بررسی شود |
 
 این جدول گزارش متن مخازن است و تصمیم نهایی برای fork، linking، bundle یا توزیع محصول در این تسک گرفته نشده است.
 
 ## اتصال به معماری فعلی VPN-AIO: فقط نقشهٔ امکان‌ها
 
-سورس محلی در زمان بررسی: HEAD برابر `7d688912ecc807d13f1023a0e272d5636bc1c486`، `config/version=7.0.1` و ابتدا working tree پاک بود. اسناد قبلی وضعیت هنوز checkpointهای قدیمی‌تر دارند؛ وضعیت release/سرور از این observation نتیجه نمی‌شود.
+سورس محلی در این بررسی: HEAD برابر `f7ed37ae5c49926b5956ce9064d6ff896f8566de`، `config/version=7.1.2`. پیش از این کار `PROGRESS.md` از قبل تغییر محلی داشت؛ آن را حفظ کردم. گزارش مخزن خارجی، وضعیت release/سرور زنده را اثبات نمی‌کند.
 
 | بخش فعلی پنل | چیزی که واقعاً فراهم می‌کند | نتیجه برای تانل جدید |
 |---|---|---|
 | `web/service/procmgr.go` | child process، process group، log ring، restart و stop | مناسب اجرای engine مستقل؛ network setup و صحت اتصال باید جدا کنترل شوند |
 | `backend/backend.go` و build bundle | daemon manifest، per-arch extraction، atomic replace | می‌تواند مبنای بسته‌بندی هستهٔ تأییدشده باشد؛ manifest/version/hash/capability مهم‌اند |
+| `web/service/corecatalog.go` و `CoreService` provisioning/uninstall | catalog مالک daemon/module/config path است؛ featureها بین coreها reference-count می‌شوند، و `provisionedProtocols` منبع state نصب است | جای درست برای tunnel core اختیاری؛ اما provisioner فعلی side effectهای host-wide دارد، `cores` خالی را «نصب همه» معنا می‌کند و در انتهای run سرویس‌های موجود را Init می‌کند. scope core تازه باید اصلاح شود تا side effectهای نامرتبط اجرا نشوند |
+| sidebar template + `templatePerms` + soft navigation | sidebar template از permissionها render و shell بین صفحه‌ها نگه داشته می‌شود | علاوه بر permission، display باید به نصب core وابسته شود؛ نصب از XHR باید بعد از success status/nav را refresh کند. Route permission فقط visibility نیست و باید API/page را server-side محافظت کند |
 | `web/service/vpnoutbound.go` | `VpnOutDriver.Up` باید netdev واقعی بدهد؛ تولید freedom outbound pin‌شده | مناسب L3 واقعی؛ reverse port forward یا SOCKS را نباید با interface ساختگی در آن جا داد |
 | `vpnoutcarrier.go`, `vpnoutvia.go` | حمل outer transport از طریق netdev یا outbound، routing و fail-closed | حامل بودن تانل و forward شدن سرویس دو مفهوم متفاوت‌اند؛ raw/GRE و TCP/UDP محدودیت مستقل دارند |
 | `sshoutbound.go` | الگوی SOCKS facade برای خروجی | برای موتورهایی که SOCKS می‌دهند مرجع نزدیک‌تری از driver netdev است |
@@ -343,16 +417,18 @@
 
 ## شواهد بررسی و محدودیت‌های واقعی
 
-- GitHub metadata، latest release/assets و سه workflow run اخیر هر مخزن با درخواست read-only بررسی شد.
-- CI موفق برای HEADهای BackPack، WatTunnel، Kariz و C-Tunnel مشاهده شد؛ این **نتیجهٔ CI نویسندگان** است و به معنای اجرای تست توسط ما نیست. TunTunnel و Overal-Tun workflow run نداشتند؛ Arange فقط موفقیت commitهای قدیمی‌تر را نشان داد.
+- GitHub releases/assets و workflow runs با API خواندنی بررسی شدند. در `v0.8.21` NeoTunnel دو asset لینوکس amd64/arm64 و `SHA256SUMS` دارد. CI موفق `44483076402` به SHA جدول تعلق دارد. Workflow آن `go vet`, `go test`, build، installer syntax و end-to-end دو node در Linux namespaces واقعی روی runner را اجرا می‌کند؛ این نتیجه، **CI upstream** است نه build/runtime test محلی ما.
+- CI موفق BackPack و WatTunnel برای HEADهای فعلی (`4ccd303...`, `e711412...`) و Kariz/C-TUNNEL برای SHA جدول از GitHub API مشاهده شد؛ release workflow WatTunnel هم موفق بود. TunTunnel و Overal-Tun workflow run برنگرداندند؛ runهای موفق Arange-tun برای SHAهای قدیمی‌تر بودند. این‌ها همگی نتیجهٔ CI نویسندگان‌اند، نه اجرای تست ما.
 - فایل‌های ورودی و config، dispatch موتور، interfaces/transport factory، persistence/metrics، API/agent، نصب/build و مجوزها با docs تطبیق داده شدند. fixtureها و نام/ساختار آزمون‌های موجود برای تعیین پوشش قابل مشاهده بررسی شدند؛ شمارش فایل test معیار کیفیت یا تعداد تست پاس‌شده نیست.
 - benchmark فشردهٔ TunTunnel بدون import/exec برنامه استخراج و AST parse شد؛ manager Python آن و پنل Python توکار Overal نیز parse شدند. اجرای benchmark یا نصب prerequisite اتفاق نیفتاد.
-- ارجاع‌های سورس با فایل واقعی clone و commit تطبیق داده شدند؛ لینک‌های محلی گزارش و whitespace بررسی شدند. `git diff --check` برای اسناد tracked پاس شد؛ فقط هشدارهای تبدیل LF/CRLF موجود محیط گزارش شد. این‌ها کنترل سند هستند، نه تست محصول.
+- ارجاع‌های هفت بررسی اولیه با clone و commit همان بررسی تطبیق داده شدند؛ بخش‌های به‌روزرسانی BackPack/WatTunnel/Overal و NeoTunnel با clone و کد commitهای جدول بررسی شدند. لینک‌های محلی گزارش و whitespace بررسی شدند. `git diff --check` برای اسناد tracked پاس شد؛ فقط هشدارهای تبدیل LF/CRLF موجود محیط گزارش شد. این‌ها کنترل سند هستند، نه تست محصول.
 - catalog C-Tunnel مستقیماً شمرده شد: ۵۱ کل، ۲۸ فعال، ۲۳ legacy.
 - سورس کامل `tuntunnel-core` و وابستگی‌های بیرونی از خود این snapshot قابل بررسی کامل نبود. باینری‌های release دانلود/اجرا یا با سورس تطبیق باینری نشدند.
-- رفتار روی مسیر واقعی ایران/خارج، کارایی، reconnect طولانی، limit enforcement هر transport، CDN، NAT، kernel، ARM64 و استفادهٔ هم‌زمان کنار VPN-AIO هنوز runtime validation می‌خواهد.
-- هیچ اتصال SSH به سرور زنده، تغییر سرویس/پورت/DB، dependency جدید، commit، push یا release انجام نشده است. فقط اسناد پژوهش و وضعیت محلی تغییر کرده‌اند.
+- هیچ runtime test، build یا benchmark در این تسک اجرا نشد؛ مسیر ایران/خارج، reconnect طولانی، enforce شدن limit در هر carrier، CDN/NAT، kernel، ARM64 و اجرا کنار VPN-AIO محلی تأیید نشده‌اند. NeoTunnel CI خودش e2e را روی Linux namespaces/kernel اجرا می‌کند؛ آن شاهد از upstream است.
+- هیچ installer یا engineای نصب/اجرا نشد؛ به سرویس/پورت/DB زنده دست زده نشد. dependency جدید، commit، push یا release انجام نشده است. checkoutهای موقت بیرون از repository فعال قرار دارند. فایل‌های پروژهٔ تغییرکرده: همین گزارش، `docs/README.md`، `PROGRESS.md` و `HANDOFF.md`.
 
 ## نقطهٔ ادامه
 
-کاربر هنوز نگفته کدام رفتار، engine، صفحهٔ UI و مدل مدیریت دو سر را می‌خواهد. در پاسخ بعدی ابتدا خواستهٔ او را با این capabilityها تطبیق بده؛ از این گزارش مجوز پیاده‌سازی یا نصب استنتاج نکن. قبل از هر طراحی دقیق، commit/مجوز و نسخهٔ مورد انتخاب دوباره کنترل شود، چون چند مخزن فعال و در حال تغییرند.
+هدف محصول اکنون مشخص‌تر است: خارج full VPN-AIO/all modules و میزبان inbound/user، ایران Tunnel-only controller/panel با Dashboard/Core Settings/Panel Settings/Tunnel، L2/L3 و port forwarding، L2 interop با MikroTik/Linux، چند مقصد خارج مستقل، tunnel/port usage monitoring بدون tunnel quota (quota روی inbound/user در پنل خارج) و نصب peer از SSH/enrollment. سقف سرعت tunnel/port از نیاز قبلی باقی است. Failover در طرح هست اما MVP نه load-balancing و نه active-active دارد. برای ترتیب و gateها به [نقشهٔ راه ماژول تونل](tunnel-module-roadmap-20261129.md) رجوع شود.
+
+گام بعد تعیین موارد فنی باقیمانده، سپس POC ایزوله و انتخاب یک data-plane engine است؛ هیچ engine نهایی، installer، dependency یا deploy انتخاب/اجرا نشده است. کاربر گفته مجوزهای جداگانهٔ Kariz، TunTunnel و Overal-Tun را دارد و نگهداری نامه/scope کنار dependency را لازم نمی‌داند؛ licenseهای عمومی upstream و dependencyهای ثالث همچنان باید رعایت شوند. کاربر `ssh sweden` و `ssh ubuntu-test` را برای تست کامل معرفی و مجاز کرده؛ هنوز هیچ اتصال/test مربوط به نیازمندی‌های تونل انجام نشده است.

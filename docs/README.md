@@ -12,7 +12,11 @@ The repository root keeps the main README, its translations, and the local
 
 Feature guide: [Happ subscription management](guides/HAPP.md).
 
-Tunnel research: [بررسی هفت پروژهٔ تانل برای VPN-AIO](plans/tunnel-repositories-review-20261128.md).
+Tunnel research: [بررسی هشت پروژهٔ تانل برای VPN-AIO](plans/tunnel-repositories-review-20261128.md).
+
+Tunnel module roadmap: [نقشهٔ راه ماژول تونل](plans/tunnel-module-roadmap-20261129.md).
+
+Tunnel POC evidence: [نتایج آزمون‌های ایزولهٔ تونل](plans/tunnel-poc-results-20261129.md).
 
 Release notes are in `releases/`; their corresponding validation and provenance
 records are in `releases/validation/`.

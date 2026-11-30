@@ -1,51 +1,486 @@
 # HANDOFF
 
-Last updated: 2026-11-29 (state save: VPN core version/security review — sing-box 1.14.6 and libreswan 5.3.3 committed; ocserv 1.6.0 builds statically but has RADIUS disabled and no runtime handshake test yet)
+آخرین به‌روزرسانی: 2026-11-30T21:14:15+03:30؛ commit محلی contract تونل در 21:03:59 با پیام `feat(tunnel): add persistence contract and API groundwork` ساخته و برای ثبت همین checkpoint amend شد؛ push انجام نشد. engine نهایی انتخاب نشده و UI/runtime/enrollment/provisioning هنوز بازند.
 
-## Latest task — VPN core version/security review (2026-11-29, in progress)
+## وضعیت جاری و تحویل — qualification ادامه دارد
 
-- User asked to review and update the engines/daemons behind every supported
-  protocol (AnyTLS, TUIC, NaiveProxy, L2TP, IPsec, PPTP, OpenVPN, OpenConnect,
-  SSTP, IKEv2, WireGuard, AmneziaWG, GRE, MTProto, SSH, RADIUS) before starting a
-  new, still-undescribed large feature. Hard constraint: zero risk of breaking
-  the bundled cores, so every bump must pass a full build in a throwaway Alpine
-  container on `sweden` before commit; for ocserv the user additionally requires a
-  **real connection test** (actual OpenConnect handshake, traffic, DTLS/ESP).
-- **Committed, local `main`, not pushed** (base `35601136`): `d759cba5`
-  (sing-box 1.14.5 -> 1.14.6, builder image -> `golang:1.26.11-alpine`),
-  `17326972` (libreswan 4.15 -> 5.3.3, `FINALLIBEXECDIR` -> `LIBEXECDIR`),
-  `2a9e6423` (ocserv 1.3.0 -> 1.4.1).
-- **`2a9e6423` is superseded by user decision**: the target for ocserv is now
-  **1.6.0**, not 1.4.1. `build/backend/ocserv-bundle.sh` is modified but
-  uncommitted with `OCSERV_VER=1.6.0`, the autotools -> meson/ninja switch, and
-  five chained fixes (drop `radcli-dev` + `-Dradius=disabled`; absolute `.a`
-  paths inside `--start-group/--end-group` in `gnutls.pc`/`nettle.pc`/
-  `hogweed.pc`/`liblz4.pc`; `-Dc_link_args='-static -lreadline -lncursesw -ltinfo'`;
-  build only the `openconnect` target instead of `make all`; `LIBS="-llz4"`).
-- **Verified by real build output (3 identical runs):** `ocserv` +
-  `ocserv-worker` (`OpenConnect VPN Server 1.6.0`, GnuTLS 3.8.13) and
-  `openconnect` 9.21 are all `statically linked`; `occtl` and `vpnc-script` are
-  produced. A temporary copy of the script also emitted `ocpasswd` for testing.
-- **Open blocker 1 (found during this save):** `-Dradius=disabled` removes
-  RADIUS support from the ocserv binary, but the product depends on it —
-  `web/service/openconnect.go` emits `auth = "radius[config=...]"` and
-  `acct = "radius[...]"` (lines 304-305), wired from `web/web.go:354`. Shipping
-  this build as-is would break OpenConnect authentication. `-Dradius=enabled`
-  plus `radcli-dev` (and a `radcli.pc` absolute-`.a` rewrite if static linking
-  fails) must be restored before commit.
-- **Open blocker 2:** no real connection test has been run — only `--version`
-  was checked. A test environment is half-prepared on `sweden` in `/tmp/octest`
-  (self-signed cert `CN=vpntest.local`, `ocpasswd` with a random disposable
-  `testuser`). Writing the multi-line `ocserv.conf` repeatedly produced
-  malformed content in the tool channel, so the config must be created
-  line-by-line or copied with `scp` instead of a heredoc.
-- Level 2 (strongswan 6.1.0 source build, accel-ppp 1.15.0 source build, telemt
-  patch rebase onto upstream 3.5.17) and level 3 (pin xl2tpd 1.3.20, choose
-  OpenVPN 2.6.x vs 2.7.9) are untouched. Push/release decision is still open.
-- Exact state, file list, failed approaches and next steps:
-  [PROGRESS.md](PROGRESS.md). No live host service (port 12301) was touched.
+- **Commit محلی — 2026-11-30T21:03:59+03:30:** کاربر commit همین snapshot را تأیید کرد؛ ۲۱ فایل stage‌شده commit شدند. سپس همان commit برای ثبت وضعیت در این دو سند amend شد؛ محدودهٔ فایل‌ها تغییر نکرد. diff check پیش و پس از commit PASS شد و پس از amend نهایی `git status --short` خالی بود. push/remote بررسی نشد؛ هیچ test/build یا کار بیرونی در این نوبت انجام نشد.
+- گیت Linux+CGO/SQLite، `go vet`، `go build` و تست route واقعی با permission اختصاصی در ادامهٔ پیشین PASS شده‌اند؛ این نوبت آن‌ها را تکرار نکرد.
+- **گام بعدی:** در کپی disposable از C-TUNNEL pinned، per-stream bytes/errors و ACKهای تولید/ارسال/دریافت را instrument کن؛ assertion/workload را حفظ و پیش از runner preflight ایزوله انجام بده. push/CI نیازمند تأیید جداگانه است.
+- **ادامهٔ contract و بازبینی 2026-11-30T20:47:01+03:30:** source/cache/toolchain روی `sweden` در container disposable با شبکهٔ قطع، `/tmp` اجرایی و mountهای source/module/toolchain read-only استفاده شدند. تست‌های مدل، service، controller، permission و translation، `go vet` و `go build` با `INTEGRATION_VERIFY_PASS` و `ALL_TUNNEL_CGO_GATES_PASS` موفق شدند. هشدار syslog و نبود `/var/log/VPN-AIO` محیطی بودند.
+- اجرای اول به‌دلیل mount غیرقابل‌اجرا روی `/tmp` شکست محیطی داشت؛ با tmpfs دارای `exec` تکرار و PASS شد. هیچ source یا host live تغییر نکرد.
+- diff contract و formatting بازبینی شد؛ `git diff --check` بدون خطا بود. تست `TestTunnelAPIRequiresDedicatedPermission` اضافه شد و route `/panel/api/tunnels/list` را بدون `PermTunnel` به‌درستی مسدود کرد. تغییر موقت baseline ترجمه برگشت داده شد چون localeهای غیر فارسی fallback عمدی دارند.
+- **وضعیت پس از آن مرحله:** commit محلی انجام شده است؛ push/CI و هر تغییر runtime همچنان نیازمند تأیید جداگانه‌اند. engine/runtime/UI/enrollment/provisioning هنوز بازند.
+
+- **ادامهٔ qualification محلی 2026-11-30T19:29:42+03:30:** roadmap و گزارش POC با این سند و `PROGRESS.md` هماهنگ شدند؛ جدول gate و طرح دو میزبان/MikroTik تکمیل شد؛ log/source diagnostic udpmux read-only بررسی شد. assertion یا کد محصول تغییر نکرد و runner/SSH/build/نصب/تغییر سرویس/commit/push اجرا نشد. `git diff --check` و بررسی لینک‌ها/ترتیب بخش‌های roadmap پاس شدند؛ remote و وضعیت سرورها دوباره بررسی نشدند.
+- نتایج Linux+CGO/SQLite، lifecycle disposable ۲۹/۲۹ و CI/release از ثبت قبلی به‌دست آمده‌اند و در این ثبت دوباره اجرا نشدند. ترافیک OpenConnect تأیید نشده است.
+- engine تونل هنوز انتخاب نشده است. مدل/CRUD/API ذخیره‌سازی اضافه شده، اما UI/runtime/نصب/provisioning هنوز انجام نشده‌اند.
+- **بازبینی read-only udpmux:** دو failure چهار-stream/پنجرهٔ کوتاه log می‌کنند که همهٔ streamها ready و echo ۱۵/۱۵ بوده، اما شمار ACK برنامه‌ای در upload طی sample از صفر به صفر مانده است؛ `errU` و `ctx_err` نیز nil بودند. source diagnostic نشان می‌دهد write/read errorهای post-readiness از worker به measurement propagate نمی‌شوند؛ این gap علت ریشه‌ای را ثابت نمی‌کند. برای دو failure این run، context در انتهای حدود ۱٫۱s sample خطا نداشت؛ علت قدیمی/کلی deadline اثبات نشده.
+- قدم بعدی مستقل: در کپی disposable pinned، per-stream send/write errors و bytes، receiver read totals و ACKهای تولید/ارسال/خواندن را instrument کن؛ assertion و workload اصلی حفظ شوند. سپس preflight و audit لازم برای runner ایزوله را انجام بده؛ instrumentation و run هنوز انجام نشده‌اند. پیش از شاخهٔ MikroTik، مدل/RouterOS و topology/VLAN لازم است.
+- گیت تکمیلی قبلی contract با marker `INTEGRATION_VERIFY_PASS` شامل database/model و append-only permission، `go vet` و build بود؛ اجرای کامل `go test ./...` برای checkout فعلی نیست. Lifecycle روی release asset بود، نه contract محلی. حذف source/cacheهای موقت CGO و image آزمون از شواهد حاضر تأیید نشده؛ مسیرها در `PROGRESS.md` هستند.
+
+- diagnostic C-TUNNEL و runner isolated conntrack اجرا و نتیجه‌دار شدند. هیچ engine/product runtime یا dependency تغییر نکرد؛ `test_unit/Containerfile` برای apt retry/error mode اصلاح شد. lifecycle image با asset release در container بدون network و با capability لازم ۲۹/۲۹ PASS شد. سرویس live روی `sweden` تغییر نکرد؛ client OpenConnect روی host اجرا نشد.
+- release workflow `v7.1.2` run `46241888866` موفق است. Ubuntu validation run `46241885596` attempt 2 با success تمام شد، اما HEAD آن `f7ed37ae...` است و تغییر محلی Containerfile را شامل نمی‌کند.
+- **r2 نخست (تاریخی):** markerهای `INTEGRATED_EXIT_CODE`, `OUTPUT_FILTER_EXIT_CODE`, `HOST_AUDIT_EXIT_CODE`, `HARNESS_EXIT_CODE` همگی صفر و log آن ۵۶ PASS/۰ FAIL/سه SKIP داشت. این شمارش تعداد تست مستقل نیست؛ سه SKIP آن مربوط به AES-GCM، loss benchmark و sold-port/conntrack بود. پیگیری بعدی benchmark و sold-port/conntrack را پاس کرد؛ تنها SKIP باقی‌مانده AES-GCM روی CPU بدون AES بود.
+- **پیگیری conntrack:** نتیجه و markerهای اجرای دوم در بندهای بالاتر همین سند ثبت شده‌اند؛ آن run sold-port/counters و benchmark را اجرا کرد، پس فهرست SKIP قدیمی صرفاً مربوط به r2 نخست است.
+- آرتیفکت‌ها در `C:\Users\mef\AppData\Local\Temp\opencode\vpn-aio-tunnel-integrated-prep-20261130\attempt-2\`: آرشیو ۸٬۵۴۴ بایتی با SHA256 `8cedd461ba74279cf87667f0dd31e0b6720dd51186bf2d2cdfeea257ee540f07`، `verified-evidence/`، `analysis-summary.json`، `host-network-comparison.json` و `launch-summary.log`. بررسی مستقل read-only این نوبت hash آرشیو، ۱۲ فایل manifest و ۱۳ فایل استخراج‌شده شامل manifest، مدت ۹۶۵s، هشت input hash و همهٔ markerها/پیام‌ها را تأیید کرد؛ استخراج/analyzer تکرار نشد.
+- before/after میزبان فقط در IPv6 RA-route `expires` (65483→65503) فرق دارند؛ با حذف فقط همین فیلد زمان‌دار، address/route/rule برابرند؛ nft tableها و moduleها یکسان‌اند. حذف فقط `/tmp/vpn-aio-tunnel-integrated-20261130-r2` با `INTEGRATED_CLEANUP_CONFIRMED` در `22:19:01 UTC` و سپس `BASE_GONE`، `NO_ENGINE_PROCS` و netns خالی در خروجی ابزار قبلی تأیید شد. **`attempt-2/cleanup-final.log` محلی وجود ندارد**؛ این provenance خروجی ابزار است، نه فایل محلی یا audit تازهٔ سرور. cleanup تکرار نشود.
+- guard/multi-master/teardown در r2 یکپارچه پاس شدند؛ موفقیت آن علت شکست guard قدیمی را حل نمی‌کند و qualification همهٔ شاخه‌ها یا دو میزبان واقعی نیست. engine انتخاب نشده؛ مدل/CRUD/API ذخیره‌سازی اضافه شده، اما runtime ماژول پیاده‌سازی نشده است.
+- اجرای پیگیری conntrack در `/tmp/vpn-aio-tunnel-integrated-20261130-conntrack` با fixture مستقل r2، `NT_BENCH=1` و ابزار extractشده از download موقت تمام شد: `23:18:26–23:38:37 UTC`, چهار exit صفر، ۵۷ PASS/۰ FAIL/یک SKIP AES. sold-port rate cap و accounting/quota/counter reload پاس شدند؛ benchmark loss اجرا شد. آرشیو remote 8,629 B با SHA256 `d4475f2cd881b9472c2b4596f46822a62e3816c57a55345666ee731ac4cd7cb1` منتقل و verify شد؛ audit نرمال‌شده و حذف guarded هر دو root تأیید شده‌اند.
+- C-TUNNEL pinned HEAD `5702a87a2650d9a3a870be178e6e277d32e48e37` در کپی disposable `C:\Users\mef\AppData\Local\Temp\opencode\ctunnel-diagnostic-20261130\` instrument شد. test packageها و cross-compile Linux test binary موفق شدند. sequence اصلی با assertion حفظ‌شده ۱۵/۱۵ echo و ۷ transport PASS شد؛ udpmux raw D=`151.482`, U=`6.672 Mbit/s`, errors nil. ۴ stream/کوتاه‌پنجره: ۲/۳ raw U=0 و FAIL؛ تک stream: ۳/۳ positive؛ ۴ stream با 800ms warmup/3s window: ۳/۳ positive. این sensitivity علت نهایی/fix را ثابت نمی‌کند.
+- اصلاح `test_unit/Containerfile`: `Acquire::Retries=5` و `APT::Update::Error-Mode=any`؛ mirror به HTTPS تغییر نکرد. apt و lifecycle Docker image با release asset در محیط disposable روی `sweden` build شدند؛ entrypoint جداگانه بدون network و با capability لازم ۲۹/۲۹ PASS شد. CI attempt 2 موفق است، اما commit قدیمی را اجرا کرده است.
+- **OpenConnect:** build ocserv 1.6.0 با RADIUS فعال، TLS 1.3، RADIUS PAP، DTLS 1.2/PSK/AES-256-GCM handshake و تخصیص IP صحیح قبلاً پاس شده‌اند. فقط عبور ping/HTTP از user-plane تأیید نشده و آزمون ترافیک عمداً پس از اختلال دسترسی host متوقف شد. client روی خود `sweden` اجرا نشود؛ آزمون فقط از VM/namespace مستقل.
+- **ثبت قبلی (18:23):** در آن ثبت client OpenConnect روی خود `sweden`، تغییر سرویس production، MikroTik، انتخاب engine یا runtime تونل انجام نشد. مدل/API CRUD و permission contract اضافه شده بود؛ تست SQLite-backed contract و lifecycle disposable پاس شده بودند؛ UI/runtime/enrollment/install/provisioning هنوز انجام نشده‌اند. جزئیات ادامهٔ طراحی در ابتدای همین handoff ثبت است.
+- ورودی‌های باز هر شاخه در بخش ۱۰ و طرح گیت‌ها در بخش ۱۱ roadmap هستند. مجوز قبلی آزمون ایزوله برقرار است؛ تغییر سرویس live و افزودن dependency همچنان هماهنگی جدا می‌خواهند. CI شامل اصلاح Containerfile به commit/push جدید نیاز دارد که در این ادامه انجام نشد. ترافیک OpenConnect تأیید نشده و طبق وضعیت قبلی بر عهدهٔ کاربر است.
+
+## Integrated suite — historical r2 preparation; result superseded by current status above
+
+The observations below describe the period before r2 completion. Its result,
+evidence and cleanup are complete. A later conntrack follow-up is recorded in
+the current status above; evidence verification and guarded cleanup of that
+separate root were also completed as recorded there.
+Do not wait for or rerun old shells, reuse their PIDs, or repeat cleanup.
+
+- Documentation checkpoint at 01:42 (+03:30): all four state/POC/roadmap docs
+  read back consistently; git diff --check passed with existing LF/CRLF warnings.
+  Last remote observation remains 22:04:38 UTC, not a fresh runtime result.
+  No repeated polling, new test, product/dependency edit or commit/push.
+- Independent source-only C-TUNNEL triage while r2 runs: clean checkout and
+  pinned HEAD `5702a87a2650d9a3a870be178e6e277d32e48e37` reverified. Directional
+  measurement errors are not propagated by conntest; public Down maps to
+  responder U, which counts application ACK bytes for the loopback test target;
+  post-readiness worker errors need not become directional errors. V2 rounds
+  rates to 0.1 Mbps. These are diagnostic gaps, not a demonstrated root cause.
+  Local detailed note: preparation-root `ctunnel-measurement-triage.md`; POC
+  report updated. Future disposable diagnostic should capture raw rates/errors,
+   context and byte/ACK deltas before packing and retain original assertions.
+   A subsequent disposable diagnostic and its outcomes are recorded in the
+   current POC section and `PROGRESS.md`; pinned upstream source was not changed.
+- New continuation observation at `2026-11-29T22:04:38+00:00`: original
+  start remains 21:58:53 UTC, no end marker, RESULT_PENDING. Log passed L2TPv3,
+  EoIP, transparent/PROXY/relay forwarding, SOCKS/HTTP, fetch, backup/graphs and
+  panel traffic/MTU/live settings. Optional NT_BENCH=1 remains explicit SKIP.
+  Passwordless-proxy refusal is a successful negative control, not suite FAIL.
+  Saved `attempt-2/continuation-observation.log`. Do not poll or start a duplicate.
+- The prior conversational claim of eight processes was wrong: original
+  21:59:11 UTC observation counted three engine-name processes, not daemon count.
+  r2 executable permission and input hashes had already passed before launch.
+- Reviewed recovery scripts and their Bash syntax. Only the local evidence
+  analyzer was strengthened: wrapper/harness agreement, eight input hashes,
+  valid timestamps/duration, final assertion marker for exit zero. Verified
+  against actual attempt-one archive; a hash-consistent archive with deliberately
+  inconsistent exit markers was correctly rejected. Saved analysis-validation.json;
+  analyzer SHA256 `9EB2BB567E415F5F624FA8DDF73C866820988D991CCA20DD2426246DAE51B9A4`.
+   At that historical point the r2 fixture was still running; packaging and cleanup
+   were pending then. Both completed afterward; see the current status above.
+- First attempt finished: notification for `sh_2294e5785001hPMqwEMpAVLOzY`
+  and markers agree on 21:55:32–21:55:36 UTC Nov 29, test exit 126,
+  filter/audit exit 0. Staged Windows-origin binary lacked executable permission;
+  the initial node command was denied. No engine assertion ran. Correct staging
+  with `chmod 700 neotunnel` and `test -x`; do not alter the binary or assertions.
+- Attempt-one archive SHA256 `3E942E8865C9DE695F6AF8E7CB5AD8A9F7FAF5C4D80BEF022D90AAAA90A406C3`,
+  ten manifest files verified locally. Failure-only capture was preserved.
+  Host network differed only in RA-route expires 65448→65444; normalized
+  network, nft tables and module lists match. Exact-root cleanup confirmed at
+  `2026-11-29T21:56:52+00:00`. Local analysis/comparison/cleanup logs retained.
+- Current retry: local `attempt-2/`; remote root
+  `/tmp/vpn-aio-tunnel-integrated-20261130-r2`. Fresh preflight, mode 700/test -x,
+  all eight input hashes and remote Bash syntax passed. Same fixture/binary,
+  only runner paths changed. Launched with 2400s internal timeout plus 60s kill
+  grace in private mount/network namespaces, private /etc/netns handles and
+  fake systemctl; tool timeout 2700s. Existing shell
+  `sh_22951688f001yRCJBQmAOR1hjc` awaits its completion notification.
+  Start marker: `2026-11-29T21:58:53+00:00`. One read at 21:59:11 UTC found no
+  end marker and three neotunnel-name processes, not an assertion result or
+  daemon count. Do not poll, rerun or clean up an active root.
+- On notification, verify this r2's start/end/result and harness markers against
+  local launch-summary. Prepared local `attempt-2/package-evidence.sh`,
+  `analyze-evidence.py` and `cleanup-verified.sh` are not yet executed on r2.
+  Preserve only sanitized logs/evidence/audits, compare archive/manifest hashes
+  and host state, then guarded removal of this exact root and verify absence.
+  Never copy etc-private, identities, backup/full state/config. Completed first
+  attempt and historical focused shells/roots are not rerunnable inputs.
+- A fresh user continuation resumed qualification. Read the entire 1175-line
+  adaptive fixture and pinned crypto/CPU source. Original fixture SHA256 is
+  `635A67DDCC87FAC3D67B832029256AF8518F6F8C2C861436E6873F6C0F8BC0CD`;
+  unchanged binary SHA256 is `B42860100EB85F51418AE91A84C3FFE57A003A0DB29F1489B8ED397D57313D61`.
+- Local preparation root:
+  `C:\Users\mef\AppData\Local\Temp\opencode\vpn-aio-tunnel-integrated-prep-20261130\`.
+  Includes builder, complete `e2e-integrated.sh`, CPU and failure-capture helpers,
+  runner/audit scripts, `fixture.diff`, `preparation.json`, `verification.json`.
+  Fixture SHA256 `48AAC5C3860C110B3EA4B172BA15C4C1D94F6CCB6740016ED8CE588130FE9EAD`.
+- Expected ciphers come independently from the first CPU flags/Features record,
+  matching pinned source; both namespace peers share the CPU. a5 starts on the
+  correct final IPsec rung. Rate-cap PASS and accounting SKIP are separate.
+  Original guard block is byte-identical: no baseline ping or live packet capture.
+  Failure-only sanitized snapshot runs before cleanup; HUP is limited to the
+  fixture daemons and process cleanup to its private namespaces. No engine change.
+- Local checks passed: Bash syntax for all prepared scripts, six CPU cases,
+  exit 0/1/143 preservation even on capture/cleanup errors, capture order and
+  setup/XFRM/daemon-key redaction. These checks are not runtime qualification.
+- Read-only ubuntu-test preflight at `2026-11-29T21:54:01+00:00` passed: root,
+  tools and TUN available; no engine processes/netns/config/unit; both services
+  not-found/inactive; proposed `/tmp/vpn-aio-tunnel-integrated-20261130` absent;
+  CPU has no AES, conntrack unavailable. Network/modules/hosts metadata saved in
+  `preflight.log`. This is the initial snapshot before attempt one, not current
+  host state; r2 is running as recorded above. Preserve sanitized evidence,
+  audit and exact-root cleanup after its completion. No access to sweden,
+  product/dependency edit, engine selection or commit/push.
+
+## Guard focused-sequence reproduction — historical, completed before r2
+
+- Scope: repeat the CPU-aware focused sequence, retaining all assertions and
+  original failure status. Instrument state before cleanup, capture ICMP/ARP,
+  and preserve sanitized evidence. This is separate from the historical full
+  adaptive and standalone guard/lifecycle runs; no complete-suite PASS is claimed.
+- Read-only preflight `2026-11-29T21:22:08+00:00`: root SSH/tool access verified;
+  no netns or exact-name neotunnel/ctunnel processes; both services
+  not-found/inactive; host config/unit and the fresh root absent.
+- Inputs were uploaded to mode-700 `/tmp/vpn-aio-guard-repro-20261130`.
+  Local artifacts: `C:\Users\mef\AppData\Local\Temp\opencode\vpn-aio-guard-repro-20261130\`.
+  Binary SHA256 remains `B42860100EB85F51418AE91A84C3FFE57A003A0DB29F1489B8ED397D57313D61`.
+  Focused fixture SHA256 `A35F3B75A9A4C533B0CCC381C146A01C8EB100874284E738074EECDD9B3A7428`;
+  private runner `4F96D411DF9228CFEFFA2F895887F241B2745769FFA70A03A67C4D688D2C5FF9`;
+  wrapper `232796B22CCE3A6737CB1821E08EC6840E02E3454110607D05BF7A3BF9745E71`.
+  Local/remote hashes and `bash -n` passed before launch.
+- Sandbox: `timeout 1200s unshare -m -n`, copied/private `/etc`, fake systemctl,
+  private netns handles. HUP targets only these two daemon PIDs. Capture adds
+  a baseline and timing overhead; this successful rerun does not prove
+  the earlier guard failure fixed. Engine code/binary is unchanged.
+- Existing shell `sh_22932c358001MbT4W7lMhNv98M` completion notification and
+  start/end/exit markers agreed: 21:25:25–21:32:50 UTC, 445s, exit 0, 19 PASS
+  messages and zero FAIL messages (message counts are not independent test counts).
+  Plain→ChaCha20 took 40s, AES-256→obfs 47s, hub safe rollback 62s. Pools,
+  PMTUD, safe confirmation/two-sided rollback, guard, multi-master/removal,
+  offline catch-up, orphan cleanup and down/FOU all passed in this sequence.
+  Previously tested benchmark/forwarding/failover stages are omitted, so this
+  is not a complete integrated suite.
+- Guard baseline ping 2/2. Both packet traces show two unanswered requests
+  while closed, then two matching request/reply pairs at 21:30:33–21:30:34 UTC
+  after auto-off. Post-PASS snapshot has no guard table and `guard.on=false`.
+  Earlier failure remains unclassified, not erased or fixed.
+- Local `evidence.tar.gz` SHA256 matched remote:
+  `AC93C11CB50D5F20D7533127D8F3A30CB9E703C231A9FD9FD4AA54D12F28E5E4`.
+  All 16 manifest files verified in `verified-evidence/`; focused log SHA256
+  `542CA02B6D358E86ECD7CF55173B264167A320881A21482D38B376750652C020`.
+  `analysis-summary.json`, `host-network-comparison.json` and `cleanup-final.log`
+  are local. No raw private `/etc`, identity or full state/config was copied.
+- Final audit 21:33:13 UTC: no engine processes/netns/config/unit, four default
+  nft tables, both services not-found/inactive; hosts file unchanged. Raw host
+  network comparison differed only in IPv6 RA-route `expires` (65308/65350/65327).
+  Removing only that time-dependent field made all address/route/rule snapshots
+  identical; no host route was changed. After local hash verification and an
+  executable-ownership check, removed only `/tmp/vpn-aio-guard-repro-20261130`.
+  `FOCUSED_REPRO_CLEANUP_CONFIRMED` at 21:35:04 UTC confirmed absent root,
+  processes/netns/config and normal networking. No test is active; do not
+  rerun old shell IDs or treat the removed root as executable.
+- Next qualification: a full CPU-correct integrated suite with explicit SKIPs
+  and low-impact state capture, plus timing/baseline differences from the
+  failed focused run. MikroTik/two-host, C-TUNNEL measurement, counters and
+  engine/design selection remain open; no additional test was started here.
+
+## State-save checkpoint — 2026-11-30, 00:45 (+03:30)
+
+- Scope: finish the user's state-save request only. Both root state documents
+  were read in full before this update. This checkpoint edits `PROGRESS.md`
+  and `HANDOFF.md` only; no SSH, GitHub/release query, build, runtime test,
+  install, cleanup, product/dependency edit, commit/push, `/compact` or `/new`.
+- Fresh local observation at `2026-11-30T00:45:42+03:30`: repository root is
+  `C:\Users\mef\Documents\OpenCode Projects\VPN-AIO`, branch `main`, HEAD
+  `f7ed37ae5c49926b5956ce9064d6ff896f8566de`, version `7.1.2`. No remote fetch
+  or fresh comparison with `origin/main` was performed.
+- Pre-save status: four modified docs (`PROGRESS.md`, `HANDOFF.md`,
+  `docs/README.md`, `docs/plans/tunnel-repositories-review-20261128.md`) and
+  two untracked docs (`docs/plans/tunnel-module-roadmap-20261129.md`,
+  `docs/plans/tunnel-poc-results-20261129.md`). Preserve all prior work.
+- Runtime/cleanup statements below are historical observations from the
+  2026-11-29 UTC runs. Latest recorded host audit: `21:01:46 UTC`; both exact
+  remote test roots were absent and no test was active then. Current remote
+  processes/services and continued existence of local evidence were not
+  rechecked during this checkpoint. A separate guard PASS does not resolve
+  the focused failure; conntrack SKIP is not PASS; no complete green suite.
+- Primary open goal: qualify/design the tunnel module, including direct and
+  reverse modes and an independent tunnel per abroad destination. Next tunnel
+  gate is the original focused sequence with state capture at guard failure,
+  followed by a CPU-correct integrated suite with explicit SKIPs. Release-tag
+  CI/assets, OpenConnect traffic, level 2/3 upgrades, C-TUNNEL measurement,
+  MikroTik/two-host interop and counter semantics remain separate open work.
+  This checkpoint starts none of those tasks and selects no engine.
+- Historical sections retain earlier version, deployment, backup and pending
+  work observations. They are not current host state or execution instructions;
+  do not act on stale process IDs, paths or old “next” steps. Current scope and
+  open work are recorded here and in `PROGRESS.md`.
+
+## Background — historical research and earlier gates (2026-11-29)
+
+Historical next-step/full-suite-pending statements below predate r2 and are
+superseded by the current handoff above. Other unverified work remains open.
+
+- Current target: L2/L3 and port tunnels, with one Iran Tunnel-only controller
+  managing multiple independent abroad servers. Iran's reduced installation
+  uses the same panel shell with Dashboard, Core Settings, Panel Settings and
+  Tunnel. Each abroad server must run full VPN-AIO with all modules; its inbound
+  and user management stays there, and users reach those inbounds through the
+  abroad host and tunnel. L2 must interoperate with both MikroTik and Linux.
+  Tunnel/port usage is for monitoring, not quota; existing VPN-AIO inbound/user
+  quotas remain on the full panel abroad. The previously requested tunnel/port
+  speed caps remain a separate requirement. Load balancing is out of MVP;
+  active/backup failover may be prepared for a later phase. No engine is selected
+  and no implementation or installation is done.
+- Peer setup can use SSH or short-lived enrollment. User explicitly provided
+  SSH aliases `sweden` and `ubuntu-test` and authorized comprehensive testing on
+  both. The initial documentation update did not connect or run tests; the
+  isolated POC was performed later as recorded below. Preserve rollback and
+  production isolation in any further testing.
+- Persistent report:
+  [بررسی هشت پروژهٔ تانل](docs/plans/tunnel-repositories-review-20261128.md).
+  It records the eight pinned source snapshots, data-plane types, direction and
+  pairing, configuration, controls/API, metrics/limits, packaging, licensing,
+  candidate integration seams, known caveats and upstream references.
+- The seven-repository report from 2026-11-28 was retained and extended. The
+  changed BackPack, WatTunnel and Overal-Tun snapshots were diffed against the
+  earlier clone; Kariz, C-TUNNEL, tuntunnel and Arange-tun had unchanged HEADs.
+  NeoTunnel was reviewed from source/docs, including its kernel engine,
+  userspace TUN and stream-mux paths, agent/pairing, panel/API, state, metrics,
+  install and CI contract. The report distinguishes code observations from
+  upstream documentation and upstream CI results.
+- Read-only GitHub API evidence: pinned-HEAD CI succeeded for BackPack,
+  WatTunnel, Kariz, C-TUNNEL and NeoTunnel; WatTunnel release workflow also
+  succeeded. NeoTunnel's matching CI run is
+  <https://github.com/neoauroraproject/neotunnel/actions/runs/44483076402>.
+  No workflow run was returned for tuntunnel or Overal-Tun; Arange-tun's
+  successful runs were for older commits. These are upstream CI results, not
+  tests executed locally.
+- Important design boundary: these repositories do not all implement the same
+  thing. Port forwarding, a routed L3/TUN interface and a SOCKS egress are
+  distinct contracts. NeoTunnel has both kernel links and stream/relay
+  forwarding, but its nftables/netlink/module/route ownership is a system-level
+  lifecycle, not a managed child process alone. User says separate permission
+  was obtained from the authors of Kariz, TunTunnel and Overal-Tun; user says
+  there is no need to retain the grant letter/scope beside dependency records.
+  This is the user's statement, not independent verification. Public upstream
+  and third-party dependency licenses still apply. BackPack's helpers are pinned and checksummed but introduce per-helper/glibc
+  constraints. Specific details are in the report and roadmap.
+- Roadmap:
+  [نقشهٔ راه ماژول تونل](docs/plans/tunnel-module-roadmap-20261129.md).
+  It covers candidate architecture, Core Settings provisioning side effects,
+  full-panel abroad/Tunnel-only Iran roles, pair protocol, staged rollback,
+  capability registry, accounting, wizard, failover phases and disposable test
+  gates. Remaining decisions include exact MikroTik↔Linux L2 topologies, port
+  forwarding/IP preservation, usage-counter semantics, SSH policy and
+  encryption defaults. Tunnel quota is out of scope. No engine is chosen.
+- Verification before the POC: source/documentation and read-only GitHub
+  metadata only. The later isolated POC ran real builds and network tests on
+  `ubuntu-test`; see the POC section below. No dependency addition,
+  product-source edit, commit, push or release occurred. The pre-existing local
+  `PROGRESS.md` edits were preserved.
+- Changed project files in this task: report, roadmap, `docs/README.md`,
+  `PROGRESS.md` and this `HANDOFF.md`. `git diff --check` passed with only
+  the environment's LF/CRLF conversion warnings. No product tests were
+  required or run for these documentation-only changes.
+- Roadmap update recorded the current Core Settings contract: `GetCoresStatus`,
+  `provisionedProtocols`, `StartProvision`/`runProvisionSteps`, sidebar
+  permissions, soft navigation, private page cache, `ProcManager`, daemon
+  manifest, positional permission bits and `CanUninstallCores`. It also records
+  that Tunnel-only must not reuse the full-panel provisioned flag or VPN core
+  init/restart side effects. User clarified server roles, L2 interop, no tunnel
+  quota, and authorized comprehensive testing on both named SSH aliases.
+- Next qualification gate: reproduce/classify the earlier guard ping failure in its original focused sequence with state capture at failure; a separate successful guard diagnostic does not resolve it. A complete CPU-correct suite with explicit SKIPs, real MikroTik/two-host interop, C-TUNNEL download measurement and counter semantics remain open before engine selection/integration. The authorized cleanup/e2e/documentation phase is closed; do not repeat completed tests or cleanup from stale shell IDs. Do not run an OpenConnect client on `sweden`.
+
+## Tunnel engine isolated POC (2026-11-29)
+
+- Latest continuation: all 23 C-TUNNEL Linux test packages ran with loopback up:
+  21 passed in the full run; webpanel subsequently passed completely twice from
+  a cwd containing its required `panel.go` fixture. Aggregate evidence is 22
+  passing packages, not a single green full-suite run. The remaining conntest
+  reverse-L4 `udpmux` throughput assertion failed in two of three focused
+  repetitions (download 0; the passing repetition logged about 1 Mbit/s).
+  Separate TCP/UDP transport tests for `udpmux` passed in both directions.
+  Root cause remains unknown; do not equate this with total transport failure.
+  These C-TUNNEL observations are historical; no C-TUNNEL rerun occurred in
+  the cleanup/e2e continuation. Detailed results and
+  evidence paths: [POC report](docs/plans/tunnel-poc-results-20261129.md).
+- Pinned snapshots: NeoTunnel `51c8257f0603c35bae25a746e9a783852b90b981`,
+  C-TUNNEL `5702a87a2650d9a3a870be178e6e277d32e48e37`. Built on Windows with
+  Go 1.27.4, `GOOS=linux GOARCH=amd64 CGO_ENABLED=0`: NeoTunnel 25,992,887 B
+  (SHA256 `B4286010…3D61`), C-TUNNEL 18,764,062 B (`F7432C38…7279`),
+  engine 14,643,912 B (`70A85E15…0233`), local 17,775,038 B
+  (`13744FC5…2F8B`).
+- All POC work ran on `ubuntu-test` (`root@10.10.10.180`, Ubuntu 24.04.5,
+  kernel 6.8.0-149-generic, x86_64, 4 CPU, 409G free, Docker 29.1.3 active,
+  `VPN-AIO.service` inactive). `sweden` was used only for read-only host
+  inspection and stayed untouched (`VPN-AIO.service` active).
+- Sandbox: `unshare -m -n` with a bind-mounted `/etc` copy and a fake
+  `systemctl`, because NeoTunnel's installer really creates
+  `/etc/systemd/system/neotunnel.service`. The binary must be a real file named
+  `neotunnel` (not a symlink), because the harness calls `realpath`.
+- NeoTunnel run 1 passed all major checks: 6to4 ping, rename/persistence, VXLAN
+  push add/remove, interactive menu creation, IPIP/FOU on UDP 3001, offline
+  and automatic catch-up, control channel with TLS dropped, forwards on
+  8080/9090, local/127.0.0.1/public access, tunnel test (~1.74/2.10 Gbit/s),
+  benchmark (GRE fastest; L2 GRETAP/GENEVE/VXLAN ~7-8.6 Gbit/s; WireGuard
+  ~472 Mbit/s; L2TPv3 ~490 Mbit/s), panel auth/overview/API, IPsec AES-GCM
+  over GRE, WireGuard and NeoObfs.
+- NeoTunnel run 2 reached NeoObfs then failed at "ping through tcp tunnel c1"
+  (`Network is unreachable`). This was a harness defect, not an engine defect:
+  the e2e reload uses `pkill -HUP -f "neotunnel daemon"`, but the binary was
+  named `neotunnel-linux-amd64`, so daemons never got SIGHUP.
+- NeoTunnel run 3 used a real copy named `neotunnel` and passed TCP/TLS, EoIP
+  over GRE and UDP, transparent forward with the real client IP, PROXY protocol
+  v1, relay (plain/encrypted/PROXY), SOCKS5+HTTP egress with loopback refused
+  and password enforced, split-tunnel downloads, backup state+key, graphs
+  history, panel traffic/MTU/live settings and smart queue. It stopped at "the
+  slow download did not connect" because `ubuntu-test` has no
+  `/proc/net/nf_conntrack` and no `conntrack` binary; that section needs
+  connection tracking. Benchmarks in run 3: GRE 8.74/6.31, GENEVE 8.60/6.18,
+  VXLAN 8.20/6.15, GRETAP 8.43/6.08 Gbit/s; L2TPv3 ~478-522 Mbit/s;
+  WireGuard ~421-450 Mbit/s; 6to4 ~1.95-2.37 Gbit/s; direct 9.46/5.91 Gbit/s.
+- NeoTunnel EoIP codec tests passed on Linux (GRE/EtherIP wire format,
+  round-trip, padding, foreign-packet rejection). `TestLoopbackFrames` failed
+  on `ubuntu-test` ("no frame reached the far TAP" over 127.0.0.1 and ::1 after
+  bringing lo up), while the same EoIP passed in the real e2e; root cause not
+  confirmed. Full `go test ./...` passed on Windows for all packages.
+- C-TUNNEL: `go test ./...` failed on Windows (`syscall.Statfs_t` undefined,
+  plus failures in `pkg/health`, `pkg/l4`, `pkg/tunnel`). Twenty-three Linux
+  test binaries were built and run inside `unshare -m -n`; only 11 packages ran:
+  PASS for `agent`, `catalog`, `cli`, `crypto`, `dpi`, `eoip`; FAIL for
+  `engine`, `conntest`, `health`, `l4`, `localproxy`. Twelve packages did not
+  run. Most failures were `dial tcp 127.0.0.1:...: network is unreachable` or
+  "proxy never listened" because `lo` was down in the netns, so this run is not
+  valid engine evidence. This initial result is superseded by the loopback-up
+  run and focused repetitions recorded at the beginning of this section.
+- Historical host side effect and cleanup, before the old 600s timeout: NeoTunnel's internal installer created and
+  enabled `/etc/systemd/system/neotunnel.service` running the POC binary. It was
+  stopped, disabled and removed; `/etc/neotunnel` was moved to
+  `/tmp/vpn-aio-tunnel-poc-20261129/recovered-host-state/neotunnel`;
+  `daemon-reload` ran. Verified clean: service not-found, no `/etc/neotunnel`,
+  no POC processes/netns/links, normal routes, only default docker nft tables,
+  `/etc/hosts` unchanged (221 B, mtime 2026-11-17), `VPN-AIO.service` inactive.
+- Cleanup/e2e continuation (2026-11-30 local): removed the exact old root
+  `/tmp/vpn-aio-tunnel-poc-20261129`, including its disposable `/etc` copies
+  and recovered test identity. The earlier response's `20251129` date was a
+  typo. Preserved local inputs and 27 C-TUNNEL logs (53,153 B) are under
+  `C:\Users\mef\AppData\Local\Temp\opencode\vpn-aio-tunnel-poc-preserved-20261129\`.
+- Historical rerun root (now removed): `/tmp/vpn-aio-tunnel-e2e-20261129`; identical NeoTunnel
+  binary/hash, private mount/network namespaces, private `/etc`, fake systemctl,
+  and 2400s internal timeout. First run exited 1 at its fixed AES-128 log
+  assertion; the engine actually selected ChaCha20. Source `CryptoRungs`
+  deliberately prefers ChaCha20 when either endpoint lacks AES-NI, and this
+  VM's CPU flags lack AES. The second run verified ChaCha20 recovery (~40s),
+  real ping, API state and cipher events, then exited 1 at a second fixed
+  AES-128 assertion about preserving the current automatic step.
+- Only the independent harness copy changed; engine/product code did not.
+  Current harness `e2e-isolated-adaptive-crypto.sh` SHA256:
+  `635A67DDCC87FAC3D67B832029256AF8518F6F8C2C861436E6873F6C0F8BC0CD`.
+  Prior attempt logs: `e2e-rerun.log`, `e2e-adaptive-crypto-attempt-1.log` in
+  the local preserved directory. `bash -n` passed. At 20:33:57 UTC Nov 29,
+  preflight confirmed empty netns, no exact-name neotunnel/ctunnel processes,
+  absent host config/unit. A prior argv-based process check matched itself.
+- Fresh read-only continuation after the user's «ادامه بده»: at
+  `2026-11-29T20:44:04+00:00`, the final log passed through port-order,
+  backup in 19s, primary recovery in 61s and second-backup selection in 13s;
+  final-end.txt was absent. A later process-tree check confirmed the original
+  timeout wrapper and harness remained active, not just orphaned daemons.
+  During this private-mount execution, host `ip netns list` showed the three
+  test names and `Peer netns reference is invalid`; final cleanup must be
+  assessed after the run, not inferred from this in-progress observation.
+- The remaining CPU-dependent last-rung fixture was confirmed by the hub
+  daemon: a1 moved plain→ChaCha20 at 20:44:22 UTC and a5 moved
+  ChaCha20→AES-128 at 20:45:18 UTC. On this CPU the last IPsec cipher is
+  AES-256, so the 150s expectation of an immediate obfuscation layer from
+  ChaCha20 is invalid. The prepared `e2e-focused-tail.sh` uses CPU-derived
+  first/last ciphers, retains pairing and remaining auto-encryption, pools,
+  PMTUD, safe-apply, guard, multi-master and teardown assertions. SHA256:
+  `ECB37EFCEFA0FAB579DDD06CD0F132EFE31BBDB0AA635D9BF8E64E84B3558052`.
+  The full adaptive run indeed ended at `a5 did not get its NeoObfs layer`,
+  exit 1, 20:34:33–20:47:13 UTC (760s). The log has 43 PASS messages, one of
+  which combines rate-cap PASS with explicit conntrack/accounting SKIP; this
+  is not a count of independent passing tests or a full-suite PASS. a1
+  recovered in 48s; last-rung and subsequent sections did not complete.
+- Preserved `e2e-adaptive-crypto-final.log`: 21,719 B, local/remote SHA256
+  `FDC03906C70C39F01A7686F4DF8DE06C1B88A18004B7E28B274B3F79A5DA0936`.
+  Post-run audit: no exact neotunnel/ctunnel processes, empty netns, absent
+  host config/unit, neotunnel/VPN-AIO both LoadState=not-found and
+  ActiveState=inactive, normal host routes, four default ip/ip6 nat/filter
+  nft tables only. This audit predates the focused run, not its final cleanup.
+- The focused fixture started at 20:48:04 UTC after clean preflight, with
+  unchanged binary/hash, private mount/network namespaces, copied /etc,
+  fake systemctl and a 1200s remote timeout. The initial local tool shell
+  `sh_2291093c90011RkCo7Mf5ySt0x` hit its mistakenly short 60s timeout;
+  at 20:49:31 UTC the same remote wrapper PID 42920, timeout PID 42924,
+  harness PID 42925 and two daemons were still active. a1 ChaCha20 recovery
+  passed in 40s and a5 started from CPU-specific last cipher AES-256.
+  No rerun occurred. Read-only waiter shell `sh_229123e69001WYb9Tx4GlqgIrK`
+  used pidfd readiness for that wrapper and confirmed focused-end.txt and
+  FOCUSED_EXIT_CODE; its result was received. These process IDs are historical.
+- Focused result received: 20:48:04–20:53:09 UTC, 305s, exit 1. a1
+  ChaCha20 recovery took 40s; the a5 obfuscation layer appeared in 46s,
+  carried traffic and disappeared again after manual cipher selection.
+  Pools/invalid ranges, PMTUD on both peers, safe-change confirmation and
+  two-sided rollback with the agent path cut all passed (hub rollback 61s).
+  Guard auto-off removed its table and logged the action, but the following
+  client→hub ping failed. Subsequent multi-master and teardown assertions
+  were not reached. Do not attribute this new failure to the engine or
+  fixture without evidence.
+- Focused log preserved: e2e-focused-tail.log, 4,403 B, local/remote SHA256
+  `53AC1545F48BE15C2D9B5496E338DD2021392724F2A8FA7D289952B1B8A05064`.
+  Fresh 20:53:35 UTC audit confirmed empty netns, no engine processes, absent
+  host config/unit, both services not-found/inactive, default nft tables only.
+  Host and fresh-netns icmp_echo_ignore_all=0, rp_filter all/default=0.
+- New diagnostic/lifecycle fixture (outside repo only) SHA256
+  `C81291AC375AAFA0B3E400ECDF0DFB90400C9BA5070E0D9A6E4C715BB45CFDE0`;
+  runner SHA256 `F295F159F96F4B66171C14A895A8BDFF1A27FDB2197C11F869F529E6166B4315`.
+  Syntax and clean preflight passed; the 900s private mount/network run in
+  shell `sh_229189e75001fCO3cieWiaW3Tr` completed with 1200s tool allowance.
+  It retained original guard assertions and recorded baseline ping,
+  nft/routes/neighbors/sysctl and late ping; any failed guard assertion would
+  remain FAIL/exit 1 while independent lifecycle checks continued.
+- Final diagnostic result: 20:56:51–21:00:33 UTC, 222s, exit 0. Baseline ping
+  2/2, post-auto-off ping 2/2 and late ping 3/3 passed. Saved rules had no
+  guard table; routes/neighbors and ICMP policy were normal. Both masters'
+  colliding t1/subnet handling, persistent local-only removal, offline peer
+  removal/catch-up, orphan-interface doctor/daemon cleanup preserving an
+  unrelated interface, disposable IPsec/rules/config cleanup and FOU down
+  all passed. This isolated run did not reproduce the focused guard failure;
+  the earlier failure is not erased or classified as fixed.
+- Preserved e2e-guard-lifecycle.log: 8,791 B, local/remote SHA256
+  `2C927746389D7C4223C366586D536937DD8A7A5C9A68938294C570800393C0CC`.
+  All six final/focused/guard start/end files were copied and hashes matched.
+  Local preserved directory contains all five recent attempt logs, harnesses,
+  runner/build helpers, timing files, 27 C-TUNNEL logs and final-host-cleanup.log.
+- Final audit at `2026-11-29T21:01:46+00:00`: no engine processes, netns or
+  host test links, normal routes, policy rules 0/32766/32767 only, four
+  default nft tables, absent host config/unit, both services not-found/inactive;
+  /etc/hosts 221 B with Nov 17 mtime. After evidence/hash checks, removed only
+  `/tmp/vpn-aio-tunnel-e2e-20261129` with exact-path/symlink/process guards;
+  verified both that root and `/tmp/vpn-aio-tunnel-poc-20261129` absent and
+  FINAL_CLEANUP_CONFIRMED. No test is active; remote rerun paths are gone.
+- After the client-reported server restart, resumed only local document
+  synchronization using the saved state and audit; no completed test or
+  remote cleanup was repeated, and no new host state was inferred.
+- Still unverified: guard failure cause and a single green full suite,
+  real MikroTik interop, full C-TUNNEL management qualification, repeated
+  `udpmux` measurement failure, exact counter semantics and engine selection.
+  Loss-induced forward failover and recovery passed in multiple namespace
+  runs; this does not prove two-host or L2 failover qualification.
+
+## Previous task — VPN core version/security review (2026-11-29)
+
+- sing-box 1.14.6, libreswan 5.3.3 and ocserv 1.6.0 with RADIUS were built and
+  committed/pushed; tag `v7.1.2` was pushed. Real TLS, RADIUS and DTLS handshakes
+  succeeded. User traffic over the OpenConnect tunnel and the GitHub Actions
+  result for the release tag were not verified in that task.
+- StrongSwan, accel-ppp, telemt, xl2tpd and the OpenVPN branch decision remain
+  follow-up work. Exact historical verification and safety constraints remain
+  in [PROGRESS.md](PROGRESS.md). No live service change is authorized by that
+  saved status.
 
 ## Previous task — v7.1.0 release + live sing-box runtime testing (2026-11-28)
+
+Historical checkpoint: the incomplete OpenVPN/Hysteria Realm work described
+below was later recorded as completed/tested by the v7.1.1 cycle in
+`PROGRESS.md`. Those old next steps are superseded; backup and live-host
+observations in this section have not been rechecked in the state-save task.
 
 - Released **v7.1.0** (version bump from 7.0.2): pushed `main` + tag, both
   release/validation CI succeeded, amd64/arm64 assets + SHA256SUMS verified.
@@ -107,33 +542,16 @@ Last updated: 2026-11-29 (state save: VPN core version/security review — sing-
   [PROGRESS.md](PROGRESS.md) — read it first in any continuation of this
   task before touching `sweden` again.
 
-## Previous task — research seven tunnel repositories (2026-11-28)
+## Historical predecessor — seven tunnel repositories (2026-11-28)
 
-- User requested deep research only, to retain features and implementation
-  knowledge before giving integration requirements. No engine selection,
-  implementation, installation, deployment, commit/push or release in this task.
-- Persistent report:
-  [بررسی هفت پروژهٔ تانل](docs/plans/tunnel-repositories-review-20261128.md).
-  It pins all seven main SHAs and records source maps, topology/transports,
-  config, management, metrics/limits, packaging, licensing and VPN-AIO seams.
-- Important findings: Kariz's present license forbids management from another
-  panel; TunTunnel lacks a license, and Overal has only an MIT badge without a
-  grant found. WatTunnel is MIT; BackPack/C-Tunnel/Arange have AGPL/notices.
-  C-Tunnel has 28 active and 23 legacy methods; some protocol names are shaped
-  framing. Arange's frp is not official FRP. Overal uses official FRP and has an
-  optional fake speed/ping display, off on a fresh install. Details are in report.
-- Actual local observation: HEAD `7d688912ecc807d13f1023a0e272d5636bc1c486`,
-  version `7.0.1`, initially clean. Prior release/live-host paragraphs below are
-  historical checkpoints; this task did not verify releases or access the host.
-- Verification is source/documentation research and read-only GitHub metadata;
-  TunTunnel's Python/embedded benchmark and Overal's embedded panel were
-  AST-parsed without execution; C-Tunnel's method catalog was counted. Pinned
-  source/local references and whitespace passed checks; `git diff --check`
-  passed with environment LF/CRLF warnings only. No runtime, throughput, kernel or ARM64
-  claim. Product source and dependencies remain untouched.
-- Changed documents: report, `docs/README.md`, `PROGRESS.md`, `HANDOFF.md`.
-  Source/architecture research and documentation are complete. Next: await the
-  user's desired design; practical runtime qualification remains unperformed.
+- The first seven repositories were reviewed in a prior task and their report
+  is now extended by the eight-repository report above. Its source links and
+  details remain pinned to the original snapshots; consult the report's
+  2026-11-29 snapshot update for current BackPack/WatTunnel/Overal-Tun notes.
+- At that time the checkout was observed at `7d688912ecc807d13f1023a0e272d5636bc1c486`,
+  version `7.0.1`; that observation is historical and does not describe the
+  current checkout. The previous review was source/documentation research only;
+  no local runtime, throughput, kernel or ARM64 test was claimed.
 
 ## Prior checkpoint — v7.0.0 released and verified (2026-11-28)
 

@@ -1366,6 +1366,7 @@ singboxNoStats = "آمار مصرف هر حساب در صفحهٔ کاربران
 "accessXraySettings" = "دسترسی به پیکربندی ایکس‌ری"
 "accessPanelSettings" = "دسترسی به تنظیمات پنل"
 "manageResellers" = "مدیریت نماینده‌ها"
+"accessTunnel" = "مدیریت تونل"
 
 [pages.resellers]
 "title" = "نماینده‌ها"
