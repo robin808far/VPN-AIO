@@ -1,6 +1,6 @@
 # HANDOFF
 
-آخرین به‌روزرسانی: 2026-11-30T22:29:53+03:30؛ Diagnostic v3 C-TUNNEL اجرا و evidence/cleanup تأیید شد؛ HEAD=`d5b4db01cc0719a9e50cb5baac1a11f571461cfb`، commit/push جدید انجام نشد. engine نهایی انتخاب نشده و UI/runtime/enrollment/provisioning هنوز بازند.
+آخرین به‌روزرسانی: 2026-11-30T22:39:56+03:30؛ Diagnostic v3 C-TUNNEL اجرا و evidence/cleanup تأیید شد؛ مستندات با commit محلی `docs(tunnel): record udpmux diagnostic v3` ثبت شدند، push انجام نشد. engine نهایی انتخاب نشده و UI/runtime/enrollment/provisioning هنوز بازند.
 
 ## وضعیت جاری و تحویل — qualification ادامه دارد
 

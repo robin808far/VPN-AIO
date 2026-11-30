@@ -1,10 +1,10 @@
 # Project Progress & State
 
-آخرین به‌روزرسانی: 2026-11-30T22:29:53+03:30 (Diagnostic v3 C-TUNNEL اجرا، evidence حفظ و root آزمایش با guard پاک شد؛ تغییر محصول/production، commit و push انجام نشد.)
+آخرین به‌روزرسانی: 2026-11-30T22:39:56+03:30 (Diagnostic v3 C-TUNNEL اجرا، evidence حفظ و root آزمایش با guard پاک شد؛ مستندات با commit محلی ثبت شد؛ push انجام نشد.)
 
 ## مشاهدهٔ تازهٔ اجرایی — 2026-11-30T22:29:53+03:30
 
-- **وضعیت محلی پروژه:** branch `main`، HEAD=`d5b4db01cc0719a9e50cb5baac1a11f571461cfb`. در پایان این مرحله تغییرات پروژه شامل `PROGRESS.md`, `HANDOFF.md`, `docs/plans/tunnel-poc-results-20261129.md` و `docs/plans/tunnel-module-roadmap-20261129.md` است؛ commit/push انجام نشده و remote/CI بررسی نشده‌اند.
+- **وضعیت محلی پروژه:** branch `main`؛ commit محلی `docs(tunnel): record udpmux diagnostic v3` ساخته و working tree پس از آن پاک بود. push، remote و CI بررسی نشده‌اند.
 - **Diagnostic v3:** در کپی disposable C-TUNNEL pinned با HEAD=`5702a87a2650d9a3a870be178e6e277d32e48e37`، per-stream bytes/errors، server read totals و ACKهای تولید/ارسال/خوانده‌شده در مرزهای sample instrument شد؛ assertion و workload اصلی تغییر نکرد. گیت محلی `bash -n`، تست‌های `pkg/speedtest`/`pkg/conntest` و cross-compile Linux/amd64 پاس شدند؛ باینری hash=`7893e24d3659e5ecec9f73b8cca63d0f08689fc86b83a85e459f44beb85523ea`.
 - **اجرای واقعی روی `ubuntu-test`:** preflight `2026-11-30T18:43:26Z` پاک بود؛ CPU AES نداشت، root/process/netns آزمایشی absent و serviceهای مرتبط not-found/inactive بودند. runner در `18:49:38Z` در namespace خصوصی ۱۰ case اجرا کرد: ۸ PASS و ۲ FAIL. sequence اصلی و یک چهار-stream کوتاه FAIL شدند؛ چهار-stream کوتاه دو اجرای دیگر، تک-stream کوتاه ۳/۳ و چهار-stream بلند ۳/۳ PASS شدند. assertion اصلی failureها را حفظ کرد.
 - **یافتهٔ v3:** در دو failure همهٔ streamها ready و echo برابر ۱۵/۱۵ بود؛ server read و ACK محدود ثبت شد، client در sample ACK مؤثر نخواند و پایان stream `EOF`/`broken pipe` داشت. در caseهای PASS، read/ACK مثبت ثبت شد. این الگو diagnostic gap/رفتار timing یا worker را نشان می‌دهد، اما root cause یا fix transport را ثابت نمی‌کند؛ engine انتخاب نشده است.
