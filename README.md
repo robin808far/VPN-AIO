@@ -14,10 +14,6 @@ This version targets **Ubuntu 24.04 amd64** installations. It integrates Xray **
 - Base config: DNS strategy/timeout/optimistic, and routing rules written in the 1.12+ shape — `block` → `reject` action, `dns-out` → `hijack-dns` action, `geosite` → remote `rule_set` (SagerNet `.srs`). Older saved rules are still read.
 - Dashboard tile for sing-box (state, version, uptime, Logs/Stop/Restart).
 
-### Rename to VPN-AIO (7.0.1)
-
-Every legacy name (runtime directories such as `/etc/vpn-aio-singbox`, bundles under `/usr/libexec/vpn-aio*`, the control socket, log file, `VPNAIO_*` environment variables, session cookie, GRE IKE identity, OpenConnect certificate name) is now `vpn-aio`. On its first start, 7.0.1 moves an older layout to the new names automatically before any core starts; you only need to log in again once.
-
 Project documentation is organized under [`docs/`](docs/README.md).
 
 ![Overview](https://raw.githubusercontent.com/robin808far/VPN-AIO/main/media/overview.png)
