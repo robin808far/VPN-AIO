@@ -1152,9 +1152,6 @@
           users: [{ username: 'user1', password: RandomUtil.randomSeq(16) }],
           tls: { certificate_path: '', key_path: '' },
         });
-          users: [{ name: 'user1', username: 'user1', password: RandomUtil.randomSeq(16) }],
-          tls: { certificate_path: '', key_path: '' },
-        });
         this.baseCfgText = JSON.stringify(cfg, null, 2);
         this.baseCfgTab = 'json';
         this.$nextTick(() => this.mountBaseCfgEditor());

@@ -220,3 +220,71 @@ for (const model of ["inbound", "outbound"]) {
     }
     console.log(`PASS ${model}: XDRIVE settings survive edits without losing S3/XMUX`);
 }
+
+async function checkCorePage() {
+    // Parse the entire page script before stubbing Vue: a syntax error anywhere,
+    // even in an unopened editor, prevents the page from mounting at all.
+    const html = fs.readFileSync(path.join(root, "web/html/core.html"), "utf8");
+    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+        .map((match) => match[1]).filter((source) => source.trim());
+    assert.ok(scripts.length, "Core Settings must contain its page script");
+    for (const source of scripts) new vm.Script(source, {filename: "core.html"});
+    const requests = [];
+    const timers = [];
+    const cleared = [];
+    const context = vm.createContext({
+        Vue: function (options) { return options; },
+        MediaQueryMixin: {}, themeSwitcher: {},
+        RandomUtil: {randomSeq: (length) => "x".repeat(length)},
+        HttpUtil: {async get(url) {
+            requests.push(url);
+            return {success: true, obj: {cores: [{name: "singbox", detail: ""}], provisioned: false}};
+        }},
+        setInterval(callback, delay) { timers.push({callback, delay}); return 1; },
+        clearInterval(id) { cleared.push(id); },
+        clearTimeout() {},
+    });
+    for (const source of scripts) vm.runInContext(source, context);
+    const options = context.app;
+    assert.ok(options && options.mounted, "Core Settings must register its Vue app");
+    const page = Object.assign({}, options.data);
+    for (const [name, method] of Object.entries(options.methods)) page[name] = method.bind(page);
+    const pending = [];
+    for (const name of ["loadStatus", "loadCatalog"]) {
+        page[name] = (...args) => {
+            const result = options.methods[name].apply(page, args);
+            pending.push(result);
+            return result;
+        };
+    }
+    options.mounted.call(page);
+    assert.equal(page.spinning, true);
+    await Promise.all(pending);
+    assert.deepEqual(requests, ["/panel/core/status", "/panel/core/catalog"]);
+    assert.equal(page.loaded, true);
+    assert.equal(page.spinning, false);
+    assert.equal(page.cores[0].name, "singbox");
+    assert.equal(page.catalog[0].name, "singbox");
+    assert.equal(timers.length, 1);
+    assert.equal(timers[0].delay, 5000);
+    options.beforeDestroy.call(page);
+    assert.deepEqual(cleared, [1]);
+
+    const existing = {type: "openvpn-server", tag: "existing"};
+    page.baseCfgText = JSON.stringify({endpoints: [existing]});
+    page.$nextTick = () => {};
+    page.addOpenvpnServerEndpoint();
+    const endpoints = JSON.parse(page.baseCfgText).endpoints;
+    assert.deepEqual(endpoints[0], existing);
+    assert.equal(endpoints.length, 2);
+    assert.equal(endpoints[1].tag, "openvpn-server-2");
+    assert.equal(endpoints[1].users[0].username, "user1");
+    assert.equal(endpoints[1].users[0].password.length, 16);
+    assert.equal(page.baseCfgTab, "json");
+    console.log("PASS Core Settings: page parses, loads status/catalog and opens the OpenVPN template");
+}
+
+checkCorePage().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+});
