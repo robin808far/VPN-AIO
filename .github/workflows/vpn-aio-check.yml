@@ -28,6 +28,8 @@ jobs:
           python3 -c 'import ast,pathlib; [ast.parse(pathlib.Path(p).read_text()) for p in ("test_unit/finalmask-config-check.py", "test_unit/native-core-smoke.py", "test_unit/transport-settings-config-check.py", "test_unit/happ-subscription-check.py", "test_unit/install-sh-check.py")]'
       - name: Installer contract check
         run: python3 test_unit/install-sh-check.py
+      - name: CLI BBR menu and rollback checks
+        run: python3 test_unit/cli-bbr-check.py
       - name: Check GUI model round trips
         run: |
           node test_unit/export_test/core-webgui.test.js
