@@ -120,6 +120,11 @@
         inbound: new Inbound(),
         dbInbound: new DBInbound(),
         singboxDraft: "",
+        // Registered Nodes this inbound could run on instead of locally, loaded
+        // once per modal open (see show()) from the same endpoint the Nodes page
+        // uses. Empty on a panel with no Nodes registered -- the selector then
+        // offers only "this panel", which is today's only behavior.
+        nodes: [],
         ok() {
             if (inModal.inbound.core === "singbox") {
                 try {
@@ -199,6 +204,11 @@
             this.confirm = confirm;
             this.visible = true;
             this.isEdit = isEdit;
+            // Refreshed on every open (not just once at page load): a Node added or
+            // removed on the Nodes page while this form was closed must show up the
+            // next time it opens. Fire-and-forget -- see loadNodes for the silent
+            // failure fallback.
+            this.loadNodes();
             // Always open on Identity, and drop the previous protocol's measurements
             // so a stale count cannot survive into a form that no longer has that
             // section.
@@ -1012,6 +1022,35 @@
                 // Hysteria2); sing-box calls the same protocol "hysteria2".
                 return ["vmess", "vless", "trojan", "shadowsocks",
                     "hysteria", "hysteria2", "tuic", "anytls"].includes(protocol);
+            },
+            // nodeSelectable gates which protocols may be assigned to a remote Node.
+            // First phase deliberately excludes every VPN protocol (l2tp, pptp,
+            // openvpn, openconnect, sstp, ikev2, wg-c, awg, gre, ssh, mtproto): the
+            // controller's addInbound/updateInbound handlers run local-host side
+            // effects for these (onL2tpChanged, onPptpChanged, etc. -- daemon
+            // reconciliation, /etc files, systemd units) that have no Node-aware
+            // path yet, and running them against a node-hosted inbound would
+            // silently reconcile the WRONG host's system state. Everything on this
+            // list is a plain Xray/sing-box protocol with no such side effect: only
+            // AddInbound/UpdateInbound/AddInboundClient/etc. run, which Runtime
+            // already routes correctly to Local or Remote.
+            nodeSelectable(protocol) {
+                return ["vmess", "vless", "trojan", "shadowsocks", "socks", "http",
+                    "hysteria", "hysteria2", "tuic", "anytls", "shadowtls",
+                    "wireguard", "dns"].includes(protocol);
+            },
+            // loadNodes fetches the registered-Node list once per modal open. Silent
+            // on failure (no toast): a Node fetch failing must not block opening the
+            // inbound form for the common case (no Nodes registered, or editing a
+            // purely local inbound) -- the selector just falls back to "this panel
+            // only", same as nodes staying [].
+            async loadNodes() {
+                try {
+                    const msg = await HttpUtil.get('/panel/nodes/list');
+                    inModal.nodes = (msg && msg.success && msg.obj) ? msg.obj : [];
+                } catch (e) {
+                    inModal.nodes = [];
+                }
             },
             onCoreChange(core) {
                 const inb = inModal.inbound;

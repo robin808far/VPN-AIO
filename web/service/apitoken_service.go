@@ -104,14 +104,29 @@ func (s *ApiTokenService) Verify(plaintext string) (*model.ApiToken, error) {
 	return token, nil
 }
 
-// HasScope reports whether the token carries the given scope.
+// scopeImplies defines a minimal one-level scope hierarchy: a token carrying
+// the key scope is treated as if it also carries every scope in the value.
+// node-admin (full node management) implies node-sync (read-only probing),
+// since any token allowed to administer a node is also allowed to sync it.
+var scopeImplies = map[string][]string{
+	"node-admin": {"node-sync"},
+}
+
+// HasScope reports whether the token carries the given scope, either
+// directly or implicitly via scopeImplies.
 func (s *ApiTokenService) HasScope(token *model.ApiToken, scope string) bool {
 	if token == nil {
 		return false
 	}
-	for _, s := range strings.Split(token.Scopes, ",") {
-		if strings.TrimSpace(s) == scope {
+	for _, raw := range strings.Split(token.Scopes, ",") {
+		granted := strings.TrimSpace(raw)
+		if granted == scope {
 			return true
+		}
+		for _, implied := range scopeImplies[granted] {
+			if implied == scope {
+				return true
+			}
 		}
 	}
 	return false

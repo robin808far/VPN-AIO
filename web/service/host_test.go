@@ -170,7 +170,7 @@ func TestHostsImportedBindingsAreRemappedAndUnknownBindingsStayClosed(t *testing
 
 func TestHostsSwitchingRealityToTLSDoesNotExportServerPrivateKey(t *testing.T) {
 	ib := &model.Inbound{Protocol: model.VLESS, Port: 443, Settings: `{"clients":[]}`, StreamSettings: `{"security":"reality","realitySettings":{"privateKey":"server-private-secret","serverNames":["base.example"],"settings":{"publicKey":"public"}},"network":"tcp"}`}
-	view, err := ProjectHost(ib, &model.Host{Security: "tls", Address: "cdn.example", Sni: "cdn.example"}, "fallback.example")
+	view, err := ProjectHost(ib, &model.Host{Security: "tls", Address: "cdn.example", Sni: "cdn.example"}, "fallback.example", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +185,7 @@ func TestHostsSwitchingRealityToTLSDoesNotExportServerPrivateKey(t *testing.T) {
 func TestHostsPlaintextExportRemovesVisionFlowFromDetachedClient(t *testing.T) {
 	ib := &model.Inbound{Protocol: model.VLESS, Port: 443, Settings: `{"flow":"xtls-rprx-vision","clients":[{"id":"11111111-2222-3333-4444-555555555555","flow":"xtls-rprx-vision"}]}`, StreamSettings: `{"network":"tcp","security":"reality","realitySettings":{"privateKey":"server-private"}}`}
 	before := ib.Settings
-	view, err := ProjectHost(ib, &model.Host{Security: "none", Address: "relay.example"}, "fallback.example")
+	view, err := ProjectHost(ib, &model.Host{Security: "none", Address: "relay.example"}, "fallback.example", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -293,7 +293,7 @@ func TestHostsCIDRAndProjectionPreserveCredentialsAndServerConfig(t *testing.T) 
 	}
 	ib := &model.Inbound{Port: 443, Protocol: model.VLESS, Settings: `{"clients":[{"email":"a","id":"11111111-2222-3333-4444-555555555555"}],"unknown":{"keep":true}}`, StreamSettings: `{"network":"ws","security":"tls","wsSettings":{"path":"/old"},"tlsSettings":{"serverName":"server.example","certificates":[{"certificateFile":"keep.pem"}]}}`}
 	before := *ib
-	view, err := ProjectHost(ib, &model.Host{Address: "cdn.example", Port: 8443, Security: "same", Sni: "client.example", Path: "/new"}, "fallback.example")
+	view, err := ProjectHost(ib, &model.Host{Address: "cdn.example", Port: 8443, Security: "same", Sni: "client.example", Path: "/new"}, "fallback.example", "")
 	if err != nil {
 		t.Fatal(err)
 	}

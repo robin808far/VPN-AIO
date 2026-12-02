@@ -359,6 +359,27 @@ type Inbound struct {
 	StreamSettings         string   `json:"streamSettings" form:"streamSettings"`
 	Tag                    string   `json:"tag" form:"tag" gorm:"unique"`
 	Sniffing               string   `json:"sniffing" form:"sniffing"`
+
+	// NodeID, when set, is the remote Node this inbound actually runs on. The
+	// record always lives in the master's own `inbounds` table (same row shape
+	// as a local inbound) so the dashboard, inbound list and subscription layer
+	// need no separate code path for node-hosted inbounds -- they keep reading
+	// this table exactly as before. nil (the default) means this inbound runs
+	// locally, matching every existing row.
+	//
+	// Only the EXECUTION target changes based on this field (see the Runtime
+	// abstraction: RuntimeFor(NodeID) picks Local vs Remote); core selection
+	// (Core, above) is orthogonal and still applies on whichever side runs it.
+	NodeID *int `json:"nodeId" form:"nodeId" gorm:"index;default:null"`
+
+	// RemoteId is this inbound's id on the NODE's own database -- distinct from
+	// Id above, which is this row's own id on the MASTER's database. The two
+	// are independent autoincrement sequences on two separate SQLite files, so
+	// they can and do diverge; every call that must act on the remote row
+	// (UpdateInbound/DelInbound/*Client paths through Runtime.Remote) must use
+	// RemoteId, never Id, when addressing the Node's /nodeapi. nil/0 for every
+	// local (NodeID == nil) inbound, since there is no second row to correlate.
+	RemoteId *int `json:"-" form:"-" gorm:"default:null"`
 }
 
 // OutboundTraffics tracks traffic statistics for Xray outbound connections.

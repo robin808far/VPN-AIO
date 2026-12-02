@@ -77,6 +77,17 @@ func (a *NodeController) initRouter(g *gin.RouterGroup) {
 		nodeapi.GET("/status", a.requireScope(service.ScopeNodeSync), a.nodeStatus)
 		nodeapi.GET("/inbounds", a.requireScope(service.ScopeNodeSync), a.nodeInbounds)
 		nodeapi.GET("/traffic", a.requireScope(service.ScopeNodeSync), a.nodeTraffic)
+
+		// Writes need node-admin, a strictly higher scope than node-sync: a
+		// leaked read-only sync token must never provision an inbound/client
+		// or restart this node's core.
+		nodeapi.POST("/inbounds", a.requireScope(service.ScopeNodeAdmin), a.nodeAddInbound)
+		nodeapi.POST("/inbounds/:id", a.requireScope(service.ScopeNodeAdmin), a.nodeUpdateInbound)
+		nodeapi.POST("/inbounds/:id/del", a.requireScope(service.ScopeNodeAdmin), a.nodeDelInbound)
+		nodeapi.POST("/inbounds/:id/clients", a.requireScope(service.ScopeNodeAdmin), a.nodeAddInboundClient)
+		nodeapi.POST("/inbounds/:id/clients/:clientId", a.requireScope(service.ScopeNodeAdmin), a.nodeUpdateInboundClient)
+		nodeapi.POST("/inbounds/:id/clients/:clientId/del", a.requireScope(service.ScopeNodeAdmin), a.nodeDelInboundClient)
+		nodeapi.POST("/restart", a.requireScope(service.ScopeNodeAdmin), a.nodeRestartXray)
 	}
 }
 
@@ -260,4 +271,175 @@ func pathInt(c *gin.Context, name string) (int, bool) {
 		return 0, false
 	}
 	return value, true
+}
+
+// --- Node-side WRITE endpoints: what a remote master's web/runtime.Remote
+// calls on THIS panel to provision/edit/remove an inbound or client, or
+// restart the core. Each handler decodes the same *model.Inbound JSON shape
+// the master's own InboundController accepts, then calls the exact same
+// service methods web/runtime.Local calls for a LOCAL inbound -- a
+// node-hosted inbound and a local one are provisioned through identical
+// service-layer logic; only which process runs it differs.
+
+// nodeAddInbound provisions a new inbound on this node.
+func (a *NodeController) nodeAddInbound(c *gin.Context) {
+	inbound := &model.Inbound{}
+	if err := c.ShouldBindJSON(inbound); err != nil {
+		pureJsonMsg(c, http.StatusBadRequest, false, "Invalid inbound payload")
+		return
+	}
+	inboundService := service.InboundService{}
+	created, needRestart, err := inboundService.AddInbound(inbound)
+	if err != nil {
+		jsonMsgObj(c, "Add inbound failed", nil, err)
+		return
+	}
+	if needRestart {
+		(&service.XrayService{}).RestartXray(false)
+	}
+	jsonMsgObj(c, "Inbound added", created, nil)
+}
+
+// nodeUpdateInbound edits an existing inbound on this node. :id in the path
+// must match the payload's Id -- the path segment is the authoritative
+// target, not a value the caller can override by sending a different Id in
+// the body.
+func (a *NodeController) nodeUpdateInbound(c *gin.Context) {
+	id, ok := pathInt(c, "id")
+	if !ok {
+		return
+	}
+	inbound := &model.Inbound{}
+	if err := c.ShouldBindJSON(inbound); err != nil {
+		pureJsonMsg(c, http.StatusBadRequest, false, "Invalid inbound payload")
+		return
+	}
+	inbound.Id = id
+	inboundService := service.InboundService{}
+	updated, needRestart, err := inboundService.UpdateInbound(inbound)
+	if err != nil {
+		jsonMsgObj(c, "Update inbound failed", nil, err)
+		return
+	}
+	if needRestart {
+		(&service.XrayService{}).RestartXray(false)
+	}
+	jsonMsgObj(c, "Inbound updated", updated, nil)
+}
+
+// nodeDelInbound removes an inbound from this node.
+func (a *NodeController) nodeDelInbound(c *gin.Context) {
+	id, ok := pathInt(c, "id")
+	if !ok {
+		return
+	}
+	inboundService := service.InboundService{}
+	needRestart, err := inboundService.DelInbound(id)
+	if err != nil {
+		jsonMsg(c, "Delete inbound failed", err)
+		return
+	}
+	if needRestart {
+		(&service.XrayService{}).RestartXray(false)
+	}
+	jsonMsg(c, "Inbound deleted", nil)
+}
+
+// nodeAddInboundClient adds one client to an inbound on this node. The
+// payload is the same *model.Inbound carrier shape AddInboundClient already
+// expects (an inbound whose Settings.clients holds exactly the new client);
+// :id in the path pins which inbound receives it.
+func (a *NodeController) nodeAddInboundClient(c *gin.Context) {
+	id, ok := pathInt(c, "id")
+	if !ok {
+		return
+	}
+	data := &model.Inbound{}
+	if err := c.ShouldBindJSON(data); err != nil {
+		pureJsonMsg(c, http.StatusBadRequest, false, "Invalid client payload")
+		return
+	}
+	data.Id = id
+	inboundService := service.InboundService{}
+	needRestart, err := inboundService.AddInboundClient(data)
+	if err != nil {
+		jsonMsg(c, "Add client failed", err)
+		return
+	}
+	if needRestart {
+		(&service.XrayService{}).RestartXray(false)
+	}
+	// The master's Remote caller needs this inbound's resulting Settings (the
+	// full client list, not just the one it posted) to re-sync its own local
+	// mirror row -- without it the master's copy goes stale the moment a
+	// client is added, exactly like the inbound-level mirror gap this
+	// mirrors the fix for. Best-effort: a failed re-read must not turn a
+	// successful add into a reported failure, since the write already landed.
+	updated, _ := inboundService.GetInbound(id)
+	jsonMsgObj(c, "Client added", updated, nil)
+}
+
+// nodeUpdateInboundClient edits one existing client on an inbound hosted by
+// this node.
+func (a *NodeController) nodeUpdateInboundClient(c *gin.Context) {
+	id, ok := pathInt(c, "id")
+	if !ok {
+		return
+	}
+	clientId := c.Param("clientId")
+	data := &model.Inbound{}
+	if err := c.ShouldBindJSON(data); err != nil {
+		pureJsonMsg(c, http.StatusBadRequest, false, "Invalid client payload")
+		return
+	}
+	data.Id = id
+	inboundService := service.InboundService{}
+	needRestart, err := inboundService.UpdateInboundClient(data, clientId)
+	if err != nil {
+		jsonMsg(c, "Update client failed", err)
+		return
+	}
+	if needRestart {
+		(&service.XrayService{}).RestartXray(false)
+	}
+	// Same re-sync as nodeAddInboundClient: the master's mirror needs the
+	// resulting Settings, not just an ack.
+	updated, _ := inboundService.GetInbound(id)
+	jsonMsgObj(c, "Client updated", updated, nil)
+}
+
+// nodeDelInboundClient removes one client from an inbound hosted by this
+// node.
+func (a *NodeController) nodeDelInboundClient(c *gin.Context) {
+	id, ok := pathInt(c, "id")
+	if !ok {
+		return
+	}
+	clientId := c.Param("clientId")
+	inboundService := service.InboundService{}
+	needRestart, err := inboundService.DelInboundClient(id, clientId)
+	if err != nil {
+		jsonMsg(c, "Delete client failed", err)
+		return
+	}
+	if needRestart {
+		(&service.XrayService{}).RestartXray(false)
+	}
+	// Same re-sync as nodeAddInboundClient: the master's mirror needs the
+	// resulting Settings (the client now absent), not just an ack.
+	updated, _ := inboundService.GetInbound(id)
+	jsonMsgObj(c, "Client deleted", updated, nil)
+}
+
+// nodeRestartXray restarts this node's own Xray core on explicit master request
+// -- distinct from the needRestart bool the other handlers already act on
+// themselves; this is for a master-initiated restart with no preceding edit
+// (RestartXray in the Runtime interface).
+func (a *NodeController) nodeRestartXray(c *gin.Context) {
+	form := struct {
+		Force bool `json:"force"`
+	}{}
+	_ = c.ShouldBindJSON(&form) // a missing/empty body just means force=false
+	err := (&service.XrayService{}).RestartXray(form.Force)
+	jsonMsg(c, "Xray restarted", err)
 }

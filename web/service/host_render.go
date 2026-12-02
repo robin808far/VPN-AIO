@@ -112,6 +112,14 @@ func (s *HostService) Renders(inbounds []*model.Inbound, format, fallback string
 	if err != nil {
 		return nil, err
 	}
+	// One batch lookup for every distinct NodeID among inbounds, instead of a
+	// query per inbound/per Host render: a subscription response can expand one
+	// inbound into many renders (randomHostIPs can fan one Host row out to up
+	// to 100), and this must not become N+1 queries.
+	nodeAddresses, err := nodeAddressesFor(inbounds)
+	if err != nil {
+		return nil, err
+	}
 	result := []HostRender{}
 	sharedSNI := map[string]string{}
 	for _, inbound := range inbounds {
@@ -146,7 +154,7 @@ func (s *HostService) Renders(inbounds []*model.Inbound, format, fallback string
 						return nil, err
 					}
 				}
-				projected, err := ProjectHost(inbound, &h, fallback)
+				projected, err := ProjectHost(inbound, &h, fallback, nodeAddresses[inbound.Id])
 				if err != nil {
 					return nil, err
 				}
@@ -163,7 +171,15 @@ func (s *HostService) Renders(inbounds []*model.Inbound, format, fallback string
 			}
 		}
 		if len(result) == start {
-			result = append(result, HostRender{Inbound: inbound, bindings: bindings})
+			// No per-Host override row exists for this inbound (the common case).
+			// Still run it through ProjectHost with an empty Host so a node-hosted
+			// inbound's wildcard/empty Listen resolves to its Node's real address
+			// instead of falling all the way to the subscriber's own request host.
+			projected, err := ProjectHost(inbound, &model.Host{}, fallback, nodeAddresses[inbound.Id])
+			if err != nil {
+				return nil, err
+			}
+			result = append(result, HostRender{Inbound: projected, bindings: bindings})
 		}
 	}
 	var setting model.Setting
@@ -262,7 +278,56 @@ func mergeHostObject(base, override map[string]any) map[string]any {
 }
 
 // ProjectHost changes a detached export view. Runtime listeners and stored credentials stay intact.
-func ProjectHost(inbound *model.Inbound, h *model.Host, fallback string) (*model.Inbound, error) {
+// nodeFallbackAddress, when non-empty, is tried BEFORE fallback (the
+// subscriber's own request host) but AFTER an explicit per-Host override
+// (h.Address): an operator's manual override always wins, but absent one, a
+// node-hosted inbound's real address is a far better default than the
+// address the SUBSCRIBER happened to connect through, which usually has
+// nothing to do with where the inbound's traffic actually terminates.
+// nodeAddressesFor returns, for every inbound that has a NodeID, that Node's
+// Address keyed by the INBOUND's id (not the node's) -- Renders/ProjectHost
+// index by inbound, so this shape avoids a second lookup at every call site.
+// One batch query over the distinct NodeIDs, not one query per inbound.
+// Address only (not the full Node, and never Token): the subscription layer
+// has no business decrypting or even touching an API token, and a node that
+// fails to load or is disabled is simply absent from the map -- the caller's
+// existing empty-string fallback (request host) then applies, rather than
+// failing the whole subscription render over one broken node registration.
+func nodeAddressesFor(inbounds []*model.Inbound) (map[int]string, error) {
+	nodeIDs := make(map[int]struct{})
+	for _, ib := range inbounds {
+		if ib.NodeID != nil {
+			nodeIDs[*ib.NodeID] = struct{}{}
+		}
+	}
+	if len(nodeIDs) == 0 {
+		return nil, nil
+	}
+	ids := make([]int, 0, len(nodeIDs))
+	for id := range nodeIDs {
+		ids = append(ids, id)
+	}
+	var nodes []model.Node
+	if err := database.GetDB().Where("id IN ?", ids).Find(&nodes).Error; err != nil {
+		return nil, err
+	}
+	addressByNodeID := make(map[int]string, len(nodes))
+	for _, n := range nodes {
+		addressByNodeID[n.Id] = n.Address
+	}
+	result := make(map[int]string, len(inbounds))
+	for _, ib := range inbounds {
+		if ib.NodeID == nil {
+			continue
+		}
+		if address, ok := addressByNodeID[*ib.NodeID]; ok {
+			result[ib.Id] = address
+		}
+	}
+	return result, nil
+}
+
+func ProjectHost(inbound *model.Inbound, h *model.Host, fallback string, nodeFallbackAddress string) (*model.Inbound, error) {
 	clone := *inbound
 	clone.HostProjection = true
 	address := h.Address
@@ -270,6 +335,9 @@ func ProjectHost(inbound *model.Inbound, h *model.Host, fallback string) (*model
 		address = inbound.Listen
 		if address == "" || address == "@" || strings.HasPrefix(address, "@") || (net.ParseIP(address) != nil && net.ParseIP(address).IsUnspecified()) {
 			address = fallback
+			if nodeFallbackAddress != "" {
+				address = nodeFallbackAddress
+			}
 		}
 	}
 	port := h.Port

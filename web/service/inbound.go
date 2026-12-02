@@ -1370,6 +1370,15 @@ func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, boo
 	if err := validateInboundCore(inbound); err != nil {
 		return inbound, false, err
 	}
+	// Node-hosted inbounds are restricted to protocols with NO local-host side
+	// effect: isVpnProtocol's own doc comment above explains why these never go
+	// through the plain Xray add/del path even locally (they are not native Xray
+	// inbounds; a dokodemo-door is injected and torn down by a full restart) --
+	// a remote node's equivalent restart/reconcile path has not been built and
+	// evaluated yet, so this is refused rather than silently misapplied.
+	if inbound.NodeID != nil && isVpnProtocol(inbound.Protocol) {
+		return inbound, false, common.NewError("this protocol cannot be hosted on a remote Node yet: ", inbound.Protocol)
+	}
 	if isSingboxInbound(inbound) {
 		return s.saveSingboxInbound(inbound, nil)
 	}
@@ -1701,6 +1710,13 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 	}
 	if err := validateInboundCore(inbound); err != nil {
 		return inbound, false, err
+	}
+	// Same restriction as AddInbound: a VPN-backend protocol (see isVpnProtocol's
+	// doc comment) cannot be node-hosted yet, whether NodeID is being newly set
+	// here or was already set on stored and the protocol itself is what's
+	// changing.
+	if inbound.NodeID != nil && isVpnProtocol(inbound.Protocol) {
+		return inbound, false, common.NewError("this protocol cannot be hosted on a remote Node yet: ", inbound.Protocol)
 	}
 	if isSingboxInbound(stored) != isSingboxInbound(inbound) {
 		return inbound, false, common.NewError("Changing an inbound's core is not supported; create a separate inbound for the new core")

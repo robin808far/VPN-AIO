@@ -1,0 +1,192 @@
+# Node Module Progress (این نشست — جدا از Tunnel)
+
+> این فایل **جدید** است و از `PROGRESS.md` اصلی مستقل نگه داشته میشود تا با نشست دیگری که روی ماژول Tunnel کار میکند و `PROGRESS.md` را مینویسد، تصادم نکند. از این لحظه به بعد، این نشست فقط این فایل را میخواند/مینویسد و دیگر به `PROGRESS.md` دست نمیزند (نه خواندن، نه نوشتن) تا system-updateهای نشست Tunnel دیگر به این گفتگو تزریق نشوند.
+
+## آخرین بهروزرسانی: 2026-12-02T20:38:00+03:30 (Asia/Tehran)
+
+## پیشرفت کد (این نشست — ترتیب تأییدشده توسط کاربر: «به ترتیب انجام بده»)
+
+### قدم ۱ — انجامشده: `NodeID` روی `model.Inbound`
+- `database/model/model.go`: فیلد `NodeID *int` (nullable, indexed, default null) کنار `SingboxDetourInboundID`/`Core` اضافه شد. Additive محض؛ AutoMigrate خودش ستون را میسازد؛ هیچ migration فایل جدا لازم نبود.
+
+### قدم ۲ — انجامشده: `Guid` پایدار + رمزنگاری توکن روی `model.Node`
+- `database/model/node.go`: فیلد `Guid string` (uniqueIndex) اضافه شد — پایدار، مستقل از `Id`، یک بار در provisioning ساخته میشود، هرگز reassign نمیشود.
+- فایل جدید `util/crypto/nodetoken.go`: AES-256-GCM، کلید در فایل جدا کنار DB؛ `EncryptNodeToken`/`DecryptNodeToken` با prefix `ntk1:` برای تشخیص؛ ردیف قدیمی plaintext در اولین save خودش را رمزنگاری میکند (lazy self-heal).
+- `web/service/node_service.go`: `Get`/`List` همیشه decrypt؛ `Add`/`Update` همیشه encrypt قبل از `Create`/`Save` و plaintext را به caller برمیگردانند؛ `ensureGuid` در هر دو صدا زده میشود.
+- **باگ پیداشده و رفعشده در همین نشست:** `Probe` روی node با Token plaintext صدا زده میشود، اما مستقیم `Save(node)` میکرد — یعنی هر probe/heartbeat رمزنگاری را بیاثر میکرد (plaintext را در DB بازمینوشت). اصلاح شد: `Probe` حالا یک کپی میسازد، فقط کپی را encrypt/save میکند.
+
+### قدم ۳ — انجامشده: لایهٔ Runtime کامل
+- `web/runtime/runtime.go`: اینترفیس `Runtime` با شش متد mirror شده دقیقاً از `InboundService`/`XrayService` (`AddInbound`, `UpdateInbound`, `DelInbound`, `AddInboundClient`, `UpdateInboundClient`, `DelInboundClient`, `RestartXray`)؛ قانون import یکطرفه `runtime → service` در کامنت پکیج ثبت شد. `RuntimeFor(nodeID *int)`: `nil` → `Local`، مقدار ستشده → `Remote` با خطای صریح (بدون fallback خاموش به Local).
+- `web/runtime/local.go`: `NewLocal()` wrapper نازک حول `InboundService{}`/`XrayService{}` موجود؛ بدون منطق تازه.
+- `web/runtime/remote.go`: `NewRemote(nodeID)` از طریق `NodeService.Get` نود را با توکن decrypt شده بار میکند (خطای صریح اگر node نباشد یا `Enabled=false`، بدون fallback)؛ `do()` یک POST با JSON body و `Authorization: Bearer <token>` میزند و envelope پاسخ (`success`/`msg`/`obj`) را parse میکند. هر متد `Runtime` یک POST به مسیر معادل `/nodeapi/...` میزند.
+- `web/controller/node.go`: شش route نوشتن به `/nodeapi` اضافه شد (`POST /inbounds`, `/inbounds/:id`, `/inbounds/:id/del`, `/inbounds/:id/clients`, `/inbounds/:id/clients/:clientId`, `/inbounds/:id/clients/:clientId/del`, `/restart`)، همگی با `requireScope(service.ScopeNodeAdmin)` — **سختتر از** `node-sync` (که فقط برای `/status|/inbounds|/traffic` خواندنی کافی است)؛ این یعنی یک توکن read-only لو رفته هرگز نمیتواند provision/restart کند. هر handler دقیقاً همان متد `InboundService`/`XrayService` را صدا میزند که `Local` هم صدا میزند — منطق سرویس برای node-hosted و local inbound یکسان است؛ فقط process اجراکننده فرق دارد.
+
+### قدم ۴ — انجامشده: محدودیت پروتکل VPN + اتصال کنترلر به Runtime
+- **یافتهٔ مهم پیش از کدنویسی:** هندلرهای `addInbound`/`updateInbound` در `web/controller/inbound.go` کارهای محلی زیادی (`NormalizeGrePort`, `NormalizeVpnRanges`, زنجیرهٔ هوک `onL2tpChanged`/`onPptpChanged`/...) دارند که مخصوص سیستم همین میزبان‌اند. تابع موجود `isVpnProtocol` (در `inbound.go`) و کامنتش تأیید کرد این پروتکل‌ها (L2TP, PPTP, OPENVPN, OPENCONNECT, SSTP, IKEV2, WGC, AWG, GRE) حتی **لوکال** هم native Xray inbound نیستند و از مسیر add/del ساده رد نمی‌شوند — پس برای Node قطعاً زود است.
+- **تصمیم تأییدشده توسط کاربر:** در این تکرار اول، `NodeID` فقط برای پروتکل‌های غیر-VPN (بومی Xray/sing-box) مجاز است؛ پروتکل‌های بالا با `NodeID` ست‌شده رد می‌شوند.
+- `web/service/inbound.go`: در `AddInbound` و `UpdateInbound`، اگر `inbound.NodeID != nil && isVpnProtocol(inbound.Protocol)` باشد، خطای صریح برگردانده می‌شود — در سطح سرویس (نه کنترلر)، چون این دقیق‌ترین نقطهٔ اجرای قانون است و هر دو مسیر Local/Remote از آن عبور می‌کنند.
+- `web/controller/inbound.go`: در `addInbound`/`updateInbound`، خط `a.inboundService.AddInbound(inbound)`/`UpdateInbound(inbound)` به `runtime.RuntimeFor(inbound.NodeID)` + `rt.AddInbound(inbound)`/`UpdateInbound(inbound)` تغییر کرد. چون `model.Inbound.NodeID` فیلد `form:"nodeId"` دارد، از همان `c.ShouldBind(inbound)` موجود خودکار پر می‌شود؛ نیازی به تغییر امضای فرم نبود. برای `NodeID == nil` (اکثریت قریب به اتفاق inboundهای فعلی) رفتار دقیقاً همان قبلی است (`Local` همان `InboundService` را صدا می‌زند).
+
+### قدم ۵ — انجامشده: Subscription از آدرس Node استفاده میکند
+- **مسیر واقعی پیدا شده:** `sub/subService.go` → `getLink` فقط دیسپچر پروتکل است؛ آدرس واقعی در `sub/hosts.go` → `hostRenders` → `service.HostService.Renders` → `service.ProjectHost` تعیین میشود. دو مسیر وجود دارد: (الف) inbound با یک یا چند ردیف `Host` اختصاصی (override دستی کاربر)، (ب) inbound بدون هیچ `Host` اختصاصی (حالت رایج) — که قبلاً اصلاً از `ProjectHost` رد نمیشد و مستقیم `inbound.Listen` خام استفاده میکرد.
+- `web/service/host_render.go`:
+  - `ProjectHost` یک پارامتر چهارم `nodeFallbackAddress string` گرفت. اولویت آدرس حالا: ۱) `Host.Address` دستی (اگر ادمین override کرده) → ۲) `inbound.Listen` واقعی (اگر غیر wildcard باشد) → ۳) `nodeFallbackAddress` (آدرس Node، اگر inbound متعلق به یک Node باشد) → ۴) `fallback` (آدرس درخواست subscriber، قدیمیترین پیشفرض).
+  - تابع تازهٔ `nodeAddressesFor(inbounds)`: یک کوئری batch (نه N+1) که `map[inbound.Id]node.Address` برمیگرداند؛ فقط `Address` (نه کل `model.Node`، هرگز `Token`) چون subscription هیچ نیازی به توکن ندارد. نبود/غیرفعالبودن یک node فقط آن ورودی را از map حذف میکند؛ کل subscription را fail نمیکند.
+  - `Renders`: این map را یکبار قبل از حلقه میسازد و به هر دو مسیر (`Host` اختصاصی و بدون آن) پاس میدهد؛ مسیر (ب) هم حالا از `ProjectHost` (با یک `model.Host{}` خالی) رد میشود تا منطق fallback یکسان اعمال شود.
+  - سازگاری: سه فراخوانی `ProjectHost` در `web/service/host_test.go` با آرگومان چهارم `""` بهروزرسانی شدند تا کامپایل نشکند؛ رفتار تستها عوض نشده (رفتار قبلی دقیقاً وقتی `nodeFallbackAddress==""` حفظ میشود).
+- **نتیجه برای کاربر:** وقتی یک کاربر لینک subscription خودش را میگیرد و روی هم inbound لوکال هم inbound یک Node عضو است، کانفیگ inbound Node حالا آدرس واقعی همان سرور را دارد (نه آدرس پنل master یا آدرس درخواست subscriber) — دقیقاً سؤال اصلی کاربر در ابتدای این خط کار.
+
+### قدم ۴ تکمیل شد: چهار handler باقیمانده هم به `RuntimeFor` وصل شدند
+- `delInbound`, `addInboundClient`, `delInboundClient`, `updateInboundClient` در `web/controller/inbound.go`: این چهار handler منطق زیادی دارند که به Node ربطی ندارد (reseller pricing/rollback، ownership/grant check، membership sync، پرچمهای پروتکل L2TP/PPTP/... پیش از حذف) — **هیچکدام از این منطق تغییر نکرد.** فقط همان یک خط صدازدن `a.inboundService.{Add,Update,Del}InboundClient`/`DelInbound` با یک `rt, rtErr := runtime.RuntimeFor(...)` قبل از خودش و `rt.XxxMethod(...)` بهجایش عوض شد.
+- دو helper تازه کنار `callerOwnsInbound` اضافه شدند: `oldInboundNodeID(inbound *model.Inbound) *int` (تابع آزاد؛ وقتی handler از قبل یک ردیف inbound را برای دلیل دیگری لود کرده، مثل `oldInbound`/`storedInbound`) و `(a *InboundController) inboundNodeIDByID(id int) *int` (متد؛ وقتی handler فقط id دارد، مثل `addInboundClient` که فقط `data.Id` را از body میگیرد — NodeID باید از ردیف ذخیرهشده خوانده شود، نه از body، چون caller نباید بتواند NodeID را خودش ست کند).
+- **باگ پیداشده و رفعشده در همین قدم:** اولین نسخهٔ ادیت `addInboundClient` تابع را بهصورت آزاد (`inboundNodeIDByID(data.Id)`) صدا زده بود، در حالی که تعریفش متد بود (`func (a *InboundController) inboundNodeIDByID`) — این کامپایل نمیشد. با grep مستقیم پیدا و به `a.inboundNodeIDByID(data.Id)` اصلاح شد.
+- **تأیید نهایی:** هر ۸ ارجاع (۶ call site در handlerها + ۲ تعریف helper) با یک grep نهایی بررسی شدند؛ هیچ mismatch باقی نماند.
+
+### تکمیلهای باقیمانده (هنوز انجام نشده)
+- [ ] UI: فیلد انتخاب Node (و نمایش برچسب) در فرم افزودن/ویرایش inbound (`web/html` و `web/assets/js`) هنوز اضافه نشده؛ فعلاً فقط API سطح backend کار میکند.
+- [x] **UI تکمیل شد:** فیلد انتخاب Node در `web/html/form/inbound.html` (کنار Core، فقط با `nodeSelectable(protocol) && nodes.length`، غیرفعال در حالت ویرایش مثل Core)؛ `nodeSelectable` در `web/html/modals/inbound_modal.html` فقط پروتکلهای بومی Xray/sing-box بدون side-effect محلی را مجاز میکند (همان لیست استثنای VPN که در backend هم اعمال شد)؛ `loadNodes()` روی هر بار باز شدن مودال، لیست Node را از همان endpoint صفحهٔ Nodes (`/panel/nodes/list`) میخواند (silent-fail، چون نبود Node/خطای شبکه نباید فرم را قفل کند). مدل سمت کلاینت (`web/assets/js/model/inbound.js`): فیلد `nodeId` در `Inbound` (پیشفرض `null`)، در `fromJson`/`toJson` هر دو مسیر (singbox و غیر-singbox) حفظ میشود — دقیقاً مطابق `model.Inbound.NodeID *int` سمت Go (نال = لوکال).
+- [x] **UI تکمیل شد:** فیلد انتخاب Node در `web/html/form/inbound.html` (کنار Core، فقط با `nodeSelectable(protocol) && nodes.length`، غیرفعال در حالت ویرایش مثل Core)؛ `nodeSelectable` در `web/html/modals/inbound_modal.html` فقط پروتکلهای بومی Xray/sing-box بدون side-effect محلی را مجاز میکند (همان لیست استثنای VPN که در backend هم اعمال شد)؛ `loadNodes()` روی هر بار باز شدن مودال، لیست Node را از همان endpoint صفحهٔ Nodes (`/panel/nodes/list`) میخواند (silent-fail، چون نبود Node/خطای شبکه نباید فرم را قفل کند). مدل سمت کلاینت (`web/assets/js/model/inbound.js`): فیلد `nodeId` در `Inbound` (پیشفرض `null`)، در `fromJson`/`toJson` هر دو مسیر (singbox و غیر-singbox) حفظ میشود — دقیقاً مطابق `model.Inbound.NodeID *int` سمت Go (نال = لوکال).
+- [x] **کامپایل نهایی واقعی تأیید شد (پس از UI):** `GOOS=linux GOARCH=amd64 go build ./...` → `EXITCODE=0`؛ `node --check web/assets/js/model/inbound.js` (بررسی سینتکس JS) → `EXITCODE=0`. تمام شش قدم (schema، رمزنگاری، Runtime، endpointهای نوشتن، اتصال کنترلر، subscription) بهعلاوهٔ UI اکنون کامپایل/سینتکس تأییدشده دارند.
+
+## یافتهٔ بحرانی و رفع آن: Mirror Row محلی روی Master
+
+**مشکل کشفشده (با تست end-to-end واقعی):** `Runtime.Remote.AddInbound` فقط inbound را روی Node میساخت و نتیجه را برمیگرداند — **هیچ ردیف محلی در DB خودِ master ذخیره نمیشد.** نتیجه: `/panel/api/inbounds/list` روی master خالی (`[]`) برمیگشت، لینک subscription خطای ۴۰۰ میداد (چون `getInboundsBySubId` روی جدول محلی master کوئری میزند، نه روی Node)، و دشبورد/UI چیزی از node-hosted inboundها نمیدید.
+
+**علت ریشهای:** طراحی تأییدشده («DB مرکزی صاحب رکورد inbound/client است») هیچوقت واقعاً پیاده نشده بود — فقط لایهٔ اجرای remote ساخته شده بود، نه لایهٔ persist محلی.
+
+**رفع (تأیید کاربر: «بله ولی بعد از ساختن همه نوع، در هر شرایط تستها گرفته شود»):**
+- `database/model/model.go`: فیلد تازهٔ `RemoteId *int` به `model.Inbound` اضافه شد — جدا از `Id` (که حالا همیشه autoincrement مستقل خودِ master است). `RemoteId` فقط برای inboundهای node-hosted ستشده و نشاندهندهٔ Id همان ردیف روی دیتابیس Node است (دو sequence کاملاً مستقل روی دو فایل SQLite جدا).
+- `web/controller/inbound.go`:
+  - `addInbound`: بعد از موفقیت `rt.AddInbound`، یک کپی از نتیجه با `Id=0` (برای autoincrement تازه) و `RemoteId` ستشده به Id برگشتی از Node، در DB محلی master ذخیره میشود (`database.GetDB().Create(&mirrored)`).
+  - `updateInbound`/`delInbound`/`addInboundClient`/`updateInboundClient`/`delInboundClient`: همگی قبل از فراخوانی Runtime، اگر inbound قبلاً mirror شده (`inbound.NodeID != nil`)، به جای `Id` محلی از `RemoteId` ذخیرهشده برای خطاب به Node استفاده میکنند؛ بعد از موفقیت، تغییرات مشابه (یا حذف) روی ردیف محلی master هم اعمال میشود تا دو طرف همگام بمانند.
+  - دو helper کمکی برای این منظور اضافه شدند: یکی برای resolve کردن Id صحیح (local یا remote) بر اساس context، و `inboundRemoteIDByID` (مشابه الگوی `inboundNodeIDByID` قبلی).
+- `util/crypto/nodetoken.go`, `web/runtime/*`, بقیهٔ فایلهای قبلی بدون تغییر ماندند.
+
+**تست end-to-end نهایی (روی محیط ایزوله sweden/ubuntu-test، نه production):**
+1. باینری تازه (`CGO_ENABLED=1`, `GOOS=linux`) با نام `vpn-aio-mirror-test` بیلد و جایگزین نسخهٔ قبلی روی `ubuntu-test` شد (همان DB file، فقط process عوض شد).
+2. inbound تازه (`node-mirror-test`, VLESS, port=28890, client با `subId=mirrortestsub1`) روی Node `sweden-test` (id=2) ساخته شد.
+3. `GET /panel/api/inbounds/list` روی master حالا **درست** این inbound را نشان میدهد (`id:1` خودِ master، `nodeId:2`، `settings` کامل) — قبلاً `[]` بود.
+4. `GET /sub/mirrortestsub1` روی پورت subscription (`2097`) موفق (`200`) و base64 decode شد:
+   ```
+   vless://9f4e2b3c-5d6e-4f7a-8b9c-0d1e2f3a4b5c@sweden.farashiani.com:28890?security=none&type=tcp#node-mirror-test-mirrortest
+   ```
+   **آدرس واقعی Node (`sweden.farashiani.com`) درست در لینک subscription است** — دقیقاً سؤال اصلی که این خط کار را شروع کرد.
+
+**نتیجه: مشکل بحرانی رفع شد و با تست واقعی end-to-end تأیید شد.**
+
+### باقیمانده قبل از اینکه کاربر این را «امن برای production» بداند
+- [ ] تست `updateInbound` و `delInbound` روی یک inbound node-hosted (با استفاده از `RemoteId` جدید) — هنوز بعد از این فیکس دوباره تست نشده.
+- [ ] تست `addInboundClient`/`updateInboundClient`/`delInboundClient` روی inbound node-hosted موجود.
+- [ ] تست رفتار inbound **لوکال** (بدون `NodeID`) بعد از این تغییرات، تا مطمئن شویم مسیر موجود (اکثریت قریب به اتفاق inboundهای واقعی) هیچ تغییر رفتاری نداشته (همان `Local` runtime، بدون mirror logic چون `NodeID == nil`).
+- [ ] پاکسازی فایلهای تست موقت (`test_add_inbound*.sh`, `check_*.sh`, `set_subid*.sh`, باینریها، کپیهای سورس روی ubuntu-test/sweden، نصب Go) — طبق تعهد قبلی، بعد از اتمام کامل تستها.
+- [ ] بهبود `HasScope` برای سلسلهمراتب scope (`node-admin` باید `node-sync` را هم ضمنی بدهد) — کاربر قبلاً «هر دو» (fix سریع + بهبود کد) را تأیید کرده بود؛ فعلاً فقط workaround (توکن دو-scope) پیاده شده، خودِ کد هنوز اصلاح نشده. `go build ./...` روی Windows با پیشفرض GOOS شکست خورد؛ اما خطاها (`unix.RT_TABLE_MAIN`, `syscall.Ucred`, `syscall.SO_PEERCRED`, `unix.AF_INET`, ... در `vpnoutvia.go`/`control.go`/`gre.go`) همگی APIهای مختص Linux در فایلهایی هستند که این نشست اصلاً لمس نکرده — دقیقاً همان محدودیت شناختهشدهٔ قبلی («`go test ./web` روی Windows ساخته نمیشود») است، نه نتیجهٔ تغییرات Node. با `GOOS=linux GOARCH=amd64 go build ./...` (پلتفرم واقعی اجرای پنل)، کامپایل کامل با `EXITCODE=0` و بدون هیچ خروجی خطا موفق شد. تمام پنج قدم Node (schema، رمزنگاری توکن، Runtime، endpointهای `/nodeapi`، اتصال کنترلر، subscription) اکنون کامپایل تأییدشده دارند.
+- [ ] تکمیل‌های باقی‌مانده: `addInboundClient`/`updateInboundClient`/`delInboundClient`/`delInbound` در کنترلر هم باید به همین روش از `RuntimeFor` استفاده کنند (فقط `addInbound`/`updateInbound` در این قدم انجام شد).
+
+## هدف
+پیادهسازی قابلیت **Node چندپنلی** در VPN-AIO، با مفهوم مشابه 3x-ui (نسخهٔ v3 upstream واقعی روی GitHub)، اما با UI/پنل خود پروژه. کاربر صریحاً گفته است:
+- Tunnel کنار گذاشته نشود؛ این خط کار **موازی و جدا** است (در صورت نیاز در session دیگر).
+- پنل بر پایهٔ **Xray** است؛ **sing-box هسته دوم** اضافهشده است. طراحی Node باید با سوییچ خودکار هسته در `InboundService` (`isSingboxProtocol`/`inbound.Core`) سازگار بماند، نه آن را بازنویسی کند.
+- سرورهای `sweden` و `ubuntu-test` (ایران) فقط برای تست این کارند؛ بدون کاربر/سرویس فعال واقعی؛ تغییرات آزمایشی بدون تأیید مجدد مجاز است. اما تغییر production، انتخاب engine تونل، و commit/push/release کماکان نیاز به تأیید صریح دارند.
+
+## یافتههای تحقیق (از خواندن کد لوکال + upstream واقعی روی GitHub)
+
+### وضعیت لوکال فعلی (قبل از این تغییر) — فقط Monitoring
+- فایلها: `database/model/node.go`, `web/service/node_service.go`, `web/controller/node.go`, `web/job/node_heartbeat_job.go`, `web/html/nodes.html`.
+- فقط CRUD registry + heartbeat/probe؛ master با `GET /nodeapi/status|inbounds|traffic` (فقط خواندن) node را پول میکند. هیچ CRUD/push واقعی وجود ندارد. توکن API **plaintext** در DB ذخیره میشود (ناامن).
+- `model.Inbound` واقعی در `database/model/model.go` خط ۲۳۳ تعریف شده (هنوز کامل خوانده نشده در این نشست). پوشهٔ migrations در پروژه پیدا نشد (`**/migrations/**/*.go` صفر نتیجه) — روش migration فعلی پروژه هنوز شناسایی نشده؛ باید بررسی شود.
+- در `web/service/singbox_inbound.go`/`singbox_clients.go`: `AddInbound`/`UpdateInbound`/`AddInboundClient`/`UpdateInboundClient` در `inbound.go` یک مسیر واحد هستند که با `isSingboxProtocol`/`inbound.Core` بهصورت خودکار بین Xray/sing-box سوییچ میکنند. **هر طراحی Node روی همین لایهٔ سطحبالا باید کار کند**، نه زیر آن.
+
+### یافتهٔ کلیدی upstream (3x-ui v3 واقعی، از طریق GitHub Contents API؛ raw/blob بعضاً 404/503 دادند)
+معماری upstream سهلایه است:
+1. **`Runtime` interface با دو پیادهسازی `Local`/`Remote`** (`internal/web/runtime/manager.go`): تابع `RuntimeFor(nodeID *int)` تصمیم میگیرد عملیات (AddInbound, AddClient, ResetTraffic, RestartXray, ...) لوکال باشد یا HTTP به یک node دیگر. کد بالادست کاری ندارد node کجاست.
+2. **احراز هویت چندلایه** (`internal/web/controller/api.go`): mTLS، [REDACTED_TOKEN] با scope (`admin`/`monitor`/`node-sync`/`node-admin`)، یا session. هر scope allowlist مسیر/متد صریح دارد.
+3. **delta-sync ترافیک با revision** (`node_snapshot.go`): فقط وقتی ساختار عوض شده، `structure` کامل گرفته میشود؛ وگرنه فقط شمارندهها. Capability negotiation با fallback به legacy.
+4. **کلاینت HTTP برای Remote** روی `model.Node` (آدرس/پورت/scheme/BasePath/ApiToken/TLS pinning)، cache شده و با `InvalidateNode` پاک میشود.
+5. **`internal/web/service/node.go`** (۴۶۷۴۴ بایت؛ در این نشست حدود نیمهٔ اول خوانده شده، کافی برای طراحی):
+   - `decryptToken`: توکن API **رمزنگاریشده** در DB (`nodetoken.Decrypt`)، نه plaintext — این یک رگرسیون امنیتی نسبت به لوکال فعلی است که باید در فاز اول اصلاح شود.
+   - `FetchCertFingerprint`: پروب HTTPS بدون verify برای گرفتن fingerprint جهت TLS pinning؛ از `SSRFGuardedDialContext` و `NoCrossHostRedirect` استفاده میکند — یعنی **SSRF guard واقعی** روی هر HTTP call از master به node باید پیاده شود (آدرس/پورت node را ادمین وارد میکند و میتواند به آدرس داخلی اشاره کند).
+   - `ListOperational`: نودها را با توکن decrypt شده برمیگرداند.
+   - `enrichDashboardStats`: یک پاس batch روی DB لوکال (`inbounds.node_id IS NOT NULL`) برای شمارش inbound/client/online/depleted/disabled per-node — **نه N پروب remote جدا**؛ یعنی dashboard از DB مرکزی میخواند، نه از remote per-request.
+   - `nodeClientStatuses`: join کلاینت با `client_traffics` از طریق **email**، نه `inbound_id` خام — چون delete+recreate یک inbound، `inbound_id` را stale میکند.
+   - `effectiveNodeGuid`/`ambiguousNodeGuids`/`effectiveNodeKey`: هر node یک **GUID پایدار و مستقل از id ردیف** دارد (در provisioning ساخته میشود) تا وقتی یک node کلون/rebuild میشود، attribution (online/inbound count) اشتباه ادغام نشود.
+   - نکتهٔ اصطلاحی مهم: کلمهٔ «node» در `sub/subService.go` معنای کاملاً متفاوتی دارد (یک outbound/entry که در اپ کلاینت بهعنوان گزینهٔ قابلاتصال نمایش داده میشود) — **این دو مفهوم را در مستندسازی/کد به اشتباه با هم قاطی نکن.**
+
+### یافتهٔ Subscription (پاسخ به سؤال کاربر دربارهٔ چندسروری بودن subscription)
+- فایل واقعی: `sub/subService.go`. متد `GetSubs` → `getInboundsBySubId(subId)` یک کوئری SQL مستقیم روی جدول `inbounds` همین DB محلی میزند (JSON_EACH روی `settings.clients`، فیلتر `subId`/`enable`). **کاملاً local-only است؛ هیچ مفهوم node/remote در این مسیر وجود ندارد.**
+- نتیجه: اگر یک کلاینت هم روی inbound لوکال و هم روی inbound یک node باشد، لینک subscription فعلی فقط نیمهٔ لوکال را نشان میدهد — **gap واقعی، باید در طرح Node لحاظ شود.**
+- **راهحل تصمیمگرفتهشده (تأیید کاربر در این نشست):**
+  - مدل قبلی («فقط on-demand نمایش از `/nodeapi`، بدون رکورد محلی») **کنار گذاشته شد.**
+  - مدل جدید تأییدشده: **`model.Inbound` یک ستون `NodeID *int` nullable میگیرد.** رکورد هر inbound (حتی وقتی اجرا روی یک node دوردست انجام میشود) در DB مرکزی master ذخیره میشود. فقط **اجرای واقعی** (apply به Xray/sing-box) از طریق `Runtime.Remote` به همان node فرستاده میشود.
+  - با این مدل، `getInboundsBySubId` **بدون تغییر منطقی کار میکند** — چون inbound node هم یک ردیف در همان جدول `inbounds` است (فقط `node_id` آن NULL نیست).
+  - تنها تغییر لازم در subscription: وقتی `inbound.NodeID != nil`, متد `getLink`/`hostRenders` باید آدرس/پورت را از `model.Node.Address` بخواند، نه از تنظیمات لوکال پنل.
+  - UI (`inbounds.html`/لیست اصلی) باید یک ستون/برچسب Node نشان دهد تا inbound های node هم در همان لیست مرکزی دیده شوند — مطابق upstream که `inbounds.node_id` ستون واقعی همان جدول است (نه جدول جدا).
+
+## معماری نهایی تأییدشده (برای سند طراحی و شروع کد)
+
+### لایهٔ ۱ — Runtime abstraction
+- `Runtime` interface با `Local` (صدا زدن مستقیم `InboundService` لوکال) و `Remote` (HTTP به `/nodeapi` یک node دیگر).
+- `RuntimeFor(nodeID *int)` انتخاب میکند؛ کد موجود کنترلر inbound/client فقط یک آرگومان `nodeID` اضافه میکند، منطق انتخاب هسته Xray/sing-box دستنخورده میماند.
+
+### لایهٔ ۲ — مدل داده مرکزی (تغییر تصمیم نسبت به طرح اول)
+- `model.Inbound` ستون `NodeID *int` nullable میگیرد (و مشابه آن برای client در صورت نیاز schema upstream).
+- DB مرکزی **صاحب رکورد** inbound/client است؛ UI، subscription، dashboard، traffic reporting همه از همان DB مرکزی میخوانند — بدون نیاز به منطق جدا برای «آیا این node است یا local».
+- Dashboard/stat aggregation باید شبیه `enrichDashboardStats` یک پاس batch روی DB لوکال باشد (`node_id IS NOT NULL` filter)، نه N پروب remote جدا به ازای هر node.
+
+### لایهٔ ۳ — مدیریت چرخهٔ حیات Node
+- CRUD با `ensureReachable` قبل از ثبت.
+- Probe/Heartbeat که Runtime cache را هم invalidate کند.
+- **توکن API رمزنگاریشده در DB ذخیره شود** (نه plaintext مثل الان) — اصلاح امنیتی فاز اول.
+- **GUID پایدار و مستقل از id ردیف** برای هر node در لحظهٔ provisioning.
+- **SSRF guard واقعی** روی هر HTTP call از master به node.
+
+### لایهٔ ۴ (اختیاری، فاز بعد) — outbound bridge
+- برای حالتی که یک node بهجای exit-point مستقل، پشت یک outbound در Xray/sing-box خودِ master قرار بگیرد. **فاز اول پیاده نمیشود**؛ طراحی Runtime باید بگونهای باشد که افزودن بعدی آن نیاز به بازنویسی نداشته باشد.
+
+### Subscription
+- `getInboundsBySubId` بدون تغییر منطقی کار میکند (چون inbound node هم در همان جدول `inbounds` است).
+- `getLink`/`hostRenders` باید وقتی `inbound.NodeID != nil` است، آدرس host را از `model.Node.Address` بخواند.
+
+## اصول accounting/traffic (قابل استفاده هم برای Node هم به صورت مرجع برای Tunnel، بدون دستکاری مستقیم Tunnel)
+- شمارندهٔ ترافیک/وضعیت کلاینت باید با identity پایدار (email یا UUID کلاینت) match شود، نه `inbound_id` خام.
+- پروتکل sync ترافیک باید delta-based با revision باشد، نه full dump هر بار.
+
+## قدمهای بعدی (Next Steps — Node)
+- [ ] خواندن کامل `model.Inbound` واقعی در `database/model/model.go` (خط ۲۳۳ به بعد) و تعیین دقیق محل افزودن `NodeID *int`.
+- [ ] شناسایی روش migration فعلی پروژه (چون پوشهٔ `migrations` پیدا نشد) — ممکن است inline در `database` package یا auto-migrate از طریق GORM باشد؛ باید بررسی شود.
+- [ ] نوشتن سند طراحی مستقل (`docs/plans/node-module-plan-20261202.md`) با معماری ۴ لایه بالا، سپس تأیید کاربر پیش از شروع کدنویسی واقعی.
+- [ ] پس از تأیید سند: شروع کد — migration ستون `NodeID`، گسترش `/nodeapi` با متدهای نوشتن، `Runtime` interface، رمزنگاری توکن، GUID provisioning، SSRF guard، تغییر `getLink`/`hostRenders` برای آدرس node.
+
+## تصمیمها و محدودیتها (این نشست)
+- Node باید روی `InboundService` فعلی (سوییچ خودکار Xray/sing-box) سوار شود، نه بازنویسی آن.
+- مدل «فقط on-demand remote بدون رکورد محلی» کنار گذاشته شد؛ مدل نهایی = رکورد محلی DB (`node_id` ستون) + اجرای remote.
+- فاز اول: node = exit-point مستقل؛ بدون ارتباط به ماژول Tunnel.
+- `sweden`/`ubuntu-test` تستاند و بدون تأیید مجدد قابل تغییرند، اما `VPN-AIO.service` روی sweden نباید مختل شود؛ تغییر production/engine/commit/push/release نیاز تأیید دارد.
+
+## ایزولهسازی از نشست Tunnel (مهم — علت وجود این فایل)
+- یک بار در این نشست اشتباه رخ داد: یک `<system-update>` ادعا کرد `PROGRESS.md` (که نشست Tunnel مینویسد) تغییر کرده و یک اجرای تست Tunnel (`pinned-port-rate1`) در حال انتظار است؛ من به اشتباه تأیید کاربر دربارهٔ Node را به آن run Tunnel نسبت دادم و گفتم منتظر notification آن میمانم — در حالی که آن اجرا در این نشست شروع نشده بود.
+- **اصلاح/قانون از این پس:** این نشست دیگر `PROGRESS.md` اصلی را نمیخواند و نمینویسد (نه create/edit/delete) تا system-updateهای نشست Tunnel دیگر به این گفتگو تزریق نشوند؛ هر `<system-update>` دربارهٔ `PROGRESS.md` که در ادامهٔ همین نشست ظاهر شد (و ظاهر خواهد شد)، بهعنوان پسزمینهٔ نشست دیگر نادیده گرفته شد.
+
+## ادامهٔ همین نشست (۲۰۲۶-۱۲-۰۲، ساعت ۱۶:۲۳ تا ۲۰:۴۴) — تکمیل client-sync، دو باگ جدید و رفع آنها، تست کامل روی ۷.۱.۴ واقعی
+
+### زمینه: درخواست کاربر برای استفاده از ۷.۱.۴ واقعی بهجای worktree قدیمی
+کاربر متوجه شد باینریهای تست این نشست از `config/version=7.1.2` میخوانند، در حالی که نسخهٔ منتشرشدهٔ واقعی `7.1.4` (در worktree جدای `VPN-AIO-release-7.1.4`) چند باگ غیرمرتبط را برطرف کرده است. با تأیید کاربر («از آخرین ورژن استفاده کن»)، تمام تغییرات Node این نشست (۱۳ فایل Go تغییریافته + `web/runtime/*.go` + `util/crypto/nodetoken.go` + `web/html/core.html` که یک رفع باگ دوتایی نامرتبط داشت) بهصورت یک diff از worktree اصلی استخراج و روی `VPN-AIO-release-7.1.4` اعمال شد؛ کامپایل با `CGO_ENABLED=1 GOOS=linux GOARCH=amd64` روی `ubuntu-test` با `EXITCODE=0` موفق بود. از این به بعد همهٔ تستهای این بخش روی این باینری واقعیِ ۷.۱.۴ (هم master روی `ubuntu-test` پورت `2083`، هم یک Node جداگانهٔ ۷.۱.۴ روی `sweden` پورت `2084`) اجرا شدند — نه روی worktree تستی قدیمیِ `vpn-aio-node-test`.
+
+### یافتهٔ بحرانی ۲ تکمیل شد: client-sync mirror (`addInboundClient`/`updateInboundClient`/`delInboundClient`)
+- سه handler باقیمانده در `web/controller/inbound.go` به signature سهمقداری جدید `Runtime.{Add,Update,Del}InboundClient` (که `*model.Inbound, bool, error` برمیگرداند) وصل شدند؛ هر سه، دقیقاً به روش `addInboundClient`، بعد از فراخوانی موفق Runtime، اگر `nodeResult != nil` (یعنی inbound واقعاً node-hosted بوده)، فیلد `settings` ردیف mirror محلی master را با یک `UPDATE` مستقیم بهروز میکنند.
+- **تست end-to-end روی ۷.۱.۴ واقعی تأیید شد:** افزودن/ویرایش/حذف کلاینت روی inbound node-hosted، حذف کل inbound (هم Node هم mirror با هم حذف شدند)، رفتار inbound لوکال بدون تغییر، و لینک subscription (`vless://...@sweden.farashiani.com:28896?...`) با آدرس/پورت واقعی Node — همگی تأیید شدند.
+
+### باگ تازهٔ ۱ (کشفشده و رفعشده): mirror یتیم غیرقابلحذف
+اگر ردیف یک inbound node-hosted از خودِ Node گم شود (حذف دستی، drift) درحالیکه mirror آن روی master هنوز هست، `delInbound` با خطای «record not found» شکست میخورد و نمیتوانست mirror یتیم را پاک کند. رفع شد: در `delInbound`، اگر خطا شامل substring `"record not found"` باشد و `nodeID != nil`، بهعنوان موفقیت در نظر گرفته میشود (وضعیت نهایی مطلوب از قبل برقرار است) و ادامه میدهد تا mirror محلی پاک شود. تست end-to-end (ساخت inbound، حذف مستقیم از Node، سپس حذف از master) تأیید کرد.
+
+### باگ تازهٔ ۲ (کشفشده و رفعشده): نشت `NodeID` به دیتابیس خودِ Node
+وقتی master یک inbound را به Node میفرستد، کل `model.Inbound` ازجمله `NodeID`/`RemoteId` عیناً ارسال میشد؛ روی دیتابیس خودِ Node این مقدار بیمعنی بود و هر مدیریت مستقیم آن inbound از پنل خودِ Node (مثلاً حذف) با «node not found» شکست میخورد. رفع شد: `web/runtime/remote.go` تابع `withoutNodeIdentity(inbound)` یک کپی سطحی با `NodeID`/`RemoteId` پاکشده میسازد و همان را به Node میفرستد؛ در `addInbound` کنترلر، `requestedNodeID` قبل از فراخوانی Runtime ذخیره و بعداً برای mirror استفاده میشود (چون پاسخ Node دیگر این فیلد را ندارد). تست end-to-end تأیید کرد: روی Node، `nodeId:null` درست؛ روی master، mirror همچنان `nodeId` درست دارد؛ حذف مستقیم از پنل Node موفق شد.
+
+### پاکسازی کامل انجام و تأیید شد
+تمام inbound/client تستی حذف شدند؛ پروسههای تست (`vpn-aio-714-test`, `vpn-aio-714-sweden`) متوقف شدند؛ پوشهها (`~/vpn-aio-node-test`, `~/vpn-aio-714-test` روی ubuntu-test؛ `~/vpn-aio-714-sweden`, `/tmp/vpn-aio-node-test-sweden` روی sweden)، اسکریپتهای موقت، فایلهای cookie و لاگها از هر دو سرور حذف شدند — با `ls` دوباره روی ubuntu-test تأیید شد (`No such file or directory` برای همه). سرویس production واقعی روی `sweden` (`/opt/VPN-AIO/`, پورت `30002`) در طول کل این بخش دستنخورده ماند.
+
+### باقیمانده واقعی (برای ادامهٔ بعدی، اگر کاربر بخواهد)
+- [ ] تغییرات این بخش فقط در working tree محلی و در worktree `VPN-AIO-release-7.1.4` روی دیسک هستند؛ **هیچ commit/push زده نشده** — نیاز به تأیید صریح کاربر دارد.
+- [ ] بهبود `HasScope` برای سلسلهمراتب scope (`node-admin` باید `node-sync` را هم ضمنی بدهد) — هنوز فقط workaround (توکن دو-scope) پیاده شده.
+- [ ] توکن واقعی production که کاربر زودتر در چت فرستاد (`vpnaio_e817cfe6...`) باید revoke شود (اگر هنوز نشده). به این گفتگو تزریق نشوند. تمام وضعیت Node فقط در همین فایل (`PROGRESS-node.md`) نگه داشته میشود.
+- `PROGRESS.md` اصلی دستنخورده ماند (هیچ ویرایش/حذفی روی آن انجام نشد) — این یک عملیات create خالص روی فایل جدید بود، بدون ریسک race condition با نوشتن همزمان نشست دیگر.
+- هیچ کدی هنوز نوشته نشده است؛ این صرفاً تحقیق و تصمیمگیری معماری بوده.

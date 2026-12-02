@@ -11,6 +11,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v2/database"
 	"github.com/mhsanaei/3x-ui/v2/database/model"
 	"github.com/mhsanaei/3x-ui/v2/logger"
+	"github.com/mhsanaei/3x-ui/v2/web/runtime"
 	"github.com/mhsanaei/3x-ui/v2/web/service"
 	"github.com/mhsanaei/3x-ui/v2/web/session"
 	"github.com/mhsanaei/3x-ui/v2/web/websocket"
@@ -676,7 +677,48 @@ func (a *InboundController) addInbound(c *gin.Context) {
 		return
 	}
 
-	inbound, needRestart, err := a.inboundService.AddInbound(inbound)
+	rt, rtErr := runtime.RuntimeFor(inbound.NodeID)
+	if rtErr != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), rtErr)
+		return
+	}
+	// Routed through Runtime rather than a.inboundService directly: nil NodeID
+	// (the overwhelming majority of inbounds today) goes to Local, which calls
+	// the exact same a.inboundService.AddInbound this line replaced -- identical
+	// behavior for every existing caller. A non-nil NodeID instead provisions on
+	// that registered Node over its /nodeapi (see web/runtime/remote.go); the
+	// VPN-protocol restriction is enforced inside AddInbound itself, Local or
+	// Remote alike, so it is not duplicated here.
+	// Captured before rt.AddInbound overwrites inbound with the NODE's own
+	// response below: Remote.AddInbound now strips NodeID/RemoteId from the
+	// request it sends (see web/runtime/remote.go's withoutNodeIdentity --
+	// the Node has no "Node N" in its own registry to match NodeID against),
+	// so the Node's reply never carries NodeID back. Without saving it here
+	// first, the mirror-create check right below would always see a nil
+	// NodeID and skip creating the mirror row entirely, even for a request
+	// that genuinely named a Node.
+	requestedNodeID := inbound.NodeID
+	inbound, needRestart, err := rt.AddInbound(inbound)
+	// For a node-hosted inbound, rt.AddInbound only created the row on the
+	// NODE's database -- the master has no record of it at all yet. Mirror it
+	// into the master's own table now, with its OWN Id (a fresh autoincrement
+	// on the master's DB, independent of whatever Id the node assigned) and
+	// RemoteId set to the node's Id, so every later call that must act on the
+	// remote row (update/delete/client ops) can find it again. Everything that
+	// reads inbounds locally (list page, dashboard, subscription) depends on
+	// this row existing; skipping it is exactly the gap this mirror closes.
+	if err == nil && inbound != nil && requestedNodeID != nil {
+		remoteId := inbound.Id
+		mirrored := *inbound
+		mirrored.Id = 0
+		mirrored.NodeID = requestedNodeID
+		mirrored.RemoteId = &remoteId
+		if merr := database.GetDB().Create(&mirrored).Error; merr != nil {
+			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("inbound created on node but master mirror failed: %w", merr))
+			return
+		}
+		inbound = &mirrored
+	}
 	// Access is assigned, so a creator has no grant for what they just made and the
 	// inbound would vanish the moment it was created. Grant it. Super admins see
 	// everything by role and need no row.
@@ -759,10 +801,49 @@ func (a *InboundController) delInbound(c *gin.Context) {
 			logger.Warning("reading traffic before an inbound delete: ", oerr)
 		}
 	}
-	needRestart, err := a.inboundService.DelInbound(id)
-	if err == nil {
+	nodeID := oldInboundNodeID(oldInbound)
+	rt, rtErr := runtime.RuntimeFor(nodeID)
+	if rtErr != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), rtErr)
+		return
+	}
+	// For a node-hosted row, the Node only knows its OWN id (RemoteId), never
+	// the master's local Id -- addressing it with id here would ask the Node
+	// to delete a row that, on its own table, probably does not share that
+	// number (see addInbound's mirror comment for why the two ids diverge).
+	var remoteID *int
+	if oldInbound != nil {
+		remoteID = oldInbound.RemoteId
+	}
+	needRestart, err := rt.DelInbound(remoteTargetID(nodeID, remoteID, id))
+	// A node-hosted row whose Node-side counterpart is ALREADY gone (DB reset,
+	// manual deletion on the Node, drift) must not block the master from
+	// cleaning up its own orphaned mirror. The Node's own DelInbound wraps a
+	// GORM "record not found" in "Delete inbound failed (...)", and Remote.do
+	// wraps that again as "node <name>: ..." -- matched here by substring
+	// since neither layer exposes a typed/structured not-found error over
+	// HTTP. Treated as success: the end state this call wants (no such
+	// inbound on the Node) already holds, so refusing to proceed would leave
+	// a mirror with nothing left to mirror, forever stuck and visible in the
+	// list/subscription/dashboard.
+	nodeRowAlreadyGone := nodeID != nil && err != nil && strings.Contains(err.Error(), "record not found")
+	if err == nil || nodeRowAlreadyGone {
 		// The inbound is gone, so every membership pointing at it must go too.
 		a.syncInboundAccounts(id)
+		// DelInbound only removed the row on the Node (or did nothing extra for
+		// Local, which already deleted the master's own row via inboundService).
+		// For a node-hosted inbound the master's MIRROR row still exists and
+		// must be deleted here too, or it would keep showing in the list/
+		// subscription/dashboard for an inbound that no longer runs anywhere.
+		if nodeID != nil {
+			if derr := database.GetDB().Delete(&model.Inbound{}, id).Error; derr != nil {
+				logger.Warning("deleting master mirror row after node delete: ", derr)
+			}
+		}
+		if nodeRowAlreadyGone {
+			logger.Warning("inbound ", id, " was already gone from its node; cleaned up the orphaned master mirror instead of failing: ", err)
+			err = nil
+		}
 	}
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
@@ -869,10 +950,37 @@ func (a *InboundController) updateInbound(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	inbound, needRestart, err := a.inboundService.UpdateInbound(inbound)
+	rt, rtErr := runtime.RuntimeFor(inbound.NodeID)
+	if rtErr != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), rtErr)
+		return
+	}
+	// masterId/masterRemoteId are the row's identity on the MASTER's own
+	// table, captured before rt.UpdateInbound overwrites inbound with whatever
+	// the Node (or Local) returns -- for Remote that return is the NODE's row
+	// shape (its own Id, no RemoteId), which must never be written back onto
+	// the master's row as-is or the mirror loses its own Id/RemoteId pairing.
+	masterId := inbound.Id
+	masterRemoteId := inbound.RemoteId
+	if inbound.NodeID != nil && masterRemoteId != nil {
+		inbound.Id = *masterRemoteId
+	}
+	inbound, needRestart, err := rt.UpdateInbound(inbound)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
+	}
+	// Mirror the Node's accepted result back onto the master's own row,
+	// restoring its Id/RemoteId identity -- same gap as addInbound: without
+	// this, the master's table would still show the PRE-edit settings even
+	// though the Node applied the change.
+	if inbound.NodeID != nil {
+		inbound.Id = masterId
+		inbound.RemoteId = masterRemoteId
+		if merr := database.GetDB().Save(inbound).Error; merr != nil {
+			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("inbound updated on node but master mirror failed: %w", merr))
+			return
+		}
 	}
 	a.syncInboundAccounts(inbound.Id)
 	jsonMsgObj(c, I18nWeb(c, "pages.inbounds.toasts.inboundUpdateSuccess"), inbound, nil)
@@ -1018,7 +1126,25 @@ func (a *InboundController) addInboundClient(c *gin.Context) {
 		return
 	}
 
-	needRestart, err := a.inboundService.AddInboundClient(data)
+	clientNodeID := a.inboundNodeIDByID(data.Id)
+	rt, rtErr := runtime.RuntimeFor(clientNodeID)
+	if rtErr != nil {
+		if rerr := resellerService.Rollback(ticket); rerr != nil {
+			logger.Warning("rolling back a reseller charge after a runtime lookup failure: ", rerr)
+		}
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), rtErr)
+		return
+	}
+	// AddInboundClient takes the target inbound's id FROM data.Id itself (no
+	// separate id argument), so the master/remote swap has to happen on data
+	// directly: the Node only recognizes its own RemoteId, never the master's
+	// local Id (see remoteTargetID). Restored right after the call so every
+	// later use of data.Id in this handler (syncInboundAccounts, websocket
+	// broadcast, etc.) still means the master's row.
+	masterClientInboundID := data.Id
+	data.Id = remoteTargetID(clientNodeID, a.inboundRemoteIDByID(masterClientInboundID), masterClientInboundID)
+	nodeResult, needRestart, err := rt.AddInboundClient(data)
+	data.Id = masterClientInboundID
 	if err != nil {
 		// The reservation paid for an account that never landed. Give it back.
 		if rerr := resellerService.Rollback(ticket); rerr != nil {
@@ -1026,6 +1152,19 @@ func (a *InboundController) addInboundClient(c *gin.Context) {
 		}
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
+	}
+	// nodeResult is nil for Local (nothing to re-sync: see Runtime.AddInboundClient).
+	// For a node-hosted inbound it carries the Node's post-add Settings (full
+	// client list), which must land in the master's own mirror row now --
+	// otherwise the master's local copy stays frozen at inbound-creation time
+	// and never reflects any client added since, the same staleness the
+	// addInbound mirror-create fixed for the inbound row itself.
+	if nodeResult != nil && clientNodeID != nil {
+		logger.Warning("DEBUG addInboundClient nodeResult.Settings len=", len(nodeResult.Settings), " content=", nodeResult.Settings)
+		if merr := database.GetDB().Model(&model.Inbound{}).Where("id = ?", masterClientInboundID).
+			Update("settings", nodeResult.Settings).Error; merr != nil {
+			logger.Warning("re-syncing master mirror settings after a node client add: ", merr)
+		}
 	}
 	// Put the account on every requested inbound and re-project, so all of them
 	// carry it before any daemon config is regenerated below.
@@ -1320,13 +1459,35 @@ func (a *InboundController) delInboundClient(c *gin.Context) {
 	// refund priced afterwards would see no consumption and return the whole
 	// charge.
 	used, usedKnown := a.usageBeforeDelete(email)
-	needRestart, err := a.inboundService.DelInboundClient(id, clientId)
+	delNodeID := oldInboundNodeID(oldInbound)
+	rt, rtErr := runtime.RuntimeFor(delNodeID)
+	if rtErr != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), rtErr)
+		return
+	}
+	var delRemoteID *int
+	if oldInbound != nil {
+		delRemoteID = oldInbound.RemoteId
+	}
+	nodeResult, needRestart, err := rt.DelInboundClient(remoteTargetID(delNodeID, delRemoteID, id), clientId)
 	if err == nil {
 		a.syncInboundAccounts(id)
 	}
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
+	}
+	// nodeResult is nil for Local (nothing to re-sync: see Runtime.DelInboundClient).
+	// For a node-hosted inbound it carries the Node's post-delete Settings (the
+	// client already removed), which must land in the master's own mirror row
+	// now -- same staleness fix as addInboundClient's. The inbound row itself
+	// still exists here (only one client was removed), so this is a settings
+	// update, never a mirror-row delete.
+	if nodeResult != nil && delNodeID != nil {
+		if merr := database.GetDB().Model(&model.Inbound{}).Where("id = ?", id).
+			Update("settings", nodeResult.Settings).Error; merr != nil {
+			logger.Warning("re-syncing master mirror settings after a node client delete: ", merr)
+		}
 	}
 	// Refund AFTER the delete, the opposite order to a create, and for the same
 	// reason: a refund that never runs leaves balance an admin can hand back, where a
@@ -1436,13 +1597,42 @@ func (a *InboundController) updateInboundClient(c *gin.Context) {
 		return
 	}
 
-	needRestart, err := a.inboundService.UpdateInboundClient(inbound, clientId)
+	updNodeID := oldInboundNodeID(storedInbound)
+	rt, rtErr := runtime.RuntimeFor(updNodeID)
+	if rtErr != nil {
+		if rerr := resellerService.Rollback(ticket); rerr != nil {
+			logger.Warning("rolling back a reseller charge after a runtime lookup failure: ", rerr)
+		}
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), rtErr)
+		return
+	}
+	// Same master/remote id swap as AddInboundClient: UpdateInboundClient reads
+	// its target inbound from inbound.Id itself, and the Node only recognizes
+	// its own RemoteId, never the master's local Id.
+	var updRemoteID *int
+	if storedInbound != nil {
+		updRemoteID = storedInbound.RemoteId
+	}
+	updMasterID := inbound.Id
+	inbound.Id = remoteTargetID(updNodeID, updRemoteID, updMasterID)
+	nodeResult, needRestart, err := rt.UpdateInboundClient(inbound, clientId)
+	inbound.Id = updMasterID
 	if err != nil {
 		if rerr := resellerService.Rollback(ticket); rerr != nil {
 			logger.Warning("rolling back a reseller charge whose client write failed: ", rerr)
 		}
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
+	}
+	// nodeResult is nil for Local (nothing to re-sync: see Runtime.UpdateInboundClient).
+	// For a node-hosted inbound it carries the Node's post-update Settings, which
+	// must land in the master's own mirror row now -- same staleness fix as
+	// addInboundClient's.
+	if nodeResult != nil && updNodeID != nil {
+		if merr := database.GetDB().Model(&model.Inbound{}).Where("id = ?", updMasterID).
+			Update("settings", nodeResult.Settings).Error; merr != nil {
+			logger.Warning("re-syncing master mirror settings after a node client update: ", merr)
+		}
 	}
 	// The edit is allowed to rename the account, and the ledger is keyed on email, so
 	// a rename would orphan the ownership row: the reseller loses the account from
@@ -2863,6 +3053,59 @@ func (a *InboundController) delInboundClientByEmail(c *gin.Context) {
 // rather than a path param, so requireInboundAccess cannot see it.
 func (a *InboundController) callerOwnsInbound(c *gin.Context, inboundId int) bool {
 	return a.callerOwnsInbounds(c, []int{inboundId})
+}
+
+// oldInboundNodeID extracts NodeID from an inbound row already loaded for
+// some other reason (ownership/email/protocol checks earlier in the same
+// handler) -- nil (not missing-and-zero) when inbound is nil or unset, so
+// RuntimeFor reads it exactly like a fresh *model.Inbound would: nil means
+// Local, a non-nil node id means Remote.
+func oldInboundNodeID(inbound *model.Inbound) *int {
+	if inbound == nil {
+		return nil
+	}
+	return inbound.NodeID
+}
+
+// remoteTargetID returns the id to address on the NODE's own /nodeapi for a
+// row that may be node-hosted: RemoteId when NodeID is set (the only id the
+// node itself recognizes -- its own autoincrement, independent of this row's
+// Id on the master), otherwise the row's own Id unchanged (the Local path,
+// where there is no second id to translate). Centralizes the Id/RemoteId
+// swap that addInbound/updateInbound do inline, for the four handlers below
+// that only ever call Del/Add/Update on an already-known row.
+func remoteTargetID(nodeID *int, remoteID *int, localID int) int {
+	if nodeID != nil && remoteID != nil {
+		return *remoteID
+	}
+	return localID
+}
+
+// inboundNodeIDByID loads an inbound's NodeID by its id alone, for a handler
+// that was not already loading the row (e.g. addInboundClient, which only
+// has data.Id, a CLIENT carrier with no NodeID the caller can be trusted to
+// have set correctly -- it must be read fresh from the inbound's own stored
+// row, not trusted from data). A lookup failure here returns nil (Local): the
+// AddInboundClient call right after will itself fail not-found if the
+// inbound truly does not exist, which is the correct and only place for that
+// error to surface.
+func (a *InboundController) inboundNodeIDByID(id int) *int {
+	inbound, err := a.inboundService.GetInbound(id)
+	if err != nil || inbound == nil {
+		return nil
+	}
+	return inbound.NodeID
+}
+
+// inboundRemoteIDByID mirrors inboundNodeIDByID for RemoteId -- same
+// read-fresh-from-storage rule, same nil-on-lookup-failure fallback (Local,
+// which never consults this value anyway).
+func (a *InboundController) inboundRemoteIDByID(id int) *int {
+	inbound, err := a.inboundService.GetInbound(id)
+	if err != nil || inbound == nil {
+		return nil
+	}
+	return inbound.RemoteId
 }
 
 // postedMembershipIds reads the set of inbounds a client-mutating request wants

@@ -398,6 +398,13 @@ func InitDB(dbPath string) error {
 		return err
 	}
 
+	// The Node API-token encryption key persists next to the database, the
+	// same "install carries its own secrets" rule GetDBFolderPath already
+	// follows. Must happen before any NodeService Add/Update/Get call, and
+	// InitDB is the one call site every entry point (panel, every CLI
+	// subcommand) already makes before touching the DB.
+	crypto.SetNodeTokenKeyFolder(dir)
+
 	migrateLegacyDB(dbPath)
 
 	var gormLogger logger.Interface

@@ -16,6 +16,8 @@ import (
 	"github.com/mhsanaei/3x-ui/v2/database"
 	"github.com/mhsanaei/3x-ui/v2/database/model"
 	"github.com/mhsanaei/3x-ui/v2/logger"
+	"github.com/mhsanaei/3x-ui/v2/util/crypto"
+	"github.com/mhsanaei/3x-ui/v2/util/random"
 
 	"gorm.io/gorm"
 )
@@ -38,7 +40,11 @@ type NodeStatus struct {
 // reachability probes and the heartbeat that keeps Status/LastSeen current.
 type NodeService struct{}
 
-// Get returns one node by id.
+// Get returns one node by id, with Token decrypted to plaintext (or passed
+// through unchanged for a legacy row that predates encryption -- see
+// crypto.DecryptNodeToken). Every caller that needs to actually USE the
+// token (an outbound call, or re-displaying it) must go through Get/List,
+// never read the model field straight off a row loaded some other way.
 func (s *NodeService) Get(id int) (*model.Node, error) {
 	node := &model.Node{}
 	if err := database.GetDB().First(node, id).Error; err != nil {
@@ -47,14 +53,44 @@ func (s *NodeService) Get(id int) (*model.Node, error) {
 		}
 		return nil, err
 	}
+	if err := s.decryptToken(node); err != nil {
+		return nil, err
+	}
 	return node, nil
 }
 
-// List returns every node ordered by id.
+// List returns every node ordered by id, each with Token decrypted.
 func (s *NodeService) List() ([]*model.Node, error) {
 	nodes := make([]*model.Node, 0)
-	err := database.GetDB().Order("id asc").Find(&nodes).Error
-	return nodes, err
+	if err := database.GetDB().Order("id asc").Find(&nodes).Error; err != nil {
+		return nil, err
+	}
+	for _, node := range nodes {
+		if err := s.decryptToken(node); err != nil {
+			return nil, err
+		}
+	}
+	return nodes, nil
+}
+
+// decryptToken replaces node.Token (as loaded from the DB) with its plaintext.
+func (s *NodeService) decryptToken(node *model.Node) error {
+	plain, err := crypto.DecryptNodeToken(node.Token)
+	if err != nil {
+		return fmt.Errorf("node %s: %w", node.Name, err)
+	}
+	node.Token = plain
+	return nil
+}
+
+// ensureGuid assigns a stable Guid to a row that does not have one yet (a
+// fresh Add, or a row created before Guid existed). Never reassigns an
+// existing Guid: that would break the online/inbound-count attribution the
+// comment on model.Node.Guid describes.
+func (s *NodeService) ensureGuid(node *model.Node) {
+	if node.Guid == "" {
+		node.Guid = random.Seq(32)
+	}
 }
 
 // Add registers a remote panel and immediately probes it so the caller sees a
@@ -67,20 +103,35 @@ func (s *NodeService) Add(node *model.Node) (*model.Node, error) {
 	if node.Address == "" {
 		return nil, errors.New("node address is required")
 	}
+	s.ensureGuid(node)
+	plaintextToken := node.Token
+	encrypted, err := crypto.EncryptNodeToken(plaintextToken)
+	if err != nil {
+		return nil, fmt.Errorf("encrypting node token: %w", err)
+	}
+	node.Token = encrypted
 	if err := database.GetDB().Create(node).Error; err != nil {
 		return nil, err
 	}
+	// Probe needs the plaintext to authenticate; restore it on the in-memory
+	// value the caller gets back (the DB row already holds the encrypted one).
+	node.Token = plaintextToken
 	s.Probe(node)
 	return node, nil
 }
 
 // Update applies the editable fields of an existing node. An empty token keeps
 // the stored one, so editing other fields never forces re-entering the secret.
+// form.Token, when non-empty, is the operator's new PLAINTEXT entry (from the
+// edit form) and is encrypted before Save, same as Add.
 func (s *NodeService) Update(id int, form *model.Node) (*model.Node, error) {
 	node, err := s.Get(id)
 	if err != nil {
 		return nil, err
 	}
+	// node.Token is now plaintext (Get decrypted it); keep it unless form
+	// supplies a new one, then re-encrypt whichever one wins before Save.
+	plaintextToken := node.Token
 	s.normalize(form)
 	if form.Address == "" {
 		return nil, errors.New("node address is required")
@@ -93,11 +144,18 @@ func (s *NodeService) Update(id int, form *model.Node) (*model.Node, error) {
 	node.SyncMode = form.SyncMode
 	node.Enabled = form.Enabled
 	if strings.TrimSpace(form.Token) != "" {
-		node.Token = form.Token
+		plaintextToken = form.Token
 	}
+	s.ensureGuid(node)
+	encrypted, err := crypto.EncryptNodeToken(plaintextToken)
+	if err != nil {
+		return nil, fmt.Errorf("encrypting node token: %w", err)
+	}
+	node.Token = encrypted
 	if err := database.GetDB().Save(node).Error; err != nil {
 		return nil, err
 	}
+	node.Token = plaintextToken
 	s.Probe(node)
 	return node, nil
 }
@@ -117,6 +175,13 @@ func (s *NodeService) Del(id int) error {
 
 // Probe calls the remote panel's /nodeapi/status and updates the stored status,
 // version, inbound count and last-seen time.
+//
+// node.Token is PLAINTEXT on entry (every caller reaches Probe through
+// Get/Add/Update/List, which all decrypt), but Save persists the whole row --
+// so saving node as-is would overwrite the encrypted DB column with
+// plaintext on every probe/heartbeat, silently undoing EncryptNodeToken from
+// Add/Update. Save a COPY with Token re-encrypted instead, and leave the
+// caller's in-memory node (and its Token) exactly as it was.
 func (s *NodeService) Probe(node *model.Node) *NodeStatus {
 	status, err := s.Status(node)
 	now := time.Now().Unix()
@@ -129,7 +194,14 @@ func (s *NodeService) Probe(node *model.Node) *NodeStatus {
 		node.Version = status.Version
 		node.Inbounds = int(status.Inbounds)
 	}
-	if err := database.GetDB().Save(node).Error; err != nil {
+	persisted := *node
+	encrypted, encErr := crypto.EncryptNodeToken(node.Token)
+	if encErr != nil {
+		logger.Warningf("node %s probe: re-encrypting token failed, not persisting: %v", node.Name, encErr)
+		return status
+	}
+	persisted.Token = encrypted
+	if err := database.GetDB().Save(&persisted).Error; err != nil {
 		logger.Warningf("node %s probe persist failed: %v", node.Name, err)
 	}
 	return status

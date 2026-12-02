@@ -2221,6 +2221,10 @@ var Inbound = class Inbound extends XrayCommonClass {    static setFinalMaskItem
         // Which engine runs this inbound: '' = Xray (the default), 'singbox' =
         // the sing-box core. Mirrors model.Inbound.Core on the Go side.
         this.core = '';
+        // Which registered Node this inbound actually runs on; null = runs
+        // locally on this panel (the default, unchanged behavior). Mirrors
+        // model.Inbound.NodeID (*int) on the Go side -- null there, null here.
+        this.nodeId = null;
     }
     getClientStats() {
         return this.clientStats;
@@ -3373,6 +3377,7 @@ var Inbound = class Inbound extends XrayCommonClass {    static setFinalMaskItem
                 JSON.parse(JSON.stringify(json.settings || {})),
                 new StreamSettings(), json.tag, new Sniffing(), json.clientStats);
             inbound.core = 'singbox';
+            inbound.nodeId = json.nodeId ?? null;
             return inbound;
         }
         const stream = StreamSettings.fromJson(json.streamSettings);
@@ -3399,6 +3404,7 @@ var Inbound = class Inbound extends XrayCommonClass {    static setFinalMaskItem
             Sniffing.fromJson(json.sniffing),
             json.clientStats
         );
+        inbound.nodeId = json.nodeId ?? null;
         // The second case where rewriting on load is right, and for the same reason:
         // the form has no control that could describe or undo this state.
         //
@@ -3430,7 +3436,7 @@ var Inbound = class Inbound extends XrayCommonClass {    static setFinalMaskItem
         if (this.core === 'singbox') {
             return { core: this.core, port: this.port, listen: this.listen,
                 protocol: this.protocol, settings: JSON.parse(JSON.stringify(this.settings)),
-                tag: this.tag, clientStats: this.clientStats };
+                tag: this.tag, clientStats: this.clientStats, nodeId: this.nodeId };
         }
         let streamSettings;
         if (this.canEnableStream() || this.stream?.sockopt) {
@@ -3438,6 +3444,7 @@ var Inbound = class Inbound extends XrayCommonClass {    static setFinalMaskItem
         }
         return {
             core: this.core,
+            nodeId: this.nodeId,
             port: this.port,
             listen: this.listen,
             protocol: this.protocol,

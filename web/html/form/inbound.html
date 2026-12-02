@@ -125,6 +125,26 @@
               </a-select>
           </a-form-item>
 
+          <a-form-item v-if="nodeSelectable(inbound.protocol) && nodes.length">
+              <template slot="label">
+                  <a-tooltip>
+                      <template slot="title">
+                          <span>{{ i18n "pages.nodes.inboundNodeDesc" }}</span>
+                      </template>
+                      {{ i18n "pages.nodes.inboundNode" }}
+                      <a-icon type="question-circle"></a-icon>
+                  </a-tooltip>
+              </template>
+              <a-select
+                  v-model="inbound.nodeId"
+                  :disabled="isEdit"
+                  :dropdown-class-name="themeSwitcher.currentTheme"
+              >
+                  <a-select-option :value="null">{{ i18n "pages.nodes.inboundNodeLocal" }}</a-select-option>
+                  <a-select-option v-for="n in nodes" :key="n.id" :value="n.id">[[ n.name ]]</a-select-option>
+              </a-select>
+          </a-form-item>
+
           <a-form-item>
               <template slot="label">
                   <a-tooltip>
