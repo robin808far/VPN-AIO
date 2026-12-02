@@ -1522,6 +1522,10 @@ func installMenuScript(args []string) {
 		fmt.Fprintln(os.Stderr, "Failed to install the management menu:", err)
 		os.Exit(1)
 	}
+	if err := service.EnsureMenuScriptAliases(dest); err != nil {
+		fmt.Fprintln(os.Stderr, "Failed to install management menu aliases:", err)
+		os.Exit(1)
+	}
 	fmt.Printf("Installed the VPN-AIO management menu -> %s (run: %s)\n", dest, filepath.Base(dest))
 }
 
@@ -1539,6 +1543,12 @@ func installMenuScript(args []string) {
 // run: bash keeps its open inode, so it reads to the end of the old file.
 func ensureMenuInstalled() {
 	dest := service.MenuScriptPath
+	// Repair missing aliases even when the canonical script is already current.
+	defer func() {
+		if err := service.EnsureMenuScriptAliases(dest); err != nil {
+			logger.Warning("could not install management menu aliases:", err)
+		}
+	}()
 	if cur, err := os.ReadFile(dest); err == nil && bytes.Equal(cur, menuScript) {
 		return
 	}

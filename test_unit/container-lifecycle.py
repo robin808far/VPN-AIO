@@ -7,6 +7,7 @@ This does not validate distro kernels, systemd boot or installed VPN daemons.
 """
 import hashlib
 import http.cookiejar
+import itertools
 import json
 import os
 from pathlib import Path
@@ -99,6 +100,17 @@ def main():
             else:
                 raise RuntimeError('Embedded Xray did not become ready')
             check('embedded Xray running', True)
+            # Startup and install-menu must both repair every case alias.
+            menu = Path('/usr/bin/VPN-AIO')
+            aliases = [menu.with_name(''.join(chars)) for chars in itertools.product(
+                *[(c.lower(), c.upper()) if c != '-' else ('-',) for c in 'VPN-AIO'])]
+            check('startup installs every CLI command spelling', all(p.exists() for p in aliases))
+            lower = menu.with_name('vpn-aio')
+            lower.unlink()
+            run([str(BINARY), 'install-menu'])
+            check('install-menu repairs missing lowercase command', lower.is_symlink())
+            for name in ('VPN-AIO', 'vpn-aio', 'Vpn-Aio', 'vPn-aIO'):
+                check('CLI help via ' + name, 'management menu' in run([str(menu.with_name(name)), '--help']).stdout)
             for script in ('native-core-smoke.py', 'xdrive-config-check.py',
                            'finalmask-config-check.py', 'transport-settings-config-check.py'):
                 result = run([sys.executable, '/checks/' + script, str(ROOT / 'bin/xray-linux-amd64')], timeout=180)
@@ -135,6 +147,7 @@ def main():
                          ROOT / 'VPN-AIO.db-journal', ROOT / 'bin', ROOT / 'cert', ROOT / 'backups',
                          ROOT / 'vpn-aio.sock', Path('/usr/libexec/vpn-aio'), unit, menu):
                 check('removed ' + str(path), not path.exists())
+            check('all CLI aliases removed on uninstall', all(not p.is_symlink() and not p.exists() for p in aliases))
             check('operator notes retained', marker.read_text() == 'retain unrelated operator files\n')
             check('unowned host config retained', host_file.read_text() == '# operator-owned sentinel\n')
             check('firewall table removed', run(['nft', 'list', 'table', 'ip', 'vpn'], check=False).returncode != 0)

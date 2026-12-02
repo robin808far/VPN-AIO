@@ -3,7 +3,8 @@
 #
 # vpn-aio management menu: the `vpn-aio` command.
 #
-# Installed to /usr/bin/vpn-aio by `vpn-aio-amd64 install-menu`, which deploy.sh runs
+# Installed to /usr/bin/VPN-AIO (with aliases for every letter case) by
+# `vpn-aio-amd64 install-menu`, which deploy.sh runs
 # on every fresh install and update. The script is EMBEDDED in the binary it
 # drives, so the two are always the same release: upstream installs its menu by
 # curling raw.githubusercontent at `main`, which pins the default branch's tip even
@@ -877,6 +878,108 @@ item_ssl() {
     obtain_letsencrypt_cert || warn "the panel's TLS settings were left exactly as they were."
 }
 
+# 18) BBR. Keep host tuning separate from the VPN cores' forwarding sysctls.
+# Only this drop-in is replaced; never edit sysctl.conf or reload unrelated keys.
+bbr_config_file() { printf '%s' /etc/sysctl.d/99-zz-vpn-aio-bbr.conf; }
+
+bbr_available() {
+    local available
+    available="$(sysctl -n net.ipv4.tcp_available_congestion_control 2>/dev/null)" || return 1
+    [[ " $available " == *" $1 "* ]]
+}
+
+bbr_restore_runtime() {
+    sysctl -q -w "net.ipv4.tcp_congestion_control=$1" || warn "could not restore TCP congestion control to $1."
+    sysctl -q -w "net.core.default_qdisc=$2" || warn "could not restore the default qdisc to $2."
+}
+
+# Subshell confines the lock fd and cleanup trap to this one operation.
+bbr_set() (
+    local mode="$1" file tmp="" old_cc old_qdisc previous_cc previous_qdisc cc qdisc
+    file="$(bbr_config_file)"
+    command -v sysctl >/dev/null 2>&1 || { warn "sysctl is unavailable; nothing changed."; return 1; }
+    command -v flock >/dev/null 2>&1 || { warn "flock is unavailable; nothing changed."; return 1; }
+    [[ "$mode" == enable || "$mode" == disable ]] || return 1
+    mkdir -p -- "$(dirname "$file")" || return 1
+    exec {bbr_lock}>"${file%.conf}.lock" || return 1
+    flock -x "$bbr_lock" || return 1
+    if [[ -L "$file" || -e "$file" ]]; then
+        if [[ -L "$file" || ! -f "$file" ]] || ! grep -qxF '# VPN-AIO BBR settings' "$file"; then
+            warn "$file is not a VPN-AIO BBR drop-in; nothing changed."
+            return 1
+        fi
+    fi
+    old_cc="$(sysctl -n net.ipv4.tcp_congestion_control)" || return 1
+    old_qdisc="$(sysctl -n net.core.default_qdisc)" || return 1
+    [[ "$old_cc" =~ ^[a-zA-Z0-9_-]+$ && "$old_qdisc" =~ ^[a-zA-Z0-9_-]+$ ]] || return 1
+    previous_cc="$old_cc"; previous_qdisc="$old_qdisc"
+    if [[ -f "$file" ]]; then
+        previous_cc="$(sed -n 's/^# previous_congestion_control=//p' "$file")"
+        previous_qdisc="$(sed -n 's/^# previous_qdisc=//p' "$file")"
+        if ! [[ "$previous_cc" =~ ^[a-zA-Z0-9_-]+$ && "$previous_qdisc" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+            warn "the saved BBR settings are invalid; nothing changed."
+            return 1
+        fi
+    fi
+    if [[ "$mode" == enable ]]; then
+        if ! bbr_available bbr; then
+            if command -v modprobe >/dev/null 2>&1; then
+                modprobe tcp_bbr 2>/dev/null || true
+            fi
+            bbr_available bbr || { warn "this kernel does not provide BBR; no sysctl settings changed."; return 1; }
+        fi
+        cc=bbr; qdisc=fq
+    else
+        cc="$previous_cc"; qdisc="$previous_qdisc"
+        # A machine already using BBR before this menu needs a non-BBR fallback.
+        if [[ "$cc" == bbr ]] || ! bbr_available "$cc"; then
+            if bbr_available cubic; then cc=cubic; else cc=reno; fi
+        fi
+    fi
+    tmp="$(mktemp "${file}.XXXXXX")" || return 1
+    trap '[[ -z "$tmp" ]] || rm -f -- "$tmp"' EXIT
+    if ! printf '# VPN-AIO BBR settings\n# previous_congestion_control=%s\n# previous_qdisc=%s\nnet.core.default_qdisc = %s\nnet.ipv4.tcp_congestion_control = %s\n' \
+        "$previous_cc" "$previous_qdisc" "$qdisc" "$cc" > "$tmp" || ! chmod 0644 "$tmp"; then
+        warn "could not prepare persistent BBR settings; nothing changed."
+        return 1
+    fi
+    if ! sysctl -q -w "net.core.default_qdisc=$qdisc" || \
+       ! sysctl -q -w "net.ipv4.tcp_congestion_control=$cc" || \
+       [[ "$(sysctl -n net.ipv4.tcp_congestion_control)" != "$cc" || \
+          "$(sysctl -n net.core.default_qdisc)" != "$qdisc" ]]; then
+        warn "could not apply BBR settings; restoring the previous runtime values."
+        bbr_restore_runtime "$old_cc" "$old_qdisc"
+        return 1
+    fi
+    if ! mv -f -- "$tmp" "$file"; then
+        warn "could not save BBR settings; restoring the previous runtime values."
+        bbr_restore_runtime "$old_cc" "$old_qdisc"
+        return 1
+    fi
+    tmp=""
+    if [[ "$mode" == enable ]]; then ok "BBR enabled."; else ok "BBR disabled."; fi
+    act "TCP congestion control: $cc; default qdisc: $qdisc (saved for reboot)."
+    act "Applies to new TCP connections; existing connections keep their algorithm."
+    act "Existing interface qdiscs are left in place; the default applies when queues are created."
+)
+
+item_bbr() {
+    local current="unknown" choice
+    current="$(sysctl -n net.ipv4.tcp_congestion_control 2>/dev/null)" || current="unavailable"
+    msg "BBR congestion control (current: $current)"
+    printf '    %s1)%s Enable BBR\n' "$GREEN" "$R"
+    printf '    %s2)%s Disable BBR\n' "$GREEN" "$R"
+    printf '    %s0)%s Return\n' "$GREEN" "$R"
+    printf '  choose [0-2]: '
+    read -r choice || return 0
+    case "$choice" in
+        1) bbr_set enable || warn "BBR was not enabled; see the error above." ;;
+        2) bbr_set disable || warn "BBR was not disabled; see the error above." ;;
+        0|"") return 0 ;;
+        *) warn "invalid choice: '$choice'; nothing changed." ;;
+    esac
+}
+
 # --------------------------------------------------------------------------- #
 #  Menu
 # --------------------------------------------------------------------------- #
@@ -902,7 +1005,8 @@ show_menu() {
     printf '    %s6)%s  Change Web-Path        %s15)%s Xray Logs\n'             "$GREEN" "$R" "$GREEN" "$R"
     printf '    %s7)%s  Reset Login (random)   %s16)%s Restart All Cores\n'     "$GREEN" "$R" "$GREEN" "$R"
     printf '    %s8)%s  View login info        %s17)%s Get SSL (domain / server IP)\n' "$GREEN" "$R" "$GREEN" "$R"
-    printf '    %s9)%s  Start     (systemd)    %s0)%s  Exit\n'                  "$GREEN" "$R" "$GREEN" "$R"
+    printf '    %s9)%s  Start     (systemd)    %s18)%s BBR Settings\n'          "$GREEN" "$R" "$GREEN" "$R"
+    printf '    %s0)%s  Exit\n' "$GREEN" "$R"
     hr
 }
 
@@ -915,7 +1019,7 @@ menu_loop() {
     local choice
     while true; do
         show_menu
-        printf '  choose [0-17]: '
+        printf '  choose [0-18]: '
         # EOF (a piped stdin) must leave, not spin forever on an empty read.
         read -r choice || { printf '\n'; return 0; }
         printf '\n'
@@ -937,6 +1041,7 @@ menu_loop() {
             15) item_xray_logs ;;
             16) item_cores_restart ;;
             17) item_ssl ;;
+            18) item_bbr ;;
             0)  return 0 ;;
             "") continue ;;
             *)  warn "invalid choice: '${choice}'" ;;

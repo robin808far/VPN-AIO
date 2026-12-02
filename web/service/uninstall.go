@@ -80,6 +80,10 @@ func Uninstall(opts UninstallOptions) *UninstallReport {
 	//     running this uninstall is safe on Linux: bash holds an open fd on it, so
 	//     the inode outlives the directory entry (same reason main.runUninstall can
 	//     remove the running binary).
+	for _, alias := range MenuScriptAliases(MenuScriptPath) {
+		removeSymlinkIfTarget(r, alias, filepath.Base(MenuScriptPath))
+		removeSymlinkIfTarget(r, alias, MenuScriptPath)
+	}
 	removePath(r, MenuScriptPath)
 	// The panel's control socket, now that step 1 stopped the panel that served it.
 	// A leftover socket file is what StartControlSocket's stale-socket check exists
