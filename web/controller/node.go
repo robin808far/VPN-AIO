@@ -96,10 +96,42 @@ func (a *NodeController) page(c *gin.Context) {
 	html(c, "nodes.html", "pages.nodes.title", nil)
 }
 
-// list returns all registered nodes.
+// nodeListItem is the Nodes page's list response: the stored node fields plus
+// values computed fresh on every call rather than persisted, because they are
+// only ever correct as of "right now" (the latest published release moves out
+// from under a stored value, so caching it on the row would go stale exactly
+// like a cached report would).
+type nodeListItem struct {
+	*model.Node
+	LatestVersion   string `json:"latestVersion"`
+	UpdateAvailable bool   `json:"updateAvailable"`
+}
+
+// list returns all registered nodes, each annotated with whether a newer
+// panel release exists than the version it last reported. CheckPanelUpdate
+// already rate-limits/caches the GitHub lookup (5 minutes, including
+// failures), so calling it here on every list load adds no real extra cost.
 func (a *NodeController) list(c *gin.Context) {
 	nodes, err := a.nodeService.List()
-	jsonObj(c, nodes, err)
+	if err != nil {
+		jsonObj(c, nodes, err)
+		return
+	}
+	var serverService service.ServerService
+	latest := ""
+	if info, updErr := serverService.CheckPanelUpdate(); updErr == nil && info != nil {
+		latest = info.Latest
+	}
+	items := make([]nodeListItem, 0, len(nodes))
+	for _, n := range nodes {
+		item := nodeListItem{Node: n}
+		if latest != "" {
+			item.LatestVersion = latest
+			item.UpdateAvailable = service.IsNewerVersion(latest, n.Version)
+		}
+		items = append(items, item)
+	}
+	jsonObj(c, items, nil)
 }
 
 // add registers a new remote panel.

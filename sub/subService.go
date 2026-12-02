@@ -48,6 +48,7 @@ type SubService struct {
 	awgService     *service.AwgService
 	greService     service.GreService
 	openvpnService service.OpenVpnService
+	nodeService    service.NodeService
 }
 
 // NewSubService creates a new subscription service with the given configuration.
@@ -1196,6 +1197,16 @@ func (s *SubService) buildEndpointLinks(
 }
 
 func (s *SubService) resolveInboundAddress(inbound *model.Inbound) string {
+	// A node-hosted inbound's Listen/s.address are the MASTER panel's own
+	// values -- meaningless for a subscriber who needs to reach the Node's
+	// own host. Resolve to the Node's registered Address instead. Falls back
+	// to the pre-existing local-address behavior if the node cannot be read,
+	// so a transient DB error never breaks a link outright.
+	if inbound.NodeID != nil {
+		if node, err := s.nodeService.Get(*inbound.NodeID); err == nil && node.Address != "" {
+			return node.Address
+		}
+	}
 	if inbound.Listen == "" || inbound.Listen == "0.0.0.0" || inbound.Listen == "::" || inbound.Listen == "::0" {
 		return s.address
 	}

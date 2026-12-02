@@ -297,6 +297,8 @@
 "customGeoErrUpdateAllIncomplete" = "به‌روزرسانی یک یا چند منبع geo سفارشی ناموفق بود"
 
 [pages.inbounds]
+"node" = "نود"
+"nodeLocal" = "این پنل (محلی)"
 singboxUnmanaged = "کاربران بومی sing-box را اینجا ویرایش کنید. آمار مصرف، سهمیه، انقضا و محدودیت سرعت/IP/جریان هم‌زمان حساب‌های پیوندخورده را از این بخش مدیریت کنید:"
 singboxNoStats = "آمار مصرف هر حساب در صفحهٔ کاربران نمایش داده می‌شود."
 "inboundMembership" = "ورودی‌ها"
@@ -1459,8 +1461,11 @@ singboxNoStats = "آمار مصرف هر حساب در صفحهٔ کاربران
 "syncMode" = "سینک inbound"
 "status" = "وضعیت"
 "version" = "نسخه"
+"updateAvailable" = "بهروزرسانی موجود است"
+"updated" = "بهروز است"
 "inbounds" = "اینباندها"
 "lastSeen" = "آخرین اتصال"
+"latency" = "تأخیر"
 "actions" = "عملیات"
 "probe" = "بررسی"
 "delete" = "حذف"
@@ -1478,3 +1483,6 @@ singboxNoStats = "آمار مصرف هر حساب در صفحهٔ کاربران
 "consoleHeadline" = "همهٔ نودها، یک نگاه"
 "consoleLede" = "وضعیت هر پنل، سینک اینباندها و ترافیک لحظه‌ای — بدون خروج از این صفحه."
 "consoleCta" = "اتصال نود جدید"
+"inboundNode" = "نود"
+"inboundNodeDesc" = "این inbound را روی یک نود ثبتشده اجرا کن، بهجای این پنل."
+"inboundNodeLocal" = "این پنل (محلی)"

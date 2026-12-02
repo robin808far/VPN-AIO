@@ -432,6 +432,13 @@
                           title="GRE is IP protocol 47 and has no ports">proto 47</span>
                       </div>
                     </template>
+                    <!-- Which Node (or this panel) this inbound actually runs on. A
+                         plain label, not a link: the Nodes page is where that detail
+                         and its actions (Probe/Edit/Delete) live, this is just an
+                         at-a-glance identifier for this row. -->
+                    <template slot="node" slot-scope="text, dbInbound">
+                      <span :class="dbInbound.nodeId == null ? 'bo-il-node-local' : 'bo-il-node-remote'">[[ nodeName(dbInbound) ]]</span>
+                    </template>
                     <!-- Used against cap, over a meter, over the all-time figure
                          that used to be a column of its own. The popover keeps
                          the up/down/remaining split, which is the only thing the
@@ -711,6 +718,11 @@
     width: 120,
     scopedSlots: { customRender: 'endpoint' },
   }, {
+    title: '{{ i18n "pages.inbounds.node" }}',
+    align: 'left',
+    width: 70,
+    scopedSlots: { customRender: 'node' },
+  }, {
     title: '{{ i18n "pages.inbounds.traffic" }}',
     align: 'left',
     width: 90,
@@ -829,8 +841,35 @@
       pageSize: 0,
       provisioned: true,
       missingProtocols: [],
+      // Registered Nodes, for mapping a dbInbound's nodeId to a display name
+      // in the table's Node column. Loaded once in mounted() -- a Node added
+      // or removed elsewhere while this page is open will not retroactively
+      // relabel rows already on screen; a refresh (same as the rest of this
+      // page's data) picks it up.
+      nodes: [],
     },
     methods: {
+      // Fetches the registered-Node list for the Node column's name lookup.
+      // Silent on failure (no toast): same rationale as the modal's own
+      // loadNodes -- a Node fetch failing must not block the Inbounds page,
+      // the column just falls back to showing nothing resolved.
+      async loadNodes() {
+        try {
+          const msg = await HttpUtil.get('/panel/nodes/list');
+          this.nodes = (msg && msg.success && msg.obj) ? msg.obj : [];
+        } catch (e) {
+          this.nodes = [];
+        }
+      },
+      // Maps a dbInbound's nodeId to its Node's display name. null/unmatched
+      // (Node deleted after this inbound was created, or not yet loaded)
+      // falls back to the "local" label rather than showing a bare id or
+      // leaving the cell blank, which would read as a loading glitch.
+      nodeName(dbInbound) {
+        if (dbInbound.nodeId == null) return '{{ i18n "pages.inbounds.nodeLocal" }}';
+        const node = this.nodes.find(n => n.id === dbInbound.nodeId);
+        return node ? node.name : '{{ i18n "pages.inbounds.nodeLocal" }}';
+      },
       listenPageWS(event, callback) {
         window.wsClient.on(event, callback);
         this._wsSubscriptions.push([event, callback]);
@@ -1901,6 +1940,7 @@
       }
       this.loading();
       this.getDefaultSettings();
+      this.loadNodes();
       
       // Initial data fetch
       this.getDBInbounds().then(() => {

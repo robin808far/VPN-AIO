@@ -3332,6 +3332,27 @@ func (a *InboundController) reconcileForInbounds(inboundIds []int, needRestart b
 		if err != nil || inbound == nil {
 			continue
 		}
+		// A node-hosted inbound is served entirely by the Node's own core -- it
+		// never runs a local VPN hook or local Xray/sing-box restart. The
+		// central write (ProjectAccount/SyncInboundAccounts, already done by the
+		// caller before this fan-out runs) owns settings.clients; this call only
+		// pushes that same state to the Node so its own copy matches. The id
+		// sent is the NODE's own id for this row (RemoteId), never the
+		// master's local Id -- same swap addInbound/updateInbound already do.
+		if inbound.NodeID != nil {
+			rt, err := runtime.RuntimeFor(inbound.NodeID)
+			if err != nil {
+				logger.Warning("node runtime unavailable for inbound ", id, ": ", err)
+				continue
+			}
+			masterId := inbound.Id
+			inbound.Id = remoteTargetID(inbound.NodeID, inbound.RemoteId, inbound.Id)
+			if _, _, err := rt.AddInboundClient(inbound); err != nil {
+				logger.Warning("node client sync failed for inbound ", id, ": ", err)
+			}
+			inbound.Id = masterId
+			continue
+		}
 		if inbound.Core == "singbox" || inbound.Protocol == "shadowtls" {
 			if err := (&service.SingboxService{}).RefreshInbound(id); err != nil {
 				logger.Warning("sing-box account reconcile failed: ", err)

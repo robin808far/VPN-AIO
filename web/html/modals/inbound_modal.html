@@ -207,8 +207,11 @@
             // Refreshed on every open (not just once at page load): a Node added or
             // removed on the Nodes page while this form was closed must show up the
             // next time it opens. Fire-and-forget -- see loadNodes for the silent
-            // failure fallback.
-            this.loadNodes();
+            // failure fallback. show() runs as a plain method call on inModal
+            // (this === inModal here, not the Vue instance), so loadNodes --
+            // which lives in inboundModalVueInstance.methods -- must be reached
+            // through that instance explicitly, not via `this`.
+            inboundModalVueInstance.loadNodes();
             // Always open on Identity, and drop the previous protocol's measurements
             // so a stale count cannot survive into a form that no longer has that
             // section.
@@ -305,6 +308,10 @@
             // sing-box form state: validity of the raw inbound JSON being edited.
             get singboxDraft() { return inModal.singboxDraft; },
             set singboxDraft(text) { inModal.singboxDraft = text; },
+            // Registered Nodes list, fetched into inModal.nodes by loadNodes() (see
+            // methods below). A getter, like inbound/dbInbound above, so the form
+            // template's `nodes.length` always reflects the one copy inModal holds.
+            get nodes() { return inModal.nodes; },
             // REALITY target scanner: one-shot probe result for the Target field,
             // and the state of the Find Targets dialog.
             realityScanResult: null,

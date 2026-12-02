@@ -259,6 +259,7 @@ func (s *NodeService) get(node *model.Node, path string) ([]byte, error) {
 	req.Header.Set("Authorization", "Bearer "+node.Token)
 	req.Header.Set("User-Agent", "VPN-AIO-Master/"+config.GetVersion())
 	client := &http.Client{Timeout: 10 * time.Second}
+	start := time.Now()
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
@@ -271,6 +272,10 @@ func (s *NodeService) get(node *model.Node, path string) ([]byte, error) {
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("node %s/nodeapi/%s returned %d", s.url(node, ""), path, resp.StatusCode)
 	}
+	// Only a genuinely successful round-trip updates the figure the Nodes table
+	// shows; a failed/non-200 call leaves node.LatencyMs at its last known-good
+	// value instead of recording the time spent failing.
+	node.LatencyMs = time.Since(start).Milliseconds()
 	return body, nil
 }
 

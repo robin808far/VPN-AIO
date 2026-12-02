@@ -2777,6 +2777,11 @@ html[data-theme-animations='off'] .log-live-dot { animation:none; }
 .bo-il-exp--error { color:var(--error); }
 .bo-il-inf { font-size:var(--fs-md); line-height:1; color:var(--text-3); }
 .bo-il-none { font-size:var(--fs-base); color:var(--text-3); }
+/* Node column (inbounds table): local is a quiet default state, a remote
+   Node is called out in the accent color so it reads as "elsewhere" at a
+   glance, consistent with how Nodes page already marks remote status. */
+.bo-il-node-local { font-size:var(--fs-sm); color:var(--text-3); }
+.bo-il-node-remote { font-size:var(--fs-sm); font-weight:var(--fw-semibold); color:var(--accent); }
 
 /* --- live system status bar (above every panel page) --------------- */
 /* The one memorable move of the operations-console direction: a quiet,
@@ -2827,17 +2832,17 @@ html[data-theme-animations='off'] .log-live-dot { animation:none; }
 .bo-console-strip .bo-sysbar-dot { width:8px; height:8px; }
 .bo-console-strip-meta { margin-inline-start:auto; color:var(--text-3); }
 .bo-console-grid .bo-tile { border-radius:4px; padding:12px 14px; }
-.bo-console-name { font-family:var(--font-mono); font-weight:600; color:var(--text); }
+.bo-console-name { font-family:var(--font-sans); font-weight:600; color:var(--text); }
 .bo-console-addr {
-  font-family:var(--font-mono); font-size:var(--fs-xs); color:var(--text-3);
+  font-family:var(--font-sans); font-size:var(--fs-xs); color:var(--text-3);
   overflow-wrap:anywhere;
 }
 .bo-console-dl {
   margin:12px 0 0; display:grid; grid-template-columns:auto 1fr;
   gap:4px 12px; font-size:13px;
 }
-.bo-console-dl dt { font-family:var(--font-mono); font-size:var(--fs-xs); align-self:center; }
-.bo-console-dl dd { margin:0; font-family:var(--font-mono); overflow-wrap:anywhere; }
+.bo-console-dl dt { font-family:var(--font-sans); font-size:var(--fs-xs); align-self:center; }
+.bo-console-dl dd { margin:0; font-family:var(--font-sans); overflow-wrap:anywhere; }
 
 /* --- 4.1 polish pass ----------------------------------------------- */
 /* Small, theme-safe upgrades on top of the existing system. Everything

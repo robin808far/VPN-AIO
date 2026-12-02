@@ -41,6 +41,12 @@ type Node struct {
 	Version   string `json:"version" form:"version"`
 	Inbounds  int    `json:"inbounds" form:"inbounds"`
 	LastSeen  int64  `json:"lastSeen" form:"lastSeen"`
+	// LatencyMs is the response time of the last successful Probe (the HTTP
+	// round-trip to /nodeapi/status), in milliseconds. Left at its previous
+	// value when a probe fails, so a transient blip doesn't blank out the last
+	// known-good figure; the frontend treats an offline node's latency as
+	// stale and shows "--" based on Status, not by relying on this being 0.
+	LatencyMs int64 `json:"latencyMs" form:"latencyMs"`
 	CreatedAt int64  `json:"createdAt" gorm:"autoCreateTime"`
 	UpdatedAt int64  `json:"updatedAt" gorm:"autoUpdateTime"`
 }

@@ -39,9 +39,15 @@
                   <a-tag :color="statusColor(node.status)" :style="{ marginInlineEnd: 0, fontFamily: 'var(--font-mono)' }">[[ node.status ]]</a-tag>
                 </div>
                 <dl class="bo-console-dl">
-                  <dt class="bo-muted">{{ i18n "pages.nodes.version" }}</dt><dd>[[ node.version || '-' ]]</dd>
+                  <dt class="bo-muted">{{ i18n "pages.nodes.version" }}</dt>
+                  <dd>
+                    [[ node.version || '-' ]]
+                    <a-tag v-if="node.updateAvailable" color="orange" :style="{ marginInlineStart: '6px' }">{{ i18n "pages.nodes.updateAvailable" }} [[ node.latestVersion ]]</a-tag>
+                    <a-tag v-else-if="node.version" color="green" :style="{ marginInlineStart: '6px' }">{{ i18n "pages.nodes.updated" }}</a-tag>
+                  </dd>
                   <dt class="bo-muted">{{ i18n "pages.nodes.inbounds" }}</dt><dd>[[ node.inbounds ]]</dd>
                   <dt class="bo-muted">{{ i18n "pages.nodes.lastSeen" }}</dt><dd>[[ fmtTime(node.lastSeen) ]]</dd>
+                  <dt class="bo-muted">{{ i18n "pages.nodes.latency" }}</dt><dd>[[ node.status === 'online' && node.latencyMs ? node.latencyMs + ' ms' : '-' ]]</dd>
                   <dt class="bo-muted">{{ i18n "pages.nodes.syncMode" }}</dt><dd>[[ node.syncMode ]]</dd>
                 </dl>
                 <div :style="{ marginTop: '12px', display: 'flex', flexWrap: 'wrap', gap: '8px' }">
@@ -108,11 +114,12 @@
         :visible="inbounds.visible"
         ok-text='{{ i18n "close" }}'
         :closable="true"
+        :width="'min(1100px, 92vw)'"
         @ok="() => inbounds.visible = false"
         @cancel="() => inbounds.visible = false">
         <a-empty v-if="!inbounds.list.length" :description="`{{ i18n "noData" }}`"></a-empty>
         <a-table v-else :columns="inboundColumns" :data-source="inbounds.list" row-key="id" size="small"
-          :pagination="{ pageSize: 8 }">
+          :scroll="{ x: false }" :pagination="{ pageSize: 8 }">
         </a-table>
       </a-modal>
 
@@ -168,12 +175,12 @@
       inbounds: { visible: false, name: '', list: [] },
       tokenModal: { visible: false, name: '', scopes: 'node-sync', plaintext: '' },
       inboundColumns: [
-        { title: 'ID', dataIndex: 'id', width: 60 },
-        { title: '{{ i18n "pages.inbounds.remark" }}', dataIndex: 'remark' },
-        { title: 'Protocol', dataIndex: 'protocol', width: 100 },
-        { title: 'Port', dataIndex: 'port', width: 80 },
-        { title: 'Up', dataIndex: 'up', width: 100 },
-        { title: 'Down', dataIndex: 'down', width: 100 },
+        { title: 'ID', dataIndex: 'id', width: 50 },
+        { title: '{{ i18n "pages.inbounds.remark" }}', dataIndex: 'remark', ellipsis: false },
+        { title: 'Protocol', dataIndex: 'protocol', width: 90 },
+        { title: 'Port', dataIndex: 'port', width: 70 },
+        { title: 'Up', dataIndex: 'up', width: 90 },
+        { title: 'Down', dataIndex: 'down', width: 90 },
       ],
       tokenColumns: [
         { title: 'ID', dataIndex: 'id', width: 60 },

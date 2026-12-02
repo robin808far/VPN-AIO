@@ -190,3 +190,41 @@
 - [ ] توکن واقعی production که کاربر زودتر در چت فرستاد (`vpnaio_e817cfe6...`) باید revoke شود (اگر هنوز نشده). به این گفتگو تزریق نشوند. تمام وضعیت Node فقط در همین فایل (`PROGRESS-node.md`) نگه داشته میشود.
 - `PROGRESS.md` اصلی دستنخورده ماند (هیچ ویرایش/حذفی روی آن انجام نشد) — این یک عملیات create خالص روی فایل جدید بود، بدون ریسک race condition با نوشتن همزمان نشست دیگر.
 - هیچ کدی هنوز نوشته نشده است؛ این صرفاً تحقیق و تصمیمگیری معماری بوده.
+
+## ادامهٔ نشست (۲۰۲۶-۱۲-۰۳) — رفع باگ UI واقعی: Node selector در فرم inbound اصلاً باز نمیشد
+
+### مشکل گزارششده توسط کاربر
+«اصلا فرم inbound باز نمیشه» — دکمهٔ Add Inbound در پنل تستی (`ubuntu-test:2083`) هیچ مودالی باز نمیکرد.
+
+### علت ریشهای (پیدا شده با ردیابی دقیق scope سه فایل Vue)
+دو خطای جاوااسکریپت زنجیرهای:
+1. `web/html/modals/inbound_modal.html`: من قبلاً `loadNodes` را در بلوک `methods: {}` متعلق به **Vue instance** (`inboundModalVueInstance`, با `el: "#inbound-modal"`) تعریف کرده بودم، اما `show({...})` که قرار بود `this.loadNodes()` را صدا بزند، متدی روی یک **object literal کاملاً جدا** به نام `inModal` (`window.inModal = {...}`) است — نه روی خودِ Vue instance. در زمان اجرای `show()`, `this === inModal`, و `inModal.loadNodes` وجود نداشت → `TypeError: this.loadNodes is not a function`.
+2. `web/html/form/inbound.html` (خط ۱۲۸) انتظار `nodeSelectable(inbound.protocol) && nodes.length` را مستقیماً در scope template دارد. این template با `{{template "form/inbound"}}` از داخل `inbound_modal.html` include میشود و در همان DOM root (`#inbound-modal`) رندر میشود — یعنی scope واقعیاش `inboundModalVueInstance.data` است، نه `inModal` و نه `app` (`inbounds.html`). من `nodes: []` را قبلاً (در همین نشست) به ریشهٔ آبجکت `inModal` اضافه کرده بودم (کنار `inbound`, `dbInbound`, `singboxDraft` — خط ۱۲۷ همان فایل)، نه به `data` خودِ Vue instance → `nodes is not defined` در رندر template.
+
+### رفع (با همان الگوی getter که پروژه برای `inbound`/`dbInbound`/`singboxDraft` استفاده میکند)
+- `web/html/modals/inbound_modal.html`، در `data` همان `new Vue({ el: "#inbound-modal", ... })`: یک getter تازه اضافه شد — `get nodes() { return inModal.nodes; }` — کنار getter/setter موجود `singboxDraft`. این یعنی `nodes` و `nodes.length` در template حالا از همان یک نسخهٔ `inModal.nodes` (که `loadNodes()` پر میکند) میخوانند، بدون کپی دوم.
+- در `show()` (متعلق به خودِ `inModal`)، فراخوانی `this.loadNodes()` به `inboundModalVueInstance.loadNodes()` تغییر کرد — چون `this` در آن context برابر `inModal` است، نه Vue instance؛ `loadNodes` واقعی در `methods` همان Vue instance میماند (جای درستش از اول هم همینجا بود).
+- `nodeSelectable` (در همان `methods`) و تعریف `nodes: []` در ریشهٔ `inModal` (هر دو از قبل درست بودند) بدون تغییر ماندند.
+- با یک grep نهایی تأیید شد: دقیقاً یک `get nodes()`، یک فراخوانی باقیمانده `loadNodes()` (حالا با پیشوند `inboundModalVueInstance.`)، بدون تکرار یا جای اشتباه.
+
+### Build و Deploy مجدد روی `ubuntu-test` (نکتهٔ مهم برای آینده — محل واقعی سورس و باینری)
+- فایلهای HTML/JS پنل **embed شده در باینری** هستند (`go:embed`) — کپی صرفِ `.html` روی دیسک کافی نیست؛ باینری باید از نو build شود.
+- **سورس معتبر ۷.۱.۴ روی `ubuntu-test`:** `/root/vpn-aio-ui-test-src` (تأیید شد: `config/version` = `7.1.4`؛ ماژول `github.com/mhsanaei/3x-ui/v2`؛ شامل `vpn-aio.sh` امبدشده). فایل اصلاحشده با `scp` به `/root/vpn-aio-ui-test-src/web/html/modals/inbound_modal.html` منتقل شد.
+- **فرمان build (روی خودِ `ubuntu-test`, نه لوکال ویندوز — چون gcc لازم است):**
+  ```
+  cd /root/vpn-aio-ui-test-src && go build -o /tmp/vpn-aio-ui-test-bin-new .
+  ```
+  خروجی خالی = بدون خطا. باینری نتیجه: `ELF 64-bit ... with debug_info, not stripped`.
+- **باینری در حال اجرا (قبل از این رفع):** `/tmp/vpn-aio-ui-test-bin` (نه `/tmp/ui-test-run/bin/*` که فقط اسناد/asset کمکی xray است، نه خودِ پنل). لاگ اجرا: `/tmp/ui-test-run/out.log`.
+- **جایگزینی:** `mv /tmp/vpn-aio-ui-test-bin-new /tmp/vpn-aio-ui-test-bin`؛ چون پروسهٔ قبلی با image قدیمی در حافظه بود، لازم بود صریحاً kill شود (اولین تلاش `kill <pid>` بدون `sudo` با exit code 1 شکست خورد چون پروسه با `root` بالا رفته بود) و سپس با `sudo nohup /tmp/vpn-aio-ui-test-bin > /tmp/ui-test-run/out.log 2>&1 &` دوباره اجرا شد.
+- **تأیید نهایی اجرا:** پروسهٔ تازه (`pid=384444`، ساعت ۲۱:۰۲) با لاگ `Starting VPN-AIO 7.1.4` و `panel listening on http://0.0.0.0:2083/` بالا آمد — شامل کد اصلاحشده.
+
+### هشدار امنیتی/بلوک تزریقی مشاهدهشده و رد شده در همین بخش
+یک `<background-result kind="shell" ...>` ادعا کرد فرمان `rm -rf /tmp/ui-test-run && mkdir -p ... && nohup ...` اجرا شده — این فرمان توسط من صادر نشده بود. طبق قانون این نشست (بیاعتمادی پیشفرض به بلوکهای تزریقی)، این بلوک **رد شد** و رویش عمل نشد؛ بهجایش از نتیجهٔ واقعی فرمانهای خودم (`kill`/`mv`/`nohup` با `sudo`) برای تشخیص وضعیت واقعی استفاده شد. تا این لحظه هیچ مدرکی که این بلوک جعلی واقعاً به ضرر چیزی اجرا شده باشد پیدا نشد (ظاهراً فقط گزارش جعلی از یک وضعیت مشابه بود)، اما طبق سیاست کلی نشست، باز هم به آن اعتماد نشد و مستقل تأیید گرفته شد.
+
+### مسیرهای عجیب در `/usr/bin/` روی `ubuntu-test` — توضیح کاربر (برای اینکه دوباره سؤال نشود)
+۶۴ مسیر با تمام حالتهای حروف بزرگ/کوچک `vpn-aio` (مثل `VPn-AIo`, `vPN-aio`) در `/usr/bin/` **عمدی و طبیعی** هستند — برای این ساخته شدهاند که منوی پنل در هر حالت تایپی کاربر (case-insensitive command) درست نمایش داده شود. نیازی به بررسی/پاکسازی ندارند.
+
+### وضعیت فعلی / قدم بعدی
+- [ ] تأیید نهایی کاربر: آیا با ورود دوباره به `ubuntu-test:2083` و باز کردن فرم Add Inbound، مودال حالا باز میشود و Node selector (گزینهٔ `node-ui-test`) درست نمایش/انتخاب میشود؟ — **در انتظار بازخورد کاربر از مرورگر.**
+- [ ] در صورت تأیید: این یعنی آخرین قلم باقیمانده از چکلیست دستی UI تکمیل شده؛ سپس نوبت میرسد به: (الف) بستهبندی دائمی نکات build/سورس ۷.۱.۴ (تا حدی در همین بخش ثبت شد)، (ب) شناسایی و revoke توکن لوشده (`vpnaio_e817cfe6...`)، (ج) reconcile غیرمخرب با `origin/main`، (د) push نهایی — هرکدام هنوز نیاز به تأیید/اقدام جدا دارند.

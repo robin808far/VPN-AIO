@@ -638,8 +638,7 @@ func restartPanel(exe string) {
 // versionNewer reports whether dotted version a is strictly newer than b (both
 // may carry a leading "v"). Non-numeric or unparseable tags yield false, so a
 // malformed release never spuriously advertises an update.
-func versionNewer(a, b string) bool {
-	a = strings.TrimPrefix(strings.TrimSpace(a), "v")
+func versionNewer(a, b string) bool {	a = strings.TrimPrefix(strings.TrimSpace(a), "v")
 	b = strings.TrimPrefix(strings.TrimSpace(b), "v")
 	if a == "" {
 		return false
@@ -663,4 +662,14 @@ func versionNewer(a, b string) bool {
 		}
 	}
 	return false
+}
+
+// IsNewerVersion reports whether candidate is a strictly newer dotted version
+// than current. Exported so callers outside this file (e.g. the Nodes list,
+// comparing each registered node's own reported version against the latest
+// published panel release) can reuse the exact same semver-ish comparison
+// CheckPanelUpdate uses for the master panel itself, instead of a shallow
+// string/== check that would mishandle "7.1.10" vs "7.1.4".
+func IsNewerVersion(candidate, current string) bool {
+	return versionNewer(candidate, current)
 }

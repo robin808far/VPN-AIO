@@ -25,6 +25,10 @@ var DBInbound = class DBInbound {
         // columns' own defaults so an Add form starts on the same values a fresh row gets.
         this.ipLimit = 0;
         this.ipLimitStrategy = "reject";
+        // Which Node this inbound actually runs on (null = this panel, local).
+        // Mirrors model.Inbound.NodeID from the server, serialized as "nodeId".
+        // Must be declared here or cloneProps below silently drops it on every load.
+        this.nodeId = null;
 
         this.listen = "";
         this.port = 0;
