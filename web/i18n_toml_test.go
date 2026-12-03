@@ -244,6 +244,10 @@ var knownMissing = keySet(
 	"pages.settings.happSubInfoColor", "pages.settings.happSubInfoText",
 	"pages.settings.happSubInfoTextDesc", "pages.settings.happTunMode",
 	"pages.settings.happTunType", "pages.settings.happUnchanged",
+	"pages.inbounds.node", "pages.inbounds.nodeLocal",
+	"pages.nodes.inboundNode", "pages.nodes.inboundNodeDesc",
+	"pages.nodes.inboundNodeLocal", "pages.nodes.latency",
+	"pages.nodes.updateAvailable", "pages.nodes.updated",
 )
 
 // flattenKeys collapses nested TOML tables into dotted keys (e.g. "pages.core.title").
