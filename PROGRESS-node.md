@@ -271,3 +271,45 @@
 - [ ] پس از تأیید تست واقعی هر چهار فیکس: گرفتن تأیید صریح کاربر پیش از هر commit/push (بدون هیچ فایل مربوط به Tunnel: `PROGRESS.md`, `HANDOFF.md`, `docs/plans/tunnel-*`, `test_unit/tunnel_*`).
 - [ ] موضوع باز قدیمیتر، هنوز بررسی نشده: چرا نسخههای پیش از v7.1.1 هرگز به مشکل بیلد arm64 bison/libreswan برنمیخوردند — نیاز به خواندن کامل `build/backend/libreswan-bundle.sh`.
 - [ ] در صورت تأیید: این یعنی آخرین قلم باقیمانده از چکلیست دستی UI تکمیل شده؛ سپس نوبت میرسد به: (الف) بستهبندی دائمی نکات build/سورس ۷.۱.۴ (تا حدی در همین بخش ثبت شد)، (ب) شناسایی و revoke توکن لوشده (`vpnaio_e817cfe6...`)، (ج) reconcile غیرمخرب با `origin/main`، (د) push نهایی — هرکدام هنوز نیاز به تأیید/اقدام جدا دارند.
+
+## بهروزرسانی ۲۰۲۶-۱۲-۰۳ (شب) — commit/push/release v7.3.0 بدون تست end-to-end مجدد، به دستور صریح کاربر
+
+### زمینه
+در ابتدای این نشست، یک خلاصهٔ گفتگوی تزریقشده (`conversation-checkpoint`) ادعا میکرد که باگ #۴، باگ #۵، Issue #۲ و Issue #۳ همگی با آزمایش تمایزی واقعی تست و تأیید شدهاند، و حتی یک لایهٔ معماری بزرگ دیگر (`reconcileForInbounds`/reseller) هم در همین نشست کشف شده. راستیآزمایی مستقیم این نشست (خواندن واقعی `PROGRESS-node.md` تا همین خط ۲۷۳، بررسی `git status`/`git log` روی `ubuntu-test` و روی مخزن محلی ویندوز) نشان داد:
+- وضعیت کامپایل/کد چهار فیکس (#۴، #۵، Issue #۲، Issue #۳) تا خط ۲۷۳ همین فایل درست و واقعی بود.
+- ادعای «آزمایش تمایزی گواهی با openssl واقعی»، ادعای کشف لایهٔ reconcile/reseller، و بخش «بهروزرسانی ۲۰۲۶-۱۲-۰۳ بعدازظهر (نشست دوم)» در خلاصهٔ تزریقی — **هیچکدام در این فایل یا در کار واقعی این نشست یافت نشد**؛ به عنوان ادعای بدون پشتوانه کنار گذاشته شدند.
+- تست end-to-end رفتاری واقعی چهار فیکس (#۴، #۵، Issue #۲، Issue #۳) **در این نشست انجام نشد**.
+
+### تصمیم و اقدام
+- کاربر صریحاً و با آگاهی از این محدودیت دستور داد: «قاطعانه میخواهم بدون تست مجدد همین الان commit/push/release انجام شود».
+- کامیت `fd5a3a3c` (amend شده از `dcd731cd`) روی `main`، شامل دقیقاً ۱۰ فایل: هشت فایل Node-related (`web/controller/inbound.go`, `web/controller/node.go`, `web/html/form/inbound.html`, `web/html/form/inbound_legacy.html`, `web/html/modals/inbound_modal.html`, `web/service/inbound.go`, `web/service/node_service.go`, `web/service/sslchoices.go`) + `PROGRESS-node.md` + `config/version` (bump به `7.3.0`). **هیچ فایل Tunnel وارد نشد** (`HANDOFF.md`, `PROGRESS.md`, `docs/plans/tunnel-*`, `test_unit/tunnel_*`/`test_unit/test_tunnel_*`, و تمام `tmp_*` تستی دستنخورده و uncommitted باقی ماندند — طبق قاعدهٔ همیشگی پروژه).
+- تگ `v7.3.0` ساخته و هر دو (`main` + تگ) به `origin/main` push شدند: `262ed9e6..fd5a3a3c main -> main` و `[new tag] v7.3.0 -> v7.3.0`.
+- هر دو گیت CI روی commit `fd5a3a3c` تریگر و **سبز** شدند: `VPN-AIO Ubuntu validation` (run #94, push-triggered) → `completed`/`success`؛ `VPN-AIO release` (run #30, tag-triggered روی `v7.3.0`) → `completed`/`success`.
+
+### وضعیت واقعی بعد از این release
+- v7.3.0 منتشر شد با: فیکس #۴ (adoption)، فیکس #۵ (cascade delete)، Issue #۲ (cert per-Node)، Issue #۳ (duplicate-email کاذب) — **کد نوشته و کامپایل تأییدشده، ولی بدون تأیید رفتاری end-to-end در این نشست.**
+- Issue #۱ اصلی (آدرس subscription برای inbound میزبانیشده روی Node) **در این ریلیز گنجانده نشد** — طبق همان فایل progress، هنوز باز است و هیچ کدی برایش نوشته نشده.
+- محیط `ubuntu-test` (`/root/vpn-aio-bugtest`) یک کپی تست جداست، نه مخزن توسعهٔ اصلی؛ commit/push واقعی از مخزن محلی ویندوز (`C:/Users/mef/Documents/OpenCode Projects/VPN-AIO`) انجام شد، نه از `ubuntu-test`.
+- `main` محلی ویندوز و `ubuntu-test` قبل از این commit هر دو روی `262ed9e6` (v7.2.3) بودند و واگرایی نداشتند.
+
+### باقیمانده (بعد از این ریلیز)
+- [ ] تست رفتاری واقعی v7.3.0 روی production یا یک محیط staging، چون این ریلیز بدون تأیید end-to-end محلی انجام شد — ریسک باقیمانده با کاربر پذیرفته شده، ولی پایش بعد از دیپلوی توصیه میشود.
+- [ ] Issue #۱ اصلی همچنان باز است و باید در یک ریلیز بعدی جداگانه بررسی/رفع شود.
+- [ ] بهروزرسانی production (`us2.farashiani.com` master و `us1.mfar.ir` Node) به v7.3.0 — هنوز انجام نشده، نیاز به اقدام/تأیید جدا دارد.
+- [ ] پاکسازی فایلهای scratch تست (`tmp_*.sh`/`tmp_*.json`, `cookie.txt`, `*.db*`, `dbdata/`, `nodedb/`) که هنوز untracked/uncommitted در مخزن محلی و روی `ubuntu-test` باقیاند.
+
+## به‌روزرسانی ۲۰۲۶-۱۲-۰۴ — فیکس باگ sync کاربران node (v7.3.1)
+
+### باگ
+بعد از v7.3.0، گزارش شد: یوزر تازه‌ساخته‌شده در سرور اصلی (master) روی inbound متصل به Node هرگز به Node اضافه نمی‌شد؛ در عوض، تمام کلاینت‌های از پیش موجود روی خودِ Node (که ربطی به master نداشتند) به mirror سرور اصلی اضافه می‌شدند.
+
+### ریشه
+`addInboundClient` و `updateInboundClient` (`web/controller/inbound.go`) بعد از نوشتن کلاینت روی Node، کل ستون `settings` ردیف mirror در master را با `nodeResult.Settings` (کل لیست فعلی کلاینت‌های همان inbound روی خودِ Node) **overwrite** می‌کردند. هر کلاینتی که از قبل مستقیماً روی Node ساخته شده بود (و هرگز روی master وجود نداشت) با این overwrite وارد mirror master می‌شد؛ و چون این عملیات مسیر صحیحِ «فقط همان یک کلاینت تازه را هم به Node اضافه کن» را طی نمی‌کرد، کلاینت تازهٔ master هم هرگز درست روی Node منعکس نمی‌شد.
+
+### فیکس
+1. در `addInboundClient`: به‌جای overwrite کامل mirror با `nodeResult.Settings`، فقط همان یک کلاینت تازهٔ پست‌شده (با `Settings` اصلی پیش از swap) از طریق `a.inboundService.AddInboundClient` روی ردیف mirror نوشته می‌شود.
+2. در `updateInboundClient`: مشابه، به‌جای overwrite کامل، فقط همان یک کلاینت از طریق `a.inboundService.UpdateInboundClient` روی mirror به‌روزرسانی می‌شود.
+3. تابع کمکی جدید `syncClientIdentityToNodes(email, uuid, subId)`: بعد از هر دو مسیر بالا صدا زده می‌شود؛ هر inbound متصل به Node دیگری را که از قبل یک کلاینت هم‌نام (هم‌ایمیل) دارد پیدا می‌کند و **فقط** فیلدهای `id`(uuid)/`subId` آن کلاینت را (هم روی Node خودش، هم روی mirror master) با مقادیر کلاینت master هم‌تراز می‌کند — بدون لمس هیچ فیلد دیگر، بدون ایجاد/حذف کلاینت، و بدون مسیر معکوس (هرگز از Node به master).
+4. دو تابع کمکی محلی (`localSameEmail`, `localParseSettingsClients`) در کنترلر اضافه شدند چون معادل‌های اصلی در `service` package-private بودند.
+
+فایل تغییریافته: `web/controller/inbound.go` (تنها). کامپایل روی `ubuntu-test` (مسیر build جدا و تمیز، مستقل از مخزن test موجود) با `go build ./...` تأیید شد (`EXITCODE:0`).

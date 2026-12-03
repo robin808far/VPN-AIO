@@ -1208,10 +1208,27 @@ func (a *InboundController) addInboundClient(c *gin.Context) {
 	// and never reflects any client added since, the same staleness the
 	// addInbound mirror-create fixed for the inbound row itself.
 	if nodeResult != nil && clientNodeID != nil {
-		logger.Warning("DEBUG addInboundClient nodeResult.Settings len=", len(nodeResult.Settings), " content=", nodeResult.Settings)
-		if merr := database.GetDB().Model(&model.Inbound{}).Where("id = ?", masterClientInboundID).
-			Update("settings", nodeResult.Settings).Error; merr != nil {
-			logger.Warning("re-syncing master mirror settings after a node client add: ", merr)
+		// Mirror ONLY the one client just posted, by calling AddInboundClient on the
+		// master's own row with the ORIGINAL (pre-swap) single-client Settings --
+		// never nodeResult.Settings, which is the Node's FULL client list for this
+		// inbound and would otherwise splice every pre-existing Node-only client
+		// (never created on master) straight into the master's mirror row.
+		mirrorData := &model.Inbound{Id: masterClientInboundID, Settings: data.Settings}
+		if _, merr := a.inboundService.AddInboundClient(mirrorData); merr != nil {
+			logger.Warning("mirroring a node client add onto the master's own row: ", merr)
+		}
+	}
+	// Propagate this client's identity (uuid/subId only) onto any OTHER Node-attached
+	// inbound that already has a same-named client of its own (per the bug spec: a
+	// same-named inbound on both sides only ever takes master's uuid/subId onto the
+	// Node's matching client, nothing else, and never in the reverse direction). A
+	// bulk add (empty email) has no single identity to propagate and is skipped.
+	if entry, eerr := singlePostedClientEntry(data.Settings); eerr == nil {
+		email := postedClientEmail(data)
+		uuidVal, _ := entry["id"].(string)
+		subIdVal, _ := entry["subId"].(string)
+		if email != "" && uuidVal != "" {
+			a.syncClientIdentityToNodes(email, uuidVal, subIdVal)
 		}
 	}
 	// Put the account on every requested inbound and re-project, so all of them
@@ -1390,6 +1407,104 @@ func (a *InboundController) delAccountClient(c *gin.Context) {
 		return
 	}
 	jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientDeleteSuccess"), nil)
+}
+
+// localSameEmail mirrors service.sameEmail (unexported there): identity is case-
+// and whitespace-insensitive so a "Bob" -> "bob" rename is not read as a change.
+func localSameEmail(a, b string) bool {
+	return strings.EqualFold(strings.TrimSpace(a), strings.TrimSpace(b))
+}
+
+// localParseSettingsClients mirrors service.parseSettingsClients (unexported there):
+// the generic {"clients":[...]} shape when present, otherwise the normalized
+// singbox {"users":[...]} shape via the exported SingboxEntriesForSettings, or
+// (nil, true) for a protocol whose settings legitimately carry no clients array.
+func localParseSettingsClients(settings string) ([]map[string]any, bool) {
+	var root map[string]any
+	if err := json.Unmarshal([]byte(settings), &root); err != nil || root == nil {
+		return nil, false
+	}
+	list, ok := root["clients"].([]any)
+	if !ok {
+		if users, exists := root["users"].([]any); exists {
+			return service.SingboxEntriesForSettings(map[string]any{"type": root["type"], "users": users})
+		}
+		return nil, true
+	}
+	out := make([]map[string]any, 0, len(list))
+	for _, item := range list {
+		entry, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		out = append(out, entry)
+	}
+	return out, true
+}
+
+// syncClientIdentityToNodes propagates a client's uuid/subId from the just-written
+// master client onto the MATCHING client (same email) on every Node-attached
+// inbound's mirror, on both the Node itself and the master's own mirror row for
+// that inbound. It never creates or removes a client anywhere, and never touches
+// any field but uuid/subId: a Node-only client that happens to share no email with
+// anything on master is left completely alone, by construction (no match found).
+// Idempotent: a client whose uuid/subId already match is skipped, so this is safe
+// to call on every add/update even when nothing on any Node actually needs it.
+// Errors are logged and swallowed - propagation is best-effort and must never fail
+// the master-side write that already succeeded.
+func (a *InboundController) syncClientIdentityToNodes(email, uuid, subId string) {
+	if email == "" {
+		return
+	}
+	var nodeInbounds []*model.Inbound
+	if err := database.GetDB().Where("node_id IS NOT NULL").Find(&nodeInbounds).Error; err != nil {
+		logger.Warning("syncClientIdentityToNodes: loading node-attached inbounds: ", err)
+		return
+	}
+	for _, inbound := range nodeInbounds {
+		entries, ok := localParseSettingsClients(inbound.Settings)
+		if !ok {
+			continue
+		}
+		for _, entry := range entries {
+			entryEmail, _ := entry["email"].(string)
+			if !localSameEmail(entryEmail, email) {
+				continue
+			}
+			existingID, _ := entry["id"].(string)
+			existingSubId, _ := entry["subId"].(string)
+			if existingID == uuid && existingSubId == subId {
+				break
+			}
+			updated := make(map[string]any, len(entry))
+			for k, v := range entry {
+				updated[k] = v
+			}
+			updated["id"] = uuid
+			updated["subId"] = subId
+			payload, merr := json.Marshal(map[string]any{"clients": []any{updated}})
+			if merr != nil {
+				logger.Warning("syncClientIdentityToNodes: marshaling updated client: ", merr)
+				break
+			}
+			remoteID := a.inboundRemoteIDByID(inbound.Id)
+			rt, rtErr := runtime.RuntimeFor(inbound.NodeID)
+			if rtErr != nil {
+				logger.Warning("syncClientIdentityToNodes: runtime lookup for node inbound ", inbound.Id, ": ", rtErr)
+				break
+			}
+			nodeData := &model.Inbound{Id: remoteTargetID(inbound.NodeID, remoteID, inbound.Id), Settings: string(payload)}
+			if _, _, nerr := rt.UpdateInboundClient(nodeData, existingID); nerr != nil {
+				logger.Warning("syncClientIdentityToNodes: updating node client on inbound ", inbound.Id, ": ", nerr)
+				break
+			}
+			mirrorData := &model.Inbound{Id: inbound.Id, Settings: string(payload)}
+			if _, merr := a.inboundService.UpdateInboundClient(mirrorData, existingID); merr != nil {
+				logger.Warning("syncClientIdentityToNodes: updating master mirror for inbound ", inbound.Id, ": ", merr)
+			}
+			break
+		}
+	}
 }
 
 // singlePostedClientEntry pulls the ONE client entry out of a posted settings blob,
@@ -1677,9 +1792,22 @@ func (a *InboundController) updateInboundClient(c *gin.Context) {
 	// must land in the master's own mirror row now -- same staleness fix as
 	// addInboundClient's.
 	if nodeResult != nil && updNodeID != nil {
-		if merr := database.GetDB().Model(&model.Inbound{}).Where("id = ?", updMasterID).
-			Update("settings", nodeResult.Settings).Error; merr != nil {
-			logger.Warning("re-syncing master mirror settings after a node client update: ", merr)
+		// Mirror ONLY the one client just posted (same reasoning as addInboundClient):
+		// nodeResult.Settings is the Node's FULL client list for this inbound and would
+		// otherwise splice every pre-existing Node-only client straight into master.
+		mirrorData := &model.Inbound{Id: updMasterID, Settings: inbound.Settings}
+		if _, merr := a.inboundService.UpdateInboundClient(mirrorData, clientId); merr != nil {
+			logger.Warning("mirroring a node client update onto the master's own row: ", merr)
+		}
+	}
+	// Propagate this client's identity (uuid/subId only) onto any OTHER Node-attached
+	// inbound that already has a same-named client of its own (see addInboundClient).
+	if entry, eerr := singlePostedClientEntry(inbound.Settings); eerr == nil {
+		syncEmail := postedClientEmail(inbound)
+		uuidVal, _ := entry["id"].(string)
+		subIdVal, _ := entry["subId"].(string)
+		if syncEmail != "" && uuidVal != "" {
+			a.syncClientIdentityToNodes(syncEmail, uuidVal, subIdVal)
 		}
 	}
 	// The edit is allowed to rename the account, and the ledger is keyed on email, so
