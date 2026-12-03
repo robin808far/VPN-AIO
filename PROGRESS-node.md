@@ -225,6 +225,49 @@
 ### مسیرهای عجیب در `/usr/bin/` روی `ubuntu-test` — توضیح کاربر (برای اینکه دوباره سؤال نشود)
 ۶۴ مسیر با تمام حالتهای حروف بزرگ/کوچک `vpn-aio` (مثل `VPn-AIo`, `vPN-aio`) در `/usr/bin/` **عمدی و طبیعی** هستند — برای این ساخته شدهاند که منوی پنل در هر حالت تایپی کاربر (case-insensitive command) درست نمایش داده شود. نیازی به بررسی/پاکسازی ندارند.
 
-### وضعیت فعلی / قدم بعدی
-- [ ] تأیید نهایی کاربر: آیا با ورود دوباره به `ubuntu-test:2083` و باز کردن فرم Add Inbound، مودال حالا باز میشود و Node selector (گزینهٔ `node-ui-test`) درست نمایش/انتخاب میشود؟ — **در انتظار بازخورد کاربر از مرورگر.**
+### وضعیت فعلی / قدم بعدی (این بخش — تأیید شد و بسته)
+- [x] کاربر تأیید کرد مودال باز میشود و Node selector درست کار میکند.
+
+## ادامهٔ نشست (۲۰۲۶-۱۲-۰۳، بعدازظهر) — چهار فیکس تازه روی production (گزارششده پس از v7.2.3) + تلاش برای تست end-to-end
+
+### زمینه
+سه باگ تازه (#1 اصلی، #2، #3) و یک نیاز جدید (#4: adoption هنگام افزودن Node) پس از انتشار v7.2.0–v7.2.3 روی production گزارش شدند. این بخش شامل کد چهار فیکس (#2، #3، #4، #5 — بدون #1 اصلی که هنوز باز است) و تلاش ناتمام برای اجرای تست واقعی روی `ubuntu-test` است.
+
+### فیکس ۱ — باگ #4 (Node Adoption هنگام افزودن)
+- **مشکل:** وقتی یک Node جدید اضافه میشود که از قبل inbound دارد، آن inboundهای موجود روی Node به دیتابیس master mirror نمیشدند.
+- **رفع:** گسترش پاسخ `nodeInbounds`/`RemoteInbounds` (در `web/controller/node.go`) با فیلدهای کامل (`listen, port, core, protocol, settings, streamSettings, tag, sniffing, remark, enable, expiryTime, total, trafficReset`) بهجای فقط فیلدهای خلاصه قبلی. در `NodeService.Add` (`web/service/node_service.go`)، بعد از `Probe` موفق، یک حلقهٔ adoption برای هر inbound remote که قبلاً mirror نشده، یک ردیف mirror در DB محلی master میسازد.
+
+### فیکس ۲ — باگ #5 (حذف Node باید cascade delete شود)
+- **مشکل:** حذف یک Node فقط `nodeId` ردیفهای mirror را null میکرد، آنها را واقعاً حذف نمیکرد.
+- **رفع:** متد تازهٔ `InboundService.DelNodeInbound(id int) error` در `web/service/inbound.go` (قبل از `DelInbound`) — همان مراحل DB-only `DelInbound` (`RevokeInboundEverywhere`, `dropClientDataIfUnserved`, حذف `Host`ها، حذف ردیف inbound، `SyncInboundAccounts`) را تکرار میکند اما تمام فراخوانیهای زندهٔ Xray/singbox و تمام فراخوانی به خودِ Node را رد میکند. `NodeService.Del` بازنویسی شد: اول `Pluck` تمام id های inbound با `node_id = ?`، سپس `DelNodeInbound` روی هرکدام (با log-and-continue روی خطای هر ردیف، نه abort کامل)، سپس حذف ردیف Node.
+
+### فیکس ۳ — Issue #2 (Set Cert from Panel میرفت سمت Node اشتباه)
+- **ریشه:** توابع `setDefaultCertData`, `singboxSetDefaultCert`, `applyManagedCert*` در `inbound_modal.html` همیشه از `app.defaultCert`/`app.defaultKey`/`app.sslCertificates` (همیشه مالِ master) میخواندند؛ هیچ ارجاعی به `inModal.inbound.nodeId` نداشتند.
+- **رفع:** endpoint تازهٔ بکاند `nodeDefaultCert` (`web/controller/node.go`) که مسیر `cert/key` و لیست گواهیهای خودِ همان Node هدف را برمیگرداند (از طریق متد تازهٔ عمومی `SettingService.SslCertificateChoices` که به `sslchoices.go` اضافه شد). فرانتاند: state تازه (`nodeDefaultCert`, `nodeDefaultKey`, `nodeSslCertificates`) در `inModal`؛ متد `loadNodeCertDefaults()` که وقتی `inbound.nodeId` ست است این endpoint را میخواند؛ `sslCertChoices()` و دو خط مستقیم در `setDefaultCertData`/`singboxSetDefaultCert` بسته به `nodeId` بین مقدار Node و مقدار master سوییچ میکنند.
+
+### فیکس ۴ — Issue #3 (خطای کاذب Duplicate Email)
+- **ریشه:** چک تکراریبودن ایمیل هنگام ویرایش یک inbound میزبانیشده روی Node، کلاینتهای membership چندگانه (مثل `MEF-PC` که روی چند inbound مجاز است) را بهاشتباه «تکراری» تشخیص میداد.
+- **رفع:** تابع تازهٔ `legitimateMembershipEmails` در `web/service/inbound.go`، صدا زدهشده در مسیر `updateInbound` قبل از چک نهایی تکراریبودن ایمیل — ایمیلهایی که عمداً روی چند inbound membership دارند را از چک کاذب مستثنی میکند.
+
+### وضعیت تأیید کامپایل
+- هر چهار فیکس (+ همهٔ فایلهای وابسته: `node.go`, `inbound.html`, `inbound_legacy.html`, `inbound_modal.html`, `inbound.go`, `node_service.go`, `sslchoices.go`) به `/root/vpn-aio-ui-test-src` روی `ubuntu-test` منتقل و `go build ./...` گرفته شد — **موفق، بدون خطای کامپایل.** باینری تازه بهنام `vpnaio-test-NEW` (در مسیر `/root/vpn-aio-bugtest`) با موفقیت ساخته شد.
+- بیلد لوکال روی ویندوز طبق همیشه با syscallهای Linux-only در فایلهای غیرمرتبط (`vpnoutvia.go`, `control.go`, `gre.go`) شکست میخورد — محیطی است، نه نشانهٔ رگرسیون؛ بیلد واقعی هموراه باید روی `ubuntu-test`/CI انجام شود.
+
+### تلاش ناتمام برای تست end-to-end — مشکلات محیطی کشفشده و رفعشده روی `ubuntu-test`
+- محیط `/root/vpn-aio-bugtest` دو پروسهٔ قدیمی زومبی همزمان روی پورت تصورشدهٔ ۲۰۸۶ داشت (PIDهای `452055` و `466581`، هر دو نسخهٔ قدیمی `7.1.4`/`7.2.2`) که اول kill ساده و بعد `kill -9` روی آنها جواب نداد (بعداً با retry/sleep صریح واقعاً کشته شدند).
+- بعد از کشتن آنها و کپی باینری جدید (`cp vpnaio-test-NEW vpnaio-test` — md5 یکسان تأیید شد)، اجرای `vpnaio-test` با خطای `listen tcp :2083: bind: address already in use` شکست خورد — چون یک پروسهٔ کاملاً جداگانه و غیرمرتبط (`vpn-aio-ui-test`، از ریپوی دیگر `/root/vpn-aio-ui-test-src`، PID `391807`، از تاریخ Dec02) پورت `2083` را گرفته بود. این پروسه هم با تلاش اول کشته نشد؛ با `kill -9` + تأیید صریح + retry بالاخره در حال کشتن قطعی بود.
+- **تصمیم صریح کاربر:** «نه محیط فعالی نیست. تمام این پروسهها رو خودت ایجاد کردی. بدون اجازه من میتونی هر کاری روی این سرور (`ubuntu-test`) انجام بدی و هی از من سوال نپرس و کار رو استاپ نکن» — یعنی روی `ubuntu-test` اختیار کامل برای مدیریت پروسهها/فایلها بدون سوال مجدد داده شد.
+- **آخرین وضعیت ثبتشده (ناتمام):** آخرین فرمان ارسالی قطعی کشتن PID `391807` + اجرای `vpnaio-test` را دنبال هم زده بود؛ نتیجهٔ نهایی هنوز دریافت/تأیید نشده بود — باید دوباره چک شود که آیا `vpnaio-test` الان واقعاً روی پورت `2083` بالا آمده و پاسخ HTTP `200` میدهد یا نه.
+
+### باقیمانده برای این بخش (هنوز انجام نشده)
+- [ ] تأیید قطعی که `vpnaio-test` (باینری جدید، شامل فیکسهای #4/#5/Issue#2/Issue#3) روی `ubuntu-test` درست بالا آمده و پورت درست (ظاهراً `2083`) پاسخ `200` میدهد، بدون تداخل با `vpn-aio-ui-test` یا هر پروسهٔ قدیمی دیگر.
+- [ ] اجرای تست واقعی end-to-end برای هر چهار فیکس:
+  - باگ #4: افزودن یک Node جدید که از قبل inbound دارد → بررسی mirror شدن آن inbound(ها) در DB master.
+  - باگ #5: حذف یک Node که چند inbound mirror شده دارد → بررسی حذف واقعی ردیفهای mirror (نه فقط null شدن nodeId)، و بدون دستزدن به DB/Xray خودِ Node.
+  - Issue #2: باز کردن فرم ویرایش یک inbound node-hosted و زدن «Set Cert from Panel» → بررسی اینکه مسیر گواهی Node هدف نوشته میشود، نه مسیر master.
+  - Issue #3: ویرایش یک inbound node-hosted که کلاینت membership چندگانه (مثل `MEF-PC`) دارد → بررسی نبود خطای کاذب Duplicate email.
+- [ ] Issue #1 اصلی (لینک subscription برای inbound میزبانیشده روی Node برای کلاینت کار نمیکند، هرچند مستقیم روی Node کار میکند) — **هنوز کاملاً باز، هیچ کدی نوشته نشده.** قدم بعدی: کاربر قول داده کانفیگ (مستقیم Node در مقابل subscription) را برای مقایسه بفرستد؛ یا بررسی نقاط دیگر تولید لینک در `sub/subService.go` (خطوط ۶۰۷-۶۰۸, ۶۶۳, ۷۰۱, ۷۶۲, ۸۱۳, ۹۹۸, ۱۱۷۲, ۲۴۵۷).
+- [ ] Issue #2-original (`assignable` endpoint) — همچنان deprioritized، رسماً بسته نشده.
+- [ ] پس از تأیید تست واقعی هر چهار فیکس: گرفتن تأیید صریح کاربر پیش از هر commit/push (بدون هیچ فایل مربوط به Tunnel: `PROGRESS.md`, `HANDOFF.md`, `docs/plans/tunnel-*`, `test_unit/tunnel_*`).
+- [ ] موضوع باز قدیمیتر، هنوز بررسی نشده: چرا نسخههای پیش از v7.1.1 هرگز به مشکل بیلد arm64 bison/libreswan برنمیخوردند — نیاز به خواندن کامل `build/backend/libreswan-bundle.sh`.
 - [ ] در صورت تأیید: این یعنی آخرین قلم باقیمانده از چکلیست دستی UI تکمیل شده؛ سپس نوبت میرسد به: (الف) بستهبندی دائمی نکات build/سورس ۷.۱.۴ (تا حدی در همین بخش ثبت شد)، (ب) شناسایی و revoke توکن لوشده (`vpnaio_e817cfe6...`)، (ج) reconcile غیرمخرب با `origin/main`، (د) push نهایی — هرکدام هنوز نیاز به تأیید/اقدام جدا دارند.

@@ -21,6 +21,7 @@ type NodeController struct {
 	BaseController
 	nodeService     service.NodeService
 	apiTokenService service.ApiTokenService
+	settingService  service.SettingService
 }
 
 type nodeForm struct {
@@ -64,6 +65,10 @@ func (a *NodeController) initRouter(g *gin.RouterGroup) {
 		nodes.POST("/del/:id", a.del)
 		nodes.GET("/probe/:id", a.probe)
 		nodes.GET("/inbounds/:id", a.remoteInbounds)
+		nodes.GET("/inbounds/:id/full", a.remoteInboundsFull)
+		// Lets the inbound-authoring modal offer "Set Cert from Panel" against a
+		// node-hosted inbound's actual target instead of always the master's.
+		nodes.GET("/defaultcert/:id", a.remoteDefaultCert)
 		// API tokens are managed here too: creating them is what the remote
 		// panel's super admin does in the reference (Settings → API Token).
 		nodes.GET("/tokens", a.listTokens)
@@ -76,7 +81,12 @@ func (a *NodeController) initRouter(g *gin.RouterGroup) {
 	{
 		nodeapi.GET("/status", a.requireScope(service.ScopeNodeSync), a.nodeStatus)
 		nodeapi.GET("/inbounds", a.requireScope(service.ScopeNodeSync), a.nodeInbounds)
+		nodeapi.GET("/inbounds/full", a.requireScope(service.ScopeNodeSync), a.nodeInboundsFull)
 		nodeapi.GET("/traffic", a.requireScope(service.ScopeNodeSync), a.nodeTraffic)
+		// Same sensitivity class as inbounds/full (filesystem cert/key PATHS, not
+		// the certs themselves) -- the inbound-authoring modal needs THIS node's
+		// cert defaults when the user is creating/editing a node-hosted inbound.
+		nodeapi.GET("/defaultcert", a.requireScope(service.ScopeNodeSync), a.nodeDefaultCert)
 
 		// Writes need node-admin, a strictly higher scope than node-sync: a
 		// leaked read-only sync token must never provision an inbound/client
@@ -206,6 +216,40 @@ func (a *NodeController) remoteInbounds(c *gin.Context) {
 	jsonObj(c, inbounds, err)
 }
 
+// remoteInboundsFull lists a remote panel's inbounds with every field needed
+// to adopt (mirror) one onto the master -- used by NodeService.Add/adoptExisting,
+// not by any page directly.
+func (a *NodeController) remoteInboundsFull(c *gin.Context) {
+	id, ok := pathInt(c, "id")
+	if !ok {
+		return
+	}
+	node, err := a.nodeService.Get(id)
+	if err != nil {
+		jsonObj(c, nil, err)
+		return
+	}
+	inbounds, err := a.nodeService.RemoteInboundsFull(node)
+	jsonObj(c, inbounds, err)
+}
+
+// remoteDefaultCert reports a remote node's own default cert/key paths and
+// managed SSL certificate list, so the inbound modal's "Set Cert from Panel"
+// can target that node instead of always the master.
+func (a *NodeController) remoteDefaultCert(c *gin.Context) {
+	id, ok := pathInt(c, "id")
+	if !ok {
+		return
+	}
+	node, err := a.nodeService.Get(id)
+	if err != nil {
+		jsonObj(c, nil, err)
+		return
+	}
+	result, err := a.nodeService.RemoteDefaultCert(node)
+	jsonObj(c, result, err)
+}
+
 // listTokens returns the API tokens without ever exposing the plaintext.
 func (a *NodeController) listTokens(c *gin.Context) {
 	tokens, err := a.apiTokenService.List()
@@ -284,6 +328,45 @@ func (a *NodeController) nodeInbounds(c *gin.Context) {
 		Select("id, remark, protocol, port, enable, up, down, total, expiry_time AS expiryTime").
 		Find(&inbounds)
 	c.JSON(http.StatusOK, inbounds)
+}
+
+// nodeInboundsFull lists this panel's inbounds with every field a master
+// needs to mirror (adopt) one into its own inbounds table -- the summary
+// nodeInbounds returns (id/remark/protocol/port/enable/traffic) is not
+// enough to recreate a working row: listen/core/settings/streamSettings/tag/
+// sniffing are what actually define the inbound. A separate endpoint rather
+// than widening nodeInbounds, so nothing that already depends on that
+// summary shape can be affected by this addition.
+func (a *NodeController) nodeInboundsFull(c *gin.Context) {
+	inbounds := make([]*model.Inbound, 0)
+	if err := database.GetDB().Find(&inbounds).Error; err != nil {
+		jsonObj(c, nil, err)
+		return
+	}
+	c.JSON(http.StatusOK, inbounds)
+}
+
+// nodeDefaultCert reports THIS panel's own default cert/key filesystem paths
+// and managed SSL certificate list -- the same three values GetDefaultSettings
+// serves a logged-in session, so a master authoring a node-hosted inbound can
+// offer "Set Cert from Panel" against the target node's own paths instead of
+// the master's.
+func (a *NodeController) nodeDefaultCert(c *gin.Context) {
+	certFile, err := a.settingService.GetCertFile()
+	if err != nil {
+		jsonObj(c, nil, err)
+		return
+	}
+	keyFile, err := a.settingService.GetKeyFile()
+	if err != nil {
+		jsonObj(c, nil, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"defaultCert":     certFile,
+		"defaultKey":      keyFile,
+		"sslCertificates": service.SslCertificateChoices(),
+	})
 }
 
 // nodeTraffic reports per-inbound traffic counters.

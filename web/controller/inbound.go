@@ -969,6 +969,34 @@ func (a *InboundController) updateInbound(c *gin.Context) {
 	// call therefore never fires for a Node-hosted edit -- it must be
 	// decided off this master-side snapshot instead.
 	masterNodeID := inbound.NodeID
+	// This inbound is being attached to a Node for the FIRST time (NodeID is
+	// newly set/changed and there is no RemoteId yet): there is nothing on
+	// the Node to "update", because this row -- and its clients, e.g. one
+	// created back when the inbound had no Node at all -- was never created
+	// there. Posting an Update with the master's own local Id would hit
+	// whatever unrelated row happens to have that id on the Node's own
+	// table (or 404 if none does), and the master's pre-existing clients
+	// would silently never reach the Node. Mirror-CREATE it instead, the
+	// exact same shape addInbound uses for a brand-new node-hosted inbound,
+	// so the Node ends up with the master's current clients (ids and all)
+	// instead of independently inventing its own.
+	if inbound.NodeID != nil && masterRemoteId == nil {
+		created, _, err := rt.AddInbound(inbound)
+		if err != nil {
+			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
+			return
+		}
+		remoteId := created.Id
+		created.Id = masterId
+		created.RemoteId = &remoteId
+		created.NodeID = masterNodeID
+		if merr := database.GetDB().Save(created).Error; merr != nil {
+			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("inbound attached to node but master mirror failed: %w", merr))
+			return
+		}
+		a.finishInboundUpdate(c, created, false)
+		return
+	}
 	if inbound.NodeID != nil && masterRemoteId != nil {
 		inbound.Id = *masterRemoteId
 	}
@@ -991,6 +1019,17 @@ func (a *InboundController) updateInbound(c *gin.Context) {
 			return
 		}
 	}
+	a.finishInboundUpdate(c, inbound, needRestart)
+}
+
+// finishInboundUpdate runs the tail common to every successful inbound edit,
+// whether the row was just mirror-CREATED on a Node for the first time or
+// UPDATED (locally or on an already-attached Node): persist-side mirroring
+// is done by the caller before this runs, because the two paths disagree on
+// what "mirroring" even means (create+assign a fresh RemoteId vs. restore an
+// existing one) -- this only covers what both paths do identically
+// afterwards, so neither duplicates it.
+func (a *InboundController) finishInboundUpdate(c *gin.Context, inbound *model.Inbound, needRestart bool) {
 	a.syncInboundAccounts(inbound.Id)
 	jsonMsgObj(c, I18nWeb(c, "pages.inbounds.toasts.inboundUpdateSuccess"), inbound, nil)
 	if inbound.Protocol == model.L2TP {

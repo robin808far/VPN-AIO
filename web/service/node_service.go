@@ -117,7 +117,61 @@ func (s *NodeService) Add(node *model.Node) (*model.Node, error) {
 	// value the caller gets back (the DB row already holds the encrypted one).
 	node.Token = plaintextToken
 	s.Probe(node)
+	// Adopt whatever inbounds already exist on the node's own database. Without
+	// this, an inbound created directly on the node BEFORE it was registered
+	// here is invisible to the master forever -- Add is the one point where
+	// such pre-existing rows can still be discovered, since every other sync
+	// path only reacts to a master-initiated create/update.
+	if node.Status == "online" {
+		if aerr := s.adoptRemoteInbounds(node); aerr != nil {
+			logger.Warningf("node %s: adopting existing inbounds failed: %v", node.Name, aerr)
+		}
+	}
 	return node, nil
+}
+
+// adoptRemoteInbounds mirrors every inbound already on the node's own
+// database into the master's inbounds table, skipping any the master already
+// has a mirror row for (matched by NodeID+RemoteId, never by Tag/Port: those
+// can collide with an unrelated local inbound by coincidence). Mirrors use
+// the SAME fields Remote.AddInbound sends/receives for a master-initiated
+// create, so an adopted row behaves identically to one created through the
+// master to begin with.
+func (s *NodeService) adoptRemoteInbounds(node *model.Node) error {
+	remote, err := s.RemoteInboundsFull(node)
+	if err != nil {
+		return err
+	}
+	if len(remote) == 0 {
+		return nil
+	}
+	var existingRemoteIds []int
+	if err := database.GetDB().Model(&model.Inbound{}).
+		Where("node_id = ?", node.Id).
+		Pluck("remote_id", &existingRemoteIds).Error; err != nil {
+		return err
+	}
+	known := make(map[int]bool, len(existingRemoteIds))
+	for _, id := range existingRemoteIds {
+		known[id] = true
+	}
+	nodeID := node.Id
+	for _, ib := range remote {
+		if ib == nil || known[ib.Id] {
+			continue
+		}
+		remoteId := ib.Id
+		mirrored := *ib
+		mirrored.Id = 0
+		mirrored.NodeID = &nodeID
+		mirrored.RemoteId = &remoteId
+		mirrored.ClientStats = nil
+		if cerr := database.GetDB().Create(&mirrored).Error; cerr != nil {
+			logger.Warningf("node %s: adopting inbound %q (remote id %d) failed: %v", node.Name, ib.Remark, ib.Id, cerr)
+			continue
+		}
+	}
+	return nil
 }
 
 // Update applies the editable fields of an existing node. An empty token keeps
@@ -160,9 +214,29 @@ func (s *NodeService) Update(id int, form *model.Node) (*model.Node, error) {
 	return node, nil
 }
 
-// Del removes a node. Remote inbounds are untouched, matching the reference:
-// deleting the registration never destroys data on the child panel.
+// Del removes a node and every master-side mirror row that pointed at it.
+// The node's OWN database is untouched (matching the reference: deleting the
+// registration never destroys data on the child panel) -- only the master's
+// copy of the relationship is torn down, via InboundService.DelNodeInbound
+// (never DelInbound: that would try to remove the inbound from the MASTER's
+// own Xray/singbox core, which never ran it, and would call out to the node
+// itself, which must stay untouched here). A master-side delete failure on
+// one inbound is logged and does not block deleting the rest, or the node
+// registration itself: a partially-cleaned mirror is recoverable (re-add the
+// node to adopt it again), whereas refusing to remove the node at all over
+// one bad row would strand the operator.
 func (s *NodeService) Del(id int) error {
+	var inboundIds []int
+	if err := database.GetDB().Model(&model.Inbound{}).
+		Where("node_id = ?", id).Pluck("id", &inboundIds).Error; err != nil {
+		return err
+	}
+	var inboundService InboundService
+	for _, inboundId := range inboundIds {
+		if derr := inboundService.DelNodeInbound(inboundId); derr != nil {
+			logger.Warningf("node %d: removing master mirror inbound %d failed: %v", id, inboundId, derr)
+		}
+	}
 	result := database.GetDB().Delete(&model.Node{}, id)
 	if result.Error != nil {
 		return result.Error
@@ -245,6 +319,36 @@ func (s *NodeService) RemoteInbounds(node *model.Node) ([]map[string]any, error)
 		return nil, err
 	}
 	return inbounds, nil
+}
+
+// RemoteInboundsFull lists the remote panel's inbounds with every field
+// needed to adopt (mirror) one onto the master's own inbounds table -- see
+// web/controller/node.go's nodeInboundsFull, which this calls via /nodeapi.
+func (s *NodeService) RemoteInboundsFull(node *model.Node) ([]*model.Inbound, error) {
+	body, err := s.get(node, "inbounds/full")
+	if err != nil {
+		return nil, err
+	}
+	inbounds := make([]*model.Inbound, 0)
+	if err := json.Unmarshal(body, &inbounds); err != nil {
+		return nil, err
+	}
+	return inbounds, nil
+}
+
+// RemoteDefaultCert fetches the remote node's own default cert/key paths and
+// managed SSL certificate list, so the inbound modal's "Set Cert from Panel"
+// can target the node a node-hosted inbound actually runs on, not the master.
+func (s *NodeService) RemoteDefaultCert(node *model.Node) (map[string]any, error) {
+	body, err := s.get(node, "defaultcert")
+	if err != nil {
+		return nil, err
+	}
+	result := make(map[string]any)
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // get performs an authenticated GET against the node API and returns the body.

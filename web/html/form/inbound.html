@@ -138,6 +138,7 @@
               <a-select
                   v-model="inbound.nodeId"
                   :disabled="isEdit"
+                  @change="onNodeChange"
                   :dropdown-class-name="themeSwitcher.currentTheme"
               >
                   <a-select-option :value="null">{{ i18n "pages.nodes.inboundNodeLocal" }}</a-select-option>

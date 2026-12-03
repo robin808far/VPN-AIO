@@ -125,6 +125,13 @@
         // uses. Empty on a panel with no Nodes registered -- the selector then
         // offers only "this panel", which is today's only behavior.
         nodes: [],
+        // The selected Node's own default cert/key paths and managed SSL
+        // certificate list, fetched by loadNodeCertOptions() -- null when the
+        // inbound is local (no Node selected) or the fetch hasn't resolved yet,
+        // in which case cert pickers fall back to the panel's own app.defaultCert/
+        // app.defaultKey/app.sslCertificates (today's behavior, unchanged for
+        // local inbounds).
+        nodeCertOptions: null,
         ok() {
             if (inModal.inbound.core === "singbox") {
                 try {
@@ -212,6 +219,15 @@
             // which lives in inboundModalVueInstance.methods -- must be reached
             // through that instance explicitly, not via `this`.
             inboundModalVueInstance.loadNodes();
+            // Same fire-and-forget reasoning as loadNodes() just above, plus one
+            // more case it must cover: editing an existing Node-hosted inbound
+            // opens with inbound.nodeId already set (the selector is :disabled on
+            // edit, so onNodeChange below never fires for this case) -- without
+            // this call the cert pickers would silently fall back to the master's
+            // own app.defaultCert/app.sslCertificates for a node-hosted inbound.
+            // A brand-new inbound starts with nodeId null, so this resolves to the
+            // nodeCertOptions = null branch, same as never having called it.
+            inboundModalVueInstance.loadNodeCertOptions(this.inbound.nodeId);
             // Always open on Identity, and drop the previous protocol's measurements
             // so a stale count cannot survive into a form that no longer has that
             // section.
@@ -1059,6 +1075,33 @@
                     inModal.nodes = [];
                 }
             },
+            // loadNodeCertOptions fetches the SELECTED node's own default cert/key
+            // paths and managed SSL certificate list, so "Set Cert from Panel" and
+            // the managed-certificate pickers target that node instead of always
+            // the master (see web/controller/node.go's remoteDefaultCert). Silent
+            // on failure, matching loadNodes: falls back to the master's own
+            // app.defaultCert/app.defaultKey/app.sslCertificates, which is the
+            // correct behavior for a local (no Node) inbound and an acceptable
+            // degraded behavior if the node is unreachable.
+            async loadNodeCertOptions(nodeId) {
+                if (!nodeId) {
+                    inModal.nodeCertOptions = null;
+                    return;
+                }
+                try {
+                    const msg = await HttpUtil.get('/panel/nodes/defaultcert/' + nodeId);
+                    inModal.nodeCertOptions = (msg && msg.success && msg.obj) ? msg.obj : null;
+                } catch (e) {
+                    inModal.nodeCertOptions = null;
+                }
+            },
+            // onNodeChange is wired to the Node selector's @change (form/inbound.html,
+            // form/inbound_legacy.html) for the ADD flow, where the selector is live.
+            // On EDIT the selector is :disabled, so the only load needed is the one
+            // in show() below -- this handler simply never fires there.
+            onNodeChange(nodeId) {
+                inModal.loadNodeCertOptions(nodeId);
+            },
             onCoreChange(core) {
                 const inb = inModal.inbound;
                 if (!inb) return;
@@ -1354,8 +1397,9 @@
                 }
             },
             setDefaultCertData(index) {
-                inModal.inbound.stream.tls.certs[index].certFile = app.defaultCert;
-                inModal.inbound.stream.tls.certs[index].keyFile = app.defaultKey;
+                const src = (inModal.inbound.nodeId && inModal.nodeCertOptions) ? inModal.nodeCertOptions : app;
+                inModal.inbound.stream.tls.certs[index].certFile = src.defaultCert;
+                inModal.inbound.stream.tls.certs[index].keyFile = src.defaultKey;
             },
             // The sing-box form's equivalent of "Set Cert from Panel": copies the
             // panel's own certificate/key paths into the native tls block.
@@ -1369,8 +1413,9 @@
                 this.singboxSet(['obfs'], o);
             },
             singboxSetDefaultCert() {
-                this.singboxSet(['tls', 'certificate_path'], app.defaultCert || '');
-                this.singboxSet(['tls', 'key_path'], app.defaultKey || '');
+                const src = (inModal.inbound.nodeId && inModal.nodeCertOptions) ? inModal.nodeCertOptions : app;
+                this.singboxSet(['tls', 'certificate_path'], src.defaultCert || '');
+                this.singboxSet(['tls', 'key_path'], src.defaultKey || '');
             },
             // --- The managed certificate picker ---------------------------------
             // app.sslCertificates comes from getDefaultSettings and is WITHHELD from
@@ -1378,6 +1423,12 @@
             // state for a reseller rather than an error. Everything below has to
             // tolerate it being undefined for that reason.
             sslCertChoices() {
+                // Node-hosted inbound: offer the NODE's own managed certificates,
+                // never the master's -- a path from the master's SSL manager would
+                // point at a file that does not exist on the node's filesystem.
+                if (this.inModal.inbound.nodeId && inModal.nodeCertOptions) {
+                    return inModal.nodeCertOptions.sslCertificates || [];
+                }
                 return app.sslCertificates || [];
             },
             // Which option is currently selected, derived from the PATHS the inbound

@@ -1012,6 +1012,38 @@ func (s *InboundService) checkEmailsExistExcludingInbound(clients []model.Client
 // inbound are forgiven, so re-saving an existing member works while typing a
 // stranger's email into the client list still fails. Joining an account to a new
 // inbound goes through inboundIds, where the intent is explicit.
+// legitimateMembershipEmails returns, from candidateEmails, those that already
+// hold a valid AccountInbound membership (web/service/accountproject.go's
+// ApplyMemberships/SetMemberships) on some inbound OTHER than excludeInboundId.
+// These must never be flagged as a duplicate when saving excludeInboundId's own
+// client list: one account intentionally served on several inbounds is the
+// normal, designed-for membership shape (see ValidateMembershipSet, which only
+// blocks two SAME-protocol memberships, never a second inbound outright), not
+// a collision. checkEmailsExistExcludingKnown's "known" set historically only
+// ever covered THIS inbound's own previously-stored clients, so an account
+// whose home inbound (membership-wise) is a DIFFERENT one still read as a
+// duplicate the moment it was also saved here -- exactly the false positive
+// this closes.
+func legitimateMembershipEmails(tx *gorm.DB, candidateEmails []string, excludeInboundId int) ([]string, error) {
+	keys := make([]string, 0, len(candidateEmails))
+	for _, email := range candidateEmails {
+		if key := accountKey(email); key != "" {
+			keys = append(keys, key)
+		}
+	}
+	if len(keys) == 0 {
+		return nil, nil
+	}
+	var emails []string
+	err := tx.Table("accounts").
+		Select("DISTINCT accounts.email").
+		Joins("JOIN account_inbounds ON account_inbounds.account_id = accounts.id").
+		Where("LOWER(TRIM(accounts.email)) IN ?", keys).
+		Where("account_inbounds.inbound_id <> ?", excludeInboundId).
+		Pluck("accounts.email", &emails).Error
+	return emails, err
+}
+
 func (s *InboundService) checkEmailsExistExcludingKnown(clients []model.Client, ignoreInboundId int, known []string) (string, error) {
 	allEmails, err := s.getAllEmailsExcludingInbound(ignoreInboundId)
 	if err != nil {
@@ -1578,6 +1610,52 @@ func (s *InboundService) AddInbound(inbound *model.Inbound) (*model.Inbound, boo
 // DelInbound deletes an inbound configuration by ID.
 // It removes the inbound from the database and the running Xray instance if active.
 // Returns whether Xray needs restart and any error.
+// DelNodeInbound removes the MASTER's mirror row for a node-hosted inbound
+// only -- it never touches the node's own Xray/database (per NodeService.Del's
+// contract: deleting the Node registration never destroys data on the child
+// panel) and never calls xrayApi/singbox on the master's own core, because a
+// node-hosted inbound was never running there to begin with. Everything else
+// mirrors DelInbound's transaction exactly, so the master-side bookkeeping
+// (client data, hosts, account sync) stays consistent the same way a local
+// delete would leave it.
+func (s *InboundService) DelNodeInbound(id int) error {
+	var adminService AdminService
+	if err := adminService.RevokeInboundEverywhere(id); err != nil {
+		logger.Warning("revoking inbound access on node-inbound delete: ", err)
+	}
+	db := database.GetDB()
+	return db.Transaction(func(tx *gorm.DB) error {
+		emails, err := inboundAccountEmails(tx, id)
+		if err != nil {
+			return err
+		}
+		var trafficEmails []string
+		if err := tx.Model(&xray.ClientTraffic{}).Where("inbound_id = ?", id).
+			Pluck("email", &trafficEmails).Error; err != nil {
+			return err
+		}
+		emails = append(emails, trafficEmails...)
+		seen := make(map[string]bool, len(emails))
+		for _, email := range emails {
+			key := accountKey(email)
+			if key == "" || seen[key] {
+				continue
+			}
+			seen[key] = true
+			if err := s.dropClientDataIfUnserved(tx, id, email); err != nil {
+				return err
+			}
+		}
+		if err := database.DeleteHosts(tx, "inbound_id = ?", id); err != nil {
+			return err
+		}
+		if err := tx.Delete(&model.Inbound{}, id).Error; err != nil {
+			return err
+		}
+		return (&AccountService{}).SyncInboundAccounts(tx.Session(&gorm.Session{NewDB: true}), id)
+	})
+}
+
 func (s *InboundService) DelInbound(id int) (bool, error) {
 	// Drop every admin's grant for this inbound. Ids are AUTOINCREMENT so they are
 	// not reissued, but leaving the rows means a stale grant lingers forever and the
@@ -1796,6 +1874,29 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound, 
 	// can carry a bad one and there is nothing to exempt.
 	if err := validateClientLimits(updatedClients); err != nil {
 		return inbound, false, err
+	}
+
+	// A membership on some OTHER inbound (web/service/accountproject.go's
+	// ApplyMemberships) is the normal, designed-for shape of this table and must
+	// never be read as a collision here -- only knownEmails (this inbound's own
+	// prior clients) was exempted before, so an account whose membership lives
+	// on another inbound still tripped this check the moment it was also saved
+	// on this one. updatedClients, not storedClients: a client newly ADDED to
+	// this edit may already hold a membership elsewhere too.
+	var candidateEmails []string
+	for _, c := range updatedClients {
+		if email := strings.TrimSpace(c.Email); email != "" {
+			candidateEmails = append(candidateEmails, email)
+		}
+	}
+	membershipEmails, err := legitimateMembershipEmails(database.GetDB(), candidateEmails, inbound.Id)
+	if err != nil {
+		return inbound, false, err
+	}
+	for _, email := range membershipEmails {
+		if !containsEmail(knownEmails, email) {
+			knownEmails = append(knownEmails, email)
+		}
 	}
 
 	existEmail, err := s.checkEmailsExistExcludingKnown(updatedClients, inbound.Id, knownEmails)

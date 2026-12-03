@@ -41,6 +41,13 @@ type SSLCertificateChoice struct {
 	SelfSigned bool `json:"selfSigned"`
 }
 
+// SslCertificateChoices is the exported wrapper other packages (e.g.
+// web/controller) use to read the same managed certificate list
+// GetDefaultSettings serves to a session.
+func SslCertificateChoices() []SSLCertificateChoice {
+	return sslCertificateChoices()
+}
+
 // sslCertificateChoices is every managed certificate that actually holds
 // something, newest-usable first is not attempted: the order is the profile order,
 // which is stable and puts the default first.
