@@ -962,6 +962,13 @@ func (a *InboundController) updateInbound(c *gin.Context) {
 	// the master's row as-is or the mirror loses its own Id/RemoteId pairing.
 	masterId := inbound.Id
 	masterRemoteId := inbound.RemoteId
+	// Captured here, before rt.UpdateInbound overwrites inbound with the
+	// Node's own response: a Remote reply is the NODE's raw row, which has
+	// no notion of NodeID (the Node considers itself Local) and is always
+	// nil there. Deciding the mirror step below off inbound.NodeID after the
+	// call therefore never fires for a Node-hosted edit -- it must be
+	// decided off this master-side snapshot instead.
+	masterNodeID := inbound.NodeID
 	if inbound.NodeID != nil && masterRemoteId != nil {
 		inbound.Id = *masterRemoteId
 	}
@@ -971,12 +978,14 @@ func (a *InboundController) updateInbound(c *gin.Context) {
 		return
 	}
 	// Mirror the Node's accepted result back onto the master's own row,
-	// restoring its Id/RemoteId identity -- same gap as addInbound: without
+	// restoring its Id/RemoteId/NodeID identity -- same gap as addInbound: without
 	// this, the master's table would still show the PRE-edit settings even
-	// though the Node applied the change.
-	if inbound.NodeID != nil {
+	// though the Node applied the change, and would lose track of which Node
+	// this inbound is hosted on.
+	if masterNodeID != nil {
 		inbound.Id = masterId
 		inbound.RemoteId = masterRemoteId
+		inbound.NodeID = masterNodeID
 		if merr := database.GetDB().Save(inbound).Error; merr != nil {
 			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("inbound updated on node but master mirror failed: %w", merr))
 			return

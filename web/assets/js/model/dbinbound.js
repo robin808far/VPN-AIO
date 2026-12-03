@@ -177,6 +177,7 @@ var DBInbound = class DBInbound {
             tag: this.tag,
             sniffing: sniffing,
             clientStats: this.clientStats,
+            nodeId: this.nodeId,
         };
 
         this._cachedInbound = Inbound.fromJson(config);
