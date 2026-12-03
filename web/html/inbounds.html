@@ -1384,6 +1384,7 @@
           port: inbound.port,
           protocol: inbound.protocol,
           core: inbound.core || "",
+          nodeId: inbound.nodeId,
           settings: inbound.core === 'singbox' ? JSON.stringify(inbound.settings, null, 2) : inbound.settings.toString(),
         };
         // A sing-box core inbound posts the RAW sing-box inbound block from the
@@ -1426,6 +1427,7 @@
           port: inbound.port,
           protocol: inbound.protocol,
           core: inbound.core || "",
+          nodeId: inbound.nodeId,
           settings: inbound.core === 'singbox' ? JSON.stringify(inbound.settings, null, 2) : inbound.settings.toString(),
         };
         // Same as Add: a sing-box core inbound posts the RAW block from the editor.
