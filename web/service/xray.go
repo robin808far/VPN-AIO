@@ -285,6 +285,18 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		if !inbound.Enable {
 			continue
 		}
+		// Skip inbounds that belong to a Node (NodeID != nil): this row is only a
+		// master-side MIRROR of an inbound whose real Xray process, settings, and
+		// on-disk assets (e.g. TLS certificate files under cert/profiles/...) live
+		// on that Node, not on this server. Building it into this server's own
+		// config.json makes THIS Xray try to load a cert path that only exists on
+		// the Node, which fails the whole core (see the cert/profiles fullchain.pem
+		// "no such file or directory" startup error). The Node itself stores the
+		// same inbound with NodeID == nil (it considers itself Local), so this
+		// check never skips it there -- only on the master/mirror side.
+		if inbound.NodeID != nil {
+			continue
+		}
 		// Skip L2TP/PPTP/OpenVPN/OpenConnect/SSTP/IKEv2/WireGuard/MTProto inbounds, they
 		// are not native Xray protocols. The tunnel ones route through paired
 		// dokodemo-door inbounds injected below; mtproto instead gets a paired socks

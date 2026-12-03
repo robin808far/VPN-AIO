@@ -160,6 +160,27 @@
 - Node باید روی `InboundService` فعلی (سوییچ خودکار Xray/sing-box) سوار شود، نه بازنویسی آن.
 - مدل «فقط on-demand remote بدون رکورد محلی» کنار گذاشته شد؛ مدل نهایی = رکورد محلی DB (`node_id` ستون) + اجرای remote.
 - فاز اول: node = exit-point مستقل؛ بدون ارتباط به ماژول Tunnel.
+
+## v7.3.2 — رفع باگ: کانفیگ Xray سمت master شامل inboundهای mirror میشد
+
+**تاریخ:** 2026-12-04 (شب)
+
+**مشکل:** `GetXrayConfig()` در `web/service/xray.go` (حلقهٔ حدود خط ۲۸۴) کانفیگ Xray خودِ master را از **تمام** inboundها میساخت، از جمله ردیفهایی که `NodeID != nil` دارند (یعنی mirror رکوردهای master برای inboundهایی که واقعاً روی یک Node اجرا میشوند). نتیجه: master سعی میکرد مسیر گواهی (cert/key) آن inbound را لود کند، در حالی که آن فایلهای گواهی فقط روی خودِ Node وجود دارند — خطای «cert path not found» روی production (`us1`) با inbound mirror شده (`US1-Reality`/`US1-WebSocket`, id=18/19, nodeId=9) همین بود.
+
+**رفع:** یک شرط `if inbound.NodeID != nil { continue }` (با کامنت توضیحی) درست قبل از فیلتر استثنای پروتکل VPN موجود در همان حلقه اضافه شد — یعنی master دیگر هیچ inbound mirror را وارد کانفیگ Xray خودش نمیکند؛ اجرای واقعی آن inbound کاملاً به عهدهٔ Xray روی خودِ Node است (که مسیر گواهی درست را دارد).
+
+**تأیید کاربر:** ریلیز بهعنوان v7.3.2 تأیید شد («release بده») — تحت همان رویهٔ عمومی v7.3.0/v7.3.1 (بدون نیاز به تست دستی پیش از ریلیز از طرف ایجنت).
+
+## تأیید master/Node با شواهد زندهٔ API (نه فرض نامگذاری)
+
+**تاریخ:** 2026-12-04 (شب)
+
+با لاگین مستقیم به هر دو پنل production و گرفتن `GET /panel/api/inbounds/list` از هرکدام:
+
+- **`us1`**: ۵ inbound — سه مورد مستقل (`XHTTP` id=1، `Reality` id=2، `WebSocket` id=3؛ `nodeId=None`؛ پورتهای 2053/47519/10981) + دو mirror (`US1-Reality` id=18، `US1-WebSocket` id=19؛ **`nodeId=9`**؛ پورتهای 47520/10982).
+- **`us2`**: ۳ inbound (`US1-XHTTP`, `US1-Reality`, `US1-WebSocket`؛ همگی `nodeId=None`؛ پورتهای 2053/47520/10982) — یعنی اینها ردیفهای **اصلی** هستند، نه mirror؛ پورتهای 47520/10982 دقیقاً با mirrorهای id=18/19 روی `us1` یکی است.
+
+**نتیجهگیری قطعی:** `us1` = **master** (دارای mirror rowها با `nodeId=9`)، `us2` = **Node با id=9** (میزبان واقعی inboundهای `US1-Reality`/`US1-WebSocket`، شامل گواهی/Xray واقعی). نامگذاری «US1-» روی رکوردهای خودِ `us2` صرفاً یک برچسب گمراهکننده است و معنای master/Node را تغییر نمیدهد؛ تشخیص فقط بر اساس وجود/نبود `nodeId` و تطابق پورت انجام شد.
 - `sweden`/`ubuntu-test` تستاند و بدون تأیید مجدد قابل تغییرند، اما `VPN-AIO.service` روی sweden نباید مختل شود؛ تغییر production/engine/commit/push/release نیاز تأیید دارد.
 
 ## ایزولهسازی از نشست Tunnel (مهم — علت وجود این فایل)
