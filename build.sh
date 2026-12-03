@@ -302,6 +302,25 @@ if (( DRY_RUN )); then
     exit 0
 fi
 mkdir -p "$OUT_DIR"
+# config/version is go:embed'ed verbatim into the binary (not an ldflags -X var,
+# since go:embed reads the file at compile time) and is the ONLY source GetVersion()
+# reads from. It used to be hand-edited before every release and was forgotten for
+# v7.3.2 (binary kept reporting 7.3.1 even though the v7.3.2 fix was correctly built
+# and deployed) purely because of that manual step. Auto-derive it from the nearest
+# git tag on every build so this can't silently drift again; fall back to the
+# existing committed value when not building from a git checkout (e.g. a source
+# tarball with no .git) so the build never hard-fails for that reason.
+if git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    git_ver="$(git -C "$REPO_ROOT" describe --tags --always --dirty 2>/dev/null | sed -E 's/^v//')"
+    if [ -n "$git_ver" ]; then
+        printf '%s' "$git_ver" > "$REPO_ROOT/config/version"
+        info "config/version set from git: $git_ver"
+    else
+        warn "git describe produced no tag; keeping committed config/version ($(cat "$REPO_ROOT/config/version" 2>/dev/null))"
+    fi
+else
+    warn "no .git directory; keeping committed config/version ($(cat "$REPO_ROOT/config/version" 2>/dev/null))"
+fi
 CGO_ENABLED=1 GOARCH="$ARCH" go build -o "$OUT_BIN" main.go
 
 hr
