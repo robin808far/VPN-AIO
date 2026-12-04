@@ -134,9 +134,8 @@ func (s *NodeService) Add(node *model.Node) (*model.Node, error) {
 // database into the master's inbounds table, skipping any the master already
 // has a mirror row for (matched by NodeID+RemoteId, never by Tag/Port: those
 // can collide with an unrelated local inbound by coincidence). Mirrors use
-// the SAME fields Remote.AddInbound sends/receives for a master-initiated
-// create, so an adopted row behaves identically to one created through the
-// master to begin with.
+// the remote definition without its independent client/user arrays. Master-
+// managed clients are added separately, by an explicit master-side write.
 func (s *NodeService) adoptRemoteInbounds(node *model.Node) error {
 	remote, err := s.RemoteInboundsFull(node)
 	if err != nil {
@@ -157,7 +156,7 @@ func (s *NodeService) adoptRemoteInbounds(node *model.Node) error {
 	}
 	nodeID := node.Id
 	for _, ib := range remote {
-		if ib == nil || known[ib.Id] {
+		if ib == nil || known[ib.Id] || ib.NodeID != nil || isVpnProtocol(ib.Protocol) {
 			continue
 		}
 		remoteId := ib.Id
@@ -166,6 +165,22 @@ func (s *NodeService) adoptRemoteInbounds(node *model.Node) error {
 		mirrored.NodeID = &nodeID
 		mirrored.RemoteId = &remoteId
 		mirrored.ClientStats = nil
+		// Adopt the inbound definition, never the node's independent users.
+		// Only a master-initiated client write may populate this mirror.
+		var settings map[string]any
+		if err := json.Unmarshal([]byte(mirrored.Settings), &settings); err != nil || settings == nil {
+			return fmt.Errorf("node %s: inbound %d has invalid settings", node.Name, remoteId)
+		}
+		for _, field := range []string{"clients", "users"} {
+			if _, exists := settings[field]; exists {
+				settings[field] = []any{}
+			}
+		}
+		encoded, err := json.Marshal(settings)
+		if err != nil {
+			return err
+		}
+		mirrored.Settings = string(encoded)
 		originalTag := mirrored.Tag
 		cerr := database.GetDB().Create(&mirrored).Error
 		if cerr != nil && isUniqueConstraintErr(cerr) {

@@ -163,17 +163,23 @@ func (r *Remote) DelInbound(id int) (bool, error) {
 	return false, nil
 }
 
-// AddInboundClient posts the new client and returns the node's resulting
-// inbound row (full Settings, not just the one client posted) so the
-// caller can re-sync its local mirror -- the node handler now re-reads and
-// returns this itself (web/controller/node.go: nodeAddInboundClient) rather
-// than just acking, for exactly this reason.
+// AddInboundClient upserts master-managed clients on the exact node inbound.
+// The full response is an acknowledgement; callers must persist their posted
+// clients only, never import the node's independent users from that response.
 func (r *Remote) AddInboundClient(data *model.Inbound) (*model.Inbound, bool, error) {
 	updated := &model.Inbound{}
-	if err := r.do(http.MethodPost, fmt.Sprintf("/inbounds/%d/clients", data.Id), data, updated); err != nil {
+	if err := r.do(http.MethodPost, fmt.Sprintf("/inbounds/%d/clients", data.Id), withoutNodeIdentity(data), updated); err != nil {
 		return nil, false, err
 	}
 	return updated, false, nil
+}
+
+// SyncClientIdentity changes existing same-email users on the node itself;
+// neither their settings nor their memberships are imported into the master.
+func (r *Remote) SyncClientIdentity(email, uuid, subID string) error {
+	return r.do(http.MethodPost, "/clients/identity", map[string]string{
+		"email": email, "uuid": uuid, "subId": subID,
+	}, nil)
 }
 
 func (r *Remote) UpdateInboundClient(data *model.Inbound, clientId string) (*model.Inbound, bool, error) {

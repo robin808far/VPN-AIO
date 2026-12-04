@@ -969,6 +969,7 @@ func (a *InboundController) updateInbound(c *gin.Context) {
 	// call therefore never fires for a Node-hosted edit -- it must be
 	// decided off this master-side snapshot instead.
 	masterNodeID := inbound.NodeID
+	masterClientSettings := inbound.Settings
 	// This inbound is being attached to a Node for the FIRST time (NodeID is
 	// newly set/changed and there is no RemoteId yet): there is nothing on
 	// the Node to "update", because this row -- and its clients, e.g. one
@@ -1011,6 +1012,11 @@ func (a *InboundController) updateInbound(c *gin.Context) {
 	// though the Node applied the change, and would lose track of which Node
 	// this inbound is hosted on.
 	if masterNodeID != nil {
+		inbound.Settings, err = service.FilterNodeInboundClients(inbound.Settings, masterClientSettings)
+		if err != nil {
+			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
+			return
+		}
 		inbound.Id = masterId
 		inbound.RemoteId = masterRemoteId
 		inbound.NodeID = masterNodeID
@@ -1174,8 +1180,15 @@ func (a *InboundController) addInboundClient(c *gin.Context) {
 		return
 	}
 
-	clientNodeID := a.inboundNodeIDByID(data.Id)
-	rt, rtErr := runtime.RuntimeFor(clientNodeID)
+	clientStored, rtErr := a.inboundService.GetInbound(data.Id)
+	clientNodeID := oldInboundNodeID(clientStored)
+	var rt runtime.Runtime
+	if rtErr == nil && clientNodeID != nil && (clientStored.RemoteId == nil || *clientStored.RemoteId <= 0) {
+		rtErr = fmt.Errorf("inbound %d has no remote mapping", data.Id)
+	}
+	if rtErr == nil {
+		rt, rtErr = runtime.RuntimeFor(clientNodeID)
+	}
 	if rtErr != nil {
 		if rerr := resellerService.Rollback(ticket); rerr != nil {
 			logger.Warning("rolling back a reseller charge after a runtime lookup failure: ", rerr)
@@ -1190,7 +1203,7 @@ func (a *InboundController) addInboundClient(c *gin.Context) {
 	// later use of data.Id in this handler (syncInboundAccounts, websocket
 	// broadcast, etc.) still means the master's row.
 	masterClientInboundID := data.Id
-	data.Id = remoteTargetID(clientNodeID, a.inboundRemoteIDByID(masterClientInboundID), masterClientInboundID)
+	data.Id = remoteTargetID(clientNodeID, clientStored.RemoteId, masterClientInboundID)
 	nodeResult, needRestart, err := rt.AddInboundClient(data)
 	data.Id = masterClientInboundID
 	if err != nil {
@@ -1201,34 +1214,13 @@ func (a *InboundController) addInboundClient(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	// nodeResult is nil for Local (nothing to re-sync: see Runtime.AddInboundClient).
-	// For a node-hosted inbound it carries the Node's post-add Settings (full
-	// client list), which must land in the master's own mirror row now --
-	// otherwise the master's local copy stays frozen at inbound-creation time
-	// and never reflects any client added since, the same staleness the
-	// addInbound mirror-create fixed for the inbound row itself.
+	// Keep only this master-authored client in the mirror, without running
+	// any local core operation or importing the node's independent users.
 	if nodeResult != nil && clientNodeID != nil {
-		// Mirror ONLY the one client just posted, by calling AddInboundClient on the
-		// master's own row with the ORIGINAL (pre-swap) single-client Settings --
-		// never nodeResult.Settings, which is the Node's FULL client list for this
-		// inbound and would otherwise splice every pre-existing Node-only client
-		// (never created on master) straight into the master's mirror row.
 		mirrorData := &model.Inbound{Id: masterClientInboundID, Settings: data.Settings}
-		if _, merr := a.inboundService.AddInboundClient(mirrorData); merr != nil {
-			logger.Warning("mirroring a node client add onto the master's own row: ", merr)
-		}
-	}
-	// Propagate this client's identity (uuid/subId only) onto any OTHER Node-attached
-	// inbound that already has a same-named client of its own (per the bug spec: a
-	// same-named inbound on both sides only ever takes master's uuid/subId onto the
-	// Node's matching client, nothing else, and never in the reverse direction). A
-	// bulk add (empty email) has no single identity to propagate and is skipped.
-	if entry, eerr := singlePostedClientEntry(data.Settings); eerr == nil {
-		email := postedClientEmail(data)
-		uuidVal, _ := entry["id"].(string)
-		subIdVal, _ := entry["subId"].(string)
-		if email != "" && uuidVal != "" {
-			a.syncClientIdentityToNodes(email, uuidVal, subIdVal)
+		if merr := a.inboundService.WriteNodeClientMirror(mirrorData, ""); merr != nil {
+			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client saved on node, but master mirror failed: %w", merr))
+			return
 		}
 	}
 	// Put the account on every requested inbound and re-project, so all of them
@@ -1287,9 +1279,15 @@ func (a *InboundController) addInboundClient(c *gin.Context) {
 		return
 	}
 
+	if err := a.reconcileForInbounds(unionInboundIds([]int{data.Id}, unionInboundIds(membershipIds, projected)), needRestart); err != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client data was saved, but node synchronization failed: %w", err))
+		return
+	}
+	if err := a.syncPostedClientIdentities(data); err != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client data was saved, but identity synchronization failed: %w", err))
+		return
+	}
 	jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientAddSuccess"), nil)
-
-	a.reconcileForInbounds(unionInboundIds([]int{data.Id}, unionInboundIds(membershipIds, projected)), needRestart)
 }
 
 // saveAccountClient writes a client that NO inbound addresses, and sets which
@@ -1380,13 +1378,19 @@ func (a *InboundController) saveAccountClient(c *gin.Context) {
 		return
 	}
 
-	jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientAddSuccess"), nil)
-
 	// The inbounds it is on now and the ones it just left, exactly as the edit path
 	// does: a membership that went away has to rewrite that daemon's config too.
 	// needRestart is true because nothing here hot-added anything into the running
 	// core - ApplyMembershipsFrom only writes the database.
-	a.reconcileForInbounds(unionInboundIds(unionInboundIds(membershipIds, previous), projected), true)
+	if err := a.reconcileForInbounds(unionInboundIds(unionInboundIds(membershipIds, previous), projected), true); err != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client data was saved, but node synchronization failed: %w", err))
+		return
+	}
+	if err := a.syncPostedClientIdentities(data); err != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client data was saved, but identity synchronization failed: %w", err))
+		return
+	}
+	jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientAddSuccess"), nil)
 }
 
 // delAccountClient removes an account that no inbound serves.
@@ -1409,102 +1413,35 @@ func (a *InboundController) delAccountClient(c *gin.Context) {
 	jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientDeleteSuccess"), nil)
 }
 
-// localSameEmail mirrors service.sameEmail (unexported there): identity is case-
-// and whitespace-insensitive so a "Bob" -> "bob" rename is not read as a change.
-func localSameEmail(a, b string) bool {
-	return strings.EqualFold(strings.TrimSpace(a), strings.TrimSpace(b))
-}
-
-// localParseSettingsClients mirrors service.parseSettingsClients (unexported there):
-// the generic {"clients":[...]} shape when present, otherwise the normalized
-// singbox {"users":[...]} shape via the exported SingboxEntriesForSettings, or
-// (nil, true) for a protocol whose settings legitimately carry no clients array.
-func localParseSettingsClients(settings string) ([]map[string]any, bool) {
-	var root map[string]any
-	if err := json.Unmarshal([]byte(settings), &root); err != nil || root == nil {
-		return nil, false
+// Propagate the final account identity after membership projection. The node
+// searches its OWN users; its independent clients need no master mirror entry.
+func (a *InboundController) syncPostedClientIdentities(data *model.Inbound) error {
+	nodes, err := (&service.NodeService{}).List()
+	if err != nil {
+		return err
 	}
-	list, ok := root["clients"].([]any)
-	if !ok {
-		if users, exists := root["users"].([]any); exists {
-			return service.SingboxEntriesForSettings(map[string]any{"type": root["type"], "users": users})
+	for _, email := range postedClientEmails(data) {
+		account, err := accountService.GetAccountByEmail(email)
+		if err != nil {
+			return err
 		}
-		return nil, true
-	}
-	out := make([]map[string]any, 0, len(list))
-	for _, item := range list {
-		entry, ok := item.(map[string]any)
-		if !ok {
-			continue
+		if account == nil {
+			return fmt.Errorf("saved client has no master account")
 		}
-		out = append(out, entry)
-	}
-	return out, true
-}
-
-// syncClientIdentityToNodes propagates a client's uuid/subId from the just-written
-// master client onto the MATCHING client (same email) on every Node-attached
-// inbound's mirror, on both the Node itself and the master's own mirror row for
-// that inbound. It never creates or removes a client anywhere, and never touches
-// any field but uuid/subId: a Node-only client that happens to share no email with
-// anything on master is left completely alone, by construction (no match found).
-// Idempotent: a client whose uuid/subId already match is skipped, so this is safe
-// to call on every add/update even when nothing on any Node actually needs it.
-// Errors are logged and swallowed - propagation is best-effort and must never fail
-// the master-side write that already succeeded.
-func (a *InboundController) syncClientIdentityToNodes(email, uuid, subId string) {
-	if email == "" {
-		return
-	}
-	var nodeInbounds []*model.Inbound
-	if err := database.GetDB().Where("node_id IS NOT NULL").Find(&nodeInbounds).Error; err != nil {
-		logger.Warning("syncClientIdentityToNodes: loading node-attached inbounds: ", err)
-		return
-	}
-	for _, inbound := range nodeInbounds {
-		entries, ok := localParseSettingsClients(inbound.Settings)
-		if !ok {
-			continue
-		}
-		for _, entry := range entries {
-			entryEmail, _ := entry["email"].(string)
-			if !localSameEmail(entryEmail, email) {
+		for _, node := range nodes {
+			if !node.Enabled {
 				continue
 			}
-			existingID, _ := entry["id"].(string)
-			existingSubId, _ := entry["subId"].(string)
-			if existingID == uuid && existingSubId == subId {
-				break
+			rt, err := runtime.NewRemote(node.Id)
+			if err != nil {
+				return err
 			}
-			updated := make(map[string]any, len(entry))
-			for k, v := range entry {
-				updated[k] = v
+			if err := rt.SyncClientIdentity(email, account.UUID, account.SubID); err != nil {
+				return err
 			}
-			updated["id"] = uuid
-			updated["subId"] = subId
-			payload, merr := json.Marshal(map[string]any{"clients": []any{updated}})
-			if merr != nil {
-				logger.Warning("syncClientIdentityToNodes: marshaling updated client: ", merr)
-				break
-			}
-			remoteID := a.inboundRemoteIDByID(inbound.Id)
-			rt, rtErr := runtime.RuntimeFor(inbound.NodeID)
-			if rtErr != nil {
-				logger.Warning("syncClientIdentityToNodes: runtime lookup for node inbound ", inbound.Id, ": ", rtErr)
-				break
-			}
-			nodeData := &model.Inbound{Id: remoteTargetID(inbound.NodeID, remoteID, inbound.Id), Settings: string(payload)}
-			if _, _, nerr := rt.UpdateInboundClient(nodeData, existingID); nerr != nil {
-				logger.Warning("syncClientIdentityToNodes: updating node client on inbound ", inbound.Id, ": ", nerr)
-				break
-			}
-			mirrorData := &model.Inbound{Id: inbound.Id, Settings: string(payload)}
-			if _, merr := a.inboundService.UpdateInboundClient(mirrorData, existingID); merr != nil {
-				logger.Warning("syncClientIdentityToNodes: updating master mirror for inbound ", inbound.Id, ": ", merr)
-			}
-			break
 		}
 	}
+	return nil
 }
 
 // singlePostedClientEntry pulls the ONE client entry out of a posted settings blob,
@@ -1632,6 +1569,10 @@ func (a *InboundController) delInboundClient(c *gin.Context) {
 	if oldInbound != nil {
 		delRemoteID = oldInbound.RemoteId
 	}
+	if delNodeID != nil && (delRemoteID == nil || *delRemoteID <= 0) {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("inbound %d has no remote mapping", id))
+		return
+	}
 	nodeResult, needRestart, err := rt.DelInboundClient(remoteTargetID(delNodeID, delRemoteID, id), clientId)
 	if err == nil {
 		a.syncInboundAccounts(id)
@@ -1640,16 +1581,12 @@ func (a *InboundController) delInboundClient(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	// nodeResult is nil for Local (nothing to re-sync: see Runtime.DelInboundClient).
-	// For a node-hosted inbound it carries the Node's post-delete Settings (the
-	// client already removed), which must land in the master's own mirror row
-	// now -- same staleness fix as addInboundClient's. The inbound row itself
-	// still exists here (only one client was removed), so this is a settings
-	// update, never a mirror-row delete.
+	// Delete only the named master-managed client. A node response includes
+	// independent users and must never replace the master's settings.
 	if nodeResult != nil && delNodeID != nil {
-		if merr := database.GetDB().Model(&model.Inbound{}).Where("id = ?", id).
-			Update("settings", nodeResult.Settings).Error; merr != nil {
-			logger.Warning("re-syncing master mirror settings after a node client delete: ", merr)
+		if merr := a.inboundService.DeleteNodeClientMirror(id, email); merr != nil {
+			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client removed on node, but master mirror failed: %w", merr))
+			return
 		}
 	}
 	// Refund AFTER the delete, the opposite order to a create, and for the same
@@ -1762,6 +1699,9 @@ func (a *InboundController) updateInboundClient(c *gin.Context) {
 
 	updNodeID := oldInboundNodeID(storedInbound)
 	rt, rtErr := runtime.RuntimeFor(updNodeID)
+	if rtErr == nil && updNodeID != nil && (storedInbound.RemoteId == nil || *storedInbound.RemoteId <= 0) {
+		rtErr = fmt.Errorf("inbound %d has no remote mapping", inbound.Id)
+	}
 	if rtErr != nil {
 		if rerr := resellerService.Rollback(ticket); rerr != nil {
 			logger.Warning("rolling back a reseller charge after a runtime lookup failure: ", rerr)
@@ -1787,27 +1727,11 @@ func (a *InboundController) updateInboundClient(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), err)
 		return
 	}
-	// nodeResult is nil for Local (nothing to re-sync: see Runtime.UpdateInboundClient).
-	// For a node-hosted inbound it carries the Node's post-update Settings, which
-	// must land in the master's own mirror row now -- same staleness fix as
-	// addInboundClient's.
 	if nodeResult != nil && updNodeID != nil {
-		// Mirror ONLY the one client just posted (same reasoning as addInboundClient):
-		// nodeResult.Settings is the Node's FULL client list for this inbound and would
-		// otherwise splice every pre-existing Node-only client straight into master.
 		mirrorData := &model.Inbound{Id: updMasterID, Settings: inbound.Settings}
-		if _, merr := a.inboundService.UpdateInboundClient(mirrorData, clientId); merr != nil {
-			logger.Warning("mirroring a node client update onto the master's own row: ", merr)
-		}
-	}
-	// Propagate this client's identity (uuid/subId only) onto any OTHER Node-attached
-	// inbound that already has a same-named client of its own (see addInboundClient).
-	if entry, eerr := singlePostedClientEntry(inbound.Settings); eerr == nil {
-		syncEmail := postedClientEmail(inbound)
-		uuidVal, _ := entry["id"].(string)
-		subIdVal, _ := entry["subId"].(string)
-		if syncEmail != "" && uuidVal != "" {
-			a.syncClientIdentityToNodes(syncEmail, uuidVal, subIdVal)
+		if merr := a.inboundService.WriteNodeClientMirror(mirrorData, clientId); merr != nil {
+			jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client saved on node, but master mirror failed: %w", merr))
+			return
 		}
 	}
 	// The edit is allowed to rename the account, and the ledger is keyed on email, so
@@ -1880,8 +1804,6 @@ func (a *InboundController) updateInboundClient(c *gin.Context) {
 		return
 	}
 
-	jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientUpdateSuccess"), nil)
-
 	// Reconcile the inbounds it is on now AND the ones it was just removed from:
 	// a dropped membership has to rewrite that daemon's config too, or the account
 	// keeps working there until something else happens to trigger a regeneration.
@@ -1890,7 +1812,15 @@ func (a *InboundController) updateInboundClient(c *gin.Context) {
 	// a new per-account routing rule on every inbound the old email was written into,
 	// and those inbounds are not otherwise in any of the three lists.
 	reconcile := unionInboundIds(unionInboundIds(membershipIds, previous), projected)
-	a.reconcileForInbounds(unionInboundIds(reconcile, renamed), needRestart)
+	if err := a.reconcileForInbounds(unionInboundIds(reconcile, renamed), needRestart); err != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client data was saved, but node synchronization failed: %w", err))
+		return
+	}
+	if err := a.syncPostedClientIdentities(inbound); err != nil {
+		jsonMsg(c, I18nWeb(c, "somethingWentWrong"), fmt.Errorf("client data was saved, but identity synchronization failed: %w", err))
+		return
+	}
+	jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.inboundClientUpdateSuccess"), nil)
 }
 
 // unionInboundIds merges two id lists, preserving order and dropping duplicates.
@@ -3500,9 +3430,10 @@ func (a *InboundController) applyClientMemberships(c *gin.Context, email string,
 // resolved from the single inbound in the request body. An account spanning
 // l2tp, wg-c and vless needs onL2tpClientChanged, onWgcClientChanged AND an Xray
 // restart from one request; the old shape could only ever fire the first.
-func (a *InboundController) reconcileForInbounds(inboundIds []int, needRestart bool) {
+func (a *InboundController) reconcileForInbounds(inboundIds []int, needRestart bool) error {
 	protocols := map[model.Protocol]bool{}
 	hasXray := false
+	var nodeErrors []string
 	for _, id := range inboundIds {
 		inbound, err := a.inboundService.GetInbound(id)
 		if err != nil || inbound == nil {
@@ -3516,17 +3447,26 @@ func (a *InboundController) reconcileForInbounds(inboundIds []int, needRestart b
 		// sent is the NODE's own id for this row (RemoteId), never the
 		// master's local Id -- same swap addInbound/updateInbound already do.
 		if inbound.NodeID != nil {
+			if inbound.RemoteId == nil || *inbound.RemoteId <= 0 {
+				nodeErrors = append(nodeErrors, fmt.Sprintf("inbound %d has no remote mapping", id))
+				continue
+			}
 			rt, err := runtime.RuntimeFor(inbound.NodeID)
 			if err != nil {
 				logger.Warning("node runtime unavailable for inbound ", id, ": ", err)
+				nodeErrors = append(nodeErrors, err.Error())
 				continue
 			}
-			masterId := inbound.Id
-			inbound.Id = remoteTargetID(inbound.NodeID, inbound.RemoteId, inbound.Id)
-			if _, _, err := rt.AddInboundClient(inbound); err != nil {
-				logger.Warning("node client sync failed for inbound ", id, ": ", err)
+			settings, err := service.NodeClientSettingsForSync(inbound)
+			if err != nil {
+				nodeErrors = append(nodeErrors, err.Error())
+				continue
 			}
-			inbound.Id = masterId
+			payload := &model.Inbound{Id: *inbound.RemoteId, Settings: settings}
+			if _, _, err := rt.AddInboundClient(payload); err != nil {
+				logger.Warning("node client sync failed for inbound ", id, ": ", err)
+				nodeErrors = append(nodeErrors, err.Error())
+			}
 			continue
 		}
 		if inbound.Core == "singbox" || inbound.Protocol == "shadowtls" {
@@ -3590,6 +3530,10 @@ func (a *InboundController) reconcileForInbounds(inboundIds []int, needRestart b
 	if xrayOnly {
 		a.xrayService.SetToNeedRestart()
 	}
+	if len(nodeErrors) > 0 {
+		return fmt.Errorf("%s", strings.Join(nodeErrors, "; "))
+	}
+	return nil
 }
 
 // postedClientEmail reads the account name out of a client-mutating request body.

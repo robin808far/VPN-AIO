@@ -97,6 +97,7 @@ func (a *NodeController) initRouter(g *gin.RouterGroup) {
 		nodeapi.POST("/inbounds/:id/clients", a.requireScope(service.ScopeNodeAdmin), a.nodeAddInboundClient)
 		nodeapi.POST("/inbounds/:id/clients/:clientId", a.requireScope(service.ScopeNodeAdmin), a.nodeUpdateInboundClient)
 		nodeapi.POST("/inbounds/:id/clients/:clientId/del", a.requireScope(service.ScopeNodeAdmin), a.nodeDelInboundClient)
+		nodeapi.POST("/clients/identity", a.requireScope(service.ScopeNodeAdmin), a.nodeSyncClientIdentity)
 		nodeapi.POST("/restart", a.requireScope(service.ScopeNodeAdmin), a.nodeRestartXray)
 	}
 }
@@ -161,6 +162,12 @@ func (a *NodeController) add(c *gin.Context) {
 	if errors.Is(err, service.ErrNodeTokenRequired) {
 		pureJsonMsg(c, http.StatusBadRequest, false, err.Error())
 		return
+	}
+	if err == nil && form.Enabled && created.Enabled && created.Status == "online" {
+		if syncErr := syncExistingClientIdentitiesToNode(created); syncErr != nil {
+			jsonMsgObj(c, "Node added", created, errors.New("node was added, but client identity synchronization failed: "+syncErr.Error()))
+			return
+		}
 	}
 	jsonMsgObj(c, "Node added", created, err)
 }
@@ -431,6 +438,16 @@ func (a *NodeController) nodeUpdateInbound(c *gin.Context) {
 	}
 	inbound.Id = id
 	inboundService := service.InboundService{}
+	stored, err := inboundService.GetInbound(id)
+	if err != nil {
+		jsonMsgObj(c, "Update inbound failed", nil, err)
+		return
+	}
+	inbound.Settings, err = service.MergeNodeInboundUpdate(stored, inbound)
+	if err != nil {
+		jsonMsgObj(c, "Update inbound failed", nil, err)
+		return
+	}
 	updated, needRestart, err := inboundService.UpdateInbound(inbound)
 	if err != nil {
 		jsonMsgObj(c, "Update inbound failed", nil, err)
@@ -476,7 +493,7 @@ func (a *NodeController) nodeAddInboundClient(c *gin.Context) {
 	}
 	data.Id = id
 	inboundService := service.InboundService{}
-	needRestart, err := inboundService.AddInboundClient(data)
+	needRestart, err := inboundService.UpsertNodeClients(data)
 	if err != nil {
 		jsonMsg(c, "Add client failed", err)
 		return
@@ -484,12 +501,8 @@ func (a *NodeController) nodeAddInboundClient(c *gin.Context) {
 	if needRestart {
 		(&service.XrayService{}).RestartXray(false)
 	}
-	// The master's Remote caller needs this inbound's resulting Settings (the
-	// full client list, not just the one it posted) to re-sync its own local
-	// mirror row -- without it the master's copy goes stale the moment a
-	// client is added, exactly like the inbound-level mirror gap this
-	// mirrors the fix for. Best-effort: a failed re-read must not turn a
-	// successful add into a reported failure, since the write already landed.
+	// Retain the response shape for existing callers. The master must mirror
+	// only the client(s) it posted, never this node's independent users.
 	updated, _ := inboundService.GetInbound(id)
 	jsonMsgObj(c, "Client added", updated, nil)
 }
