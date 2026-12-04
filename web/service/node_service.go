@@ -166,12 +166,33 @@ func (s *NodeService) adoptRemoteInbounds(node *model.Node) error {
 		mirrored.NodeID = &nodeID
 		mirrored.RemoteId = &remoteId
 		mirrored.ClientStats = nil
-		if cerr := database.GetDB().Create(&mirrored).Error; cerr != nil {
+		originalTag := mirrored.Tag
+		cerr := database.GetDB().Create(&mirrored).Error
+		if cerr != nil && isUniqueConstraintErr(cerr) {
+			// The node's own tag collides with a tag already visible on the
+			// master (its own local inbound, or another node's mirrored
+			// inbound) -- `tag` is globally unique across the table. Retry
+			// once with a tag namespaced to this node so the inbound is still
+			// adopted instead of silently vanishing from the master forever.
+			mirrored.Id = 0
+			mirrored.Tag = fmt.Sprintf("node%d-%s", nodeID, originalTag)
+			cerr = database.GetDB().Create(&mirrored).Error
+		}
+		if cerr != nil {
 			logger.Warningf("node %s: adopting inbound %q (remote id %d) failed: %v", node.Name, ib.Remark, ib.Id, cerr)
 			continue
 		}
 	}
 	return nil
+}
+
+// isUniqueConstraintErr reports whether err is a unique-constraint violation
+// from the underlying SQLite driver (gorm does not normalize this to a
+// typed/sentinel error for SQLite), so adoptRemoteInbounds can tell a tag
+// collision -- recoverable by retrying under a namespaced tag -- apart from
+// any other Create failure, which must still be logged and skipped as-is.
+func isUniqueConstraintErr(err error) bool {
+	return err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed")
 }
 
 // Update applies the editable fields of an existing node. An empty token keeps
