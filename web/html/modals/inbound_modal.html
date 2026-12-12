@@ -46,6 +46,79 @@
     </template>
 </a-modal>
 {{end}}
+<style>
+    /* Scanner-only overrides: the shared table skin otherwise adds large cell padding. */
+    .reality-finder-modal .ant-modal-body {
+        padding: 16px;
+        max-height: calc(100vh - 112px);
+        overflow-y: auto;
+    }
+    .reality-finder-modal .ant-modal-body > p { margin-bottom: 8px; }
+    .reality-finder-modal .reality-finder-table { margin-top: 12px; }
+    .reality-finder-modal .reality-finder-table .ant-table.ant-table-small .ant-table-thead > tr > th,
+    .reality-finder-modal .reality-finder-table .ant-table.ant-table-small .ant-table-tbody > tr > td {
+        padding: 7px 6px;
+        line-height: 24px;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .reality-finder-modal .reality-finder-table .ant-table.ant-table-small .ant-table-thead > tr > th {
+        font-size: 12px;
+        line-height: 20px;
+    }
+    .reality-finder-modal .ant-table table { width: 100%; table-layout: fixed; }
+    .reality-finder-modal .ant-table .ant-table-body { max-height: none; }
+    .reality-finder-modal .ant-tag {
+        max-width: 100%;
+        margin: 0;
+        padding: 0 5px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    .reality-finder-modal .ant-btn-sm { height: 24px; padding: 0 3px; line-height: 22px; }
+    .reality-finder-modal .reality-finder-table .ant-table .reality-finder-target.ant-btn {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        font: inherit;
+        color: inherit;
+        text-align: start;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .reality-finder-target bdi { display: block; overflow: hidden; text-overflow: ellipsis; }
+    .reality-finder-modal .reality-finder-target:focus-visible {
+        outline: 2px solid var(--accent, #008771);
+        outline-offset: 1px;
+    }
+    .reality-finder-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+    .reality-finder-values {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 12px;
+        width: 440px;
+        max-width: calc(100vw - 64px);
+        max-height: 60vh;
+        margin: 0;
+        overflow-y: auto;
+        line-height: 1.5;
+    }
+    .reality-finder-values dt { font-weight: 600; }
+    .reality-finder-values dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    @media (max-width: 767px) {
+        /* Ten columns need scrolling on a phone; only the table, never the modal. */
+        .reality-finder-modal .ant-modal-body { padding: 12px; }
+        .reality-finder-modal .ant-table-content { overflow-x: auto; }
+        .reality-finder-modal .ant-table table { min-width: 840px; }
+    }
+</style>
 <script>
     // Make inModal globally available to ensure it works with any base path
     // The lowest port at or above `from` that no existing inbound already claims, so
@@ -374,37 +447,56 @@
             realityFinderColumns: [{
                 title: "Target",
                 dataIndex: "target",
+                width: "20%",
+                ellipsis: true,
+                scopedSlots: { customRender: "target" },
             }, {
                 title: '{{ i18n "pages.inbounds.realityScanner.testedSni" }}',
                 dataIndex: "sni",
+                width: "13%",
+                ellipsis: true,
                 customRender: (name, row) => realitySniEvidence(row).tested || '{{ i18n "pages.inbounds.realityScanner.notTested" }}',
             }, {
                 title: "Status",
                 dataIndex: "feasible",
+                width: "13%",
+                ellipsis: true,
                 scopedSlots: { customRender: "status" },
             }, {
                 title: "TLS",
                 dataIndex: "tlsVersion",
+                width: "5%",
+                ellipsis: true,
             }, {
                 title: "ALPN",
                 dataIndex: "alpn",
+                width: "7%",
+                ellipsis: true,
             }, {
                 title: "Key Exchange",
                 dataIndex: "keyExchange",
+                width: "11%",
+                ellipsis: true,
             }, {
                 title: "Certificate",
                 dataIndex: "certificate",
+                ellipsis: true,
             }, {
                 title: "Cert chain",
                 dataIndex: "certChain",
+                width: "9%",
+                ellipsis: true,
                 customRender: (v) => v ? v + " B" : "",
             }, {
                 title: "Latency",
                 dataIndex: "latencyMs",
+                width: "8%",
+                ellipsis: true,
                 customRender: (v) => v ? v + " ms" : "",
             }, {
                 title: "",
                 key: "use",
+                width: "5%",
                 scopedSlots: { customRender: "use" },
             }],
             get singboxJsonStatus() {

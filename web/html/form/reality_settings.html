@@ -119,15 +119,36 @@
             <a-button danger @click="clearMldsa65">Clear</a-button>
         </a-space>
     </a-form-item>
-    <a-modal v-model="realityFinderOpen" title="REALITY Target Scanner" :footer="null" :width="900"
-        :dialog-style="{ top: '60px' }">
-        <p style="margin-top:-8px;">Scan a public IP, CIDR range, or domain to discover REALITY targets.
+    <a-modal v-model="realityFinderOpen" title="REALITY Target Scanner" :footer="null" :width="1100"
+        wrap-class-name="reality-finder-modal" :dialog-style="{ top: '24px', maxWidth: 'calc(100vw - 32px)' }">
+        <p>Scan a public IP, CIDR range, or domain to discover REALITY targets.
             Leave the box empty to probe common candidates. {{ i18n "pages.inbounds.realityScanner.publicOnly" }}</p>
         <p>{{ i18n "pages.inbounds.realityScanner.finderNotice" }}</p>
         <a-input-search v-model="realityFinderQuery" placeholder="IP, CIDR, or domain — leave empty for common candidates"
             enter-button="Scan" @search="runRealityFinder" :disabled="realityFinderBusy"></a-input-search>
-        <a-table :columns="realityFinderColumns" :data-source="realityFinderRows" :loading="realityFinderBusy"
-            :pagination="{ pageSize: 10 }" :scroll="{ x: 1400 }" row-key="target" size="small" style="margin-top:12px;">
+        <a-table class="reality-finder-table" :columns="realityFinderColumns" :data-source="realityFinderRows"
+            :loading="realityFinderBusy" :pagination="{ pageSize: 10 }" table-layout="fixed" row-key="target" size="small">
+            <template slot="target" slot-scope="text, record">
+                <a-popover :trigger="['hover', 'focus', 'click']" placement="bottomLeft"
+                    :overlay-class-name="'reality-finder-details ' + themeSwitcher.currentTheme">
+                    <template slot="content">
+                        <dl class="reality-finder-values">
+                            <template v-for="column in realityFinderColumns" v-if="column.dataIndex">
+                                <dt :key="column.dataIndex + '-label'">[[ column.title ]]</dt>
+                                <dd :key="column.dataIndex + '-value'"><bdi>[[ column.dataIndex === 'feasible'
+                                    ? (record.feasible ? realityFinderFeasibleText : 'Unusable')
+                                    : column.customRender ? column.customRender(record[column.dataIndex], record)
+                                    : (record[column.dataIndex] || '—') ]]</bdi></dd>
+                            </template>
+                            <template v-if="record.error">
+                                <dt>Error</dt><dd>[[ record.error ]]</dd>
+                            </template>
+                        </dl>
+                    </template>
+                    <a-button type="link" size="small" class="reality-finder-target"
+                        :aria-label="'Details for target ' + record.target"><bdi>[[ text ]]</bdi></a-button>
+                </a-popover>
+            </template>
             <template slot="status" slot-scope="text, record">
                 <a-tag :color="record.feasible ? 'green' : 'red'">[[ record.feasible ? realityFinderFeasibleText : 'Unusable' ]]</a-tag>
             </template>
@@ -136,7 +157,7 @@
                     :aria-label="'Use target ' + record.target">Use</a-button>
             </template>
         </a-table>
-        <div style="text-align:right; margin-top:8px;">
+        <div class="reality-finder-actions">
             <a-button type="primary" @click="runRealityFinder" :loading="realityFinderBusy">Rescan</a-button>
         </div>
     </a-modal>
