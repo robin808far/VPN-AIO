@@ -403,6 +403,12 @@ func TestRealityScannerLabelLocalization(t *testing.T) {
 					t.Fatal(err)
 				}
 				for _, key := range keys {
+					if key == "candidateSni" {
+						if strings.Contains(rendered.String(), template.HTMLEscapeString(want[key])) {
+							t.Errorf("legacy=%v: Candidate SNI must not be displayed", legacy)
+						}
+						continue
+					}
 					if !strings.Contains(rendered.String(), template.HTMLEscapeString(want[key])) {
 						t.Errorf("legacy=%v: scanner label %s missing from rendered UI", legacy, key)
 					}
