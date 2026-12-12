@@ -9,6 +9,7 @@ const timers = new Set();
 const listeners = new Map();
 const context = vm.createContext({
     console, crypto: require('crypto').webcrypto,
+    axios: { get: async () => ({ data: { success: true, msg: '', obj: [] } }) },
     document: { addEventListener() {} },
     location: { hostname: 'example.test', protocol: 'https:' },
     localStorage: { getItem: () => 'false', setItem() {} },
@@ -28,7 +29,15 @@ context.Vue = class {
         this.$options = options;
         Object.defineProperties(this, Object.getOwnPropertyDescriptors(options.data || {}));
         for (const [key, fn] of Object.entries(options.methods || {})) this[key] = fn.bind(this);
-        for (const [key, fn] of Object.entries(options.computed || {})) Object.defineProperty(this, key, { get: fn.bind(this) });
+        for (const [key, definition] of Object.entries(options.computed || {})) {
+            const descriptor = typeof definition === 'function'
+                ? { get: definition.bind(this) }
+                : {
+                    get: typeof definition.get === 'function' ? definition.get.bind(this) : undefined,
+                    set: typeof definition.set === 'function' ? definition.set.bind(this) : undefined,
+                };
+            Object.defineProperty(this, key, descriptor);
+        }
         this.$message = { error: message => { throw new Error(message); } };
         this.$nextTick = () => {};
     }

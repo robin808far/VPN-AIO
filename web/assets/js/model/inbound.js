@@ -1414,7 +1414,7 @@ var RealityStreamSettings = class RealityStreamSettings extends XrayCommonClass 
             show: this.show,
             xver: this.xver,
             target: this.target,
-            serverNames: this.serverNames.split(","),
+            serverNames: this.serverNames.split(",").map(name => name.trim()).filter(Boolean),
             privateKey: this.privateKey,
             minClientVer: this.minClientVer,
             maxClientVer: this.maxClientVer,

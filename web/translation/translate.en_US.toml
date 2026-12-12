@@ -726,6 +726,18 @@ singboxNoStats = "Per-account traffic is tracked on the Clients page."
 "sharedUsageHint" = "Xray counts traffic per account, not per inbound, so this figure is the account's remaining usage shared across every Xray inbound serving it."
 "onlineShared" = "Online, on one of this account's Xray inbounds. Xray does not report which one."
 
+[pages.inbounds.realityScanner]
+"testedSni" = "Tested SNI"
+"candidateSni" = "Candidate SNI (not tested)"
+"notTested" = "Not tested"
+"publicOnly" = "Only public IP destinations are allowed."
+"trustUnchecked" = "Certificate trust is not checked."
+"probedDestination" = "Probed destination"
+"capabilityFailed" = "TLS capability check failed"
+"capabilityChecked" = "TLS capability checked"
+"finderNotice" = "TLS capability is checked; certificate trust is not checked. Other certificate names are untested candidates."
+"tlsFeasible" = "TLS feasible"
+
 [pages.inbounds.periodicTrafficReset]
 "never" = "Never"
 "daily" = "Daily"

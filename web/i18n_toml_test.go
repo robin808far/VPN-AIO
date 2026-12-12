@@ -1,10 +1,16 @@
 package web
 
 import (
+	"bytes"
+	"html/template"
 	"io/fs"
+	"net/http/httptest"
 	"sort"
+	"strings"
 	"testing"
 
+	"github.com/gin-gonic/gin"
+	"github.com/mhsanaei/3x-ui/v2/web/locale"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -248,6 +254,12 @@ var knownMissing = keySet(
 	"pages.nodes.inboundNode", "pages.nodes.inboundNodeDesc",
 	"pages.nodes.inboundNodeLocal", "pages.nodes.latency",
 	"pages.nodes.updateAvailable", "pages.nodes.updated",
+	// REALITY scanner evidence is translated in EN/FA; other locales use English.
+	"pages.inbounds.realityScanner.testedSni", "pages.inbounds.realityScanner.candidateSni",
+	"pages.inbounds.realityScanner.notTested", "pages.inbounds.realityScanner.publicOnly",
+	"pages.inbounds.realityScanner.trustUnchecked", "pages.inbounds.realityScanner.probedDestination",
+	"pages.inbounds.realityScanner.capabilityFailed", "pages.inbounds.realityScanner.capabilityChecked",
+	"pages.inbounds.realityScanner.finderNotice", "pages.inbounds.realityScanner.tlsFeasible",
 )
 
 // flattenKeys collapses nested TOML tables into dotted keys (e.g. "pages.core.title").
@@ -310,5 +322,92 @@ func TestTranslationKeyParity(t *testing.T) {
 				"(translate them or add to knownMissing): %v",
 				e.Name(), len(newlyMissing), newlyMissing)
 		}
+	}
+}
+
+type realityScannerLocaleSettings struct{}
+
+func (realityScannerLocaleSettings) GetTgLang() (string, error) { return "en-US", nil }
+
+func TestRealityScannerLabelLocalization(t *testing.T) {
+	const prefix = "pages.inbounds.realityScanner."
+	keys := []string{"testedSni", "candidateSni", "notTested", "publicOnly", "trustUnchecked",
+		"probedDestination", "capabilityFailed", "capabilityChecked", "finderNotice", "tlsFeasible"}
+	messages := make(map[string]map[string]string)
+	for _, lang := range []string{"en_US", "fa_IR"} {
+		data, err := i18nFS.ReadFile("translation/translate." + lang + ".toml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var document struct {
+			Pages struct {
+				Inbounds struct{ RealityScanner map[string]string }
+			}
+		}
+		if err := toml.Unmarshal(data, &document); err != nil {
+			t.Fatal(err)
+		}
+		messages[lang] = document.Pages.Inbounds.RealityScanner
+		for _, key := range keys {
+			if strings.TrimSpace(messages[lang][key]) == "" {
+				t.Fatalf("%s: missing scanner label %s", lang, key)
+			}
+			if lang == "fa_IR" && messages[lang][key] == messages["en_US"][key] {
+				t.Fatalf("fa_IR: scanner label %s still uses English", key)
+			}
+		}
+	}
+	oldWeb, oldBot := locale.LocalizerWeb, locale.LocalizerBot
+	t.Cleanup(func() { locale.LocalizerWeb, locale.LocalizerBot = oldWeb, oldBot })
+	if err := locale.InitLocalizer(i18nFS, realityScannerLocaleSettings{}); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := fs.ReadDir(i18nFS, "translation")
+	if err != nil {
+		t.Fatal(err)
+	}
+	languages := []string{"de_DE"} // An unavailable locale must also receive readable English.
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			languages = append(languages, strings.TrimSuffix(strings.TrimPrefix(entry.Name(), "translate."), ".toml"))
+		}
+	}
+	for _, lang := range languages {
+		t.Run(lang, func(t *testing.T) {
+			c, _ := gin.CreateTestContext(httptest.NewRecorder())
+			c.Request = httptest.NewRequest("GET", "/", nil)
+			c.Request.Header.Set("Accept-Language", strings.ReplaceAll(lang, "_", "-"))
+			locale.LocalizerMiddleware()(c)
+			translate := func(key string) string { return locale.I18n(locale.Web, key) }
+			want := messages["en_US"]
+			if lang == "fa_IR" {
+				want = messages[lang]
+			}
+			for _, key := range keys {
+				if got := translate(prefix + key); got != want[key] {
+					t.Fatalf("%s: got %q, want %q", key, got, want[key])
+				}
+			}
+			view := template.New("scanner").Funcs(template.FuncMap{"i18n": translate})
+			view, err := view.ParseFiles("html/form/reality_settings.html", "html/modals/inbound_modal.html")
+			if err != nil {
+				t.Fatal(err)
+			}
+			view, err = view.Parse(`{{define "form/inbound"}}{{template "form/realitySettings"}}{{end}}{{define "form/inbound/legacy"}}{{template "form/realitySettings"}}{{end}}`)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, legacy := range []bool{false, true} {
+				var rendered bytes.Buffer
+				if err := view.ExecuteTemplate(&rendered, "modals/inboundModal", map[string]any{"legacyInboundForm": legacy}); err != nil {
+					t.Fatal(err)
+				}
+				for _, key := range keys {
+					if !strings.Contains(rendered.String(), template.HTMLEscapeString(want[key])) {
+						t.Errorf("legacy=%v: scanner label %s missing from rendered UI", legacy, key)
+					}
+				}
+			}
+		})
 	}
 }

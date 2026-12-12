@@ -207,6 +207,26 @@ if [[ -z "$TESTS_SEL" || ",$TESTS_SEL," == *",export-js,"* || ",$TESTS_SEL," == 
       echo "FATAL: inbound.js client-model test failed (see output above)." >&2
       exit 1
     fi
+    echo "[run] sing-box modal/model test..."
+    if ! node "$SCRIPT_DIR/export_test/singbox.test.js"; then
+      echo "FATAL: sing-box modal/model test failed (see output above)." >&2
+      exit 1
+    fi
+    echo "[run] inbound save-form test..."
+    if ! node "$SCRIPT_DIR/export_test/inbound-save.test.js"; then
+      echo "FATAL: inbound save-form test failed (see output above)." >&2
+      exit 1
+    fi
+    echo "[run] SpiderX refresh test..."
+    if ! node "$SCRIPT_DIR/export_test/spiderx-refresh.test.js"; then
+      echo "FATAL: SpiderX refresh test failed (see output above)." >&2
+      exit 1
+    fi
+    echo "[run] REALITY SNI test..."
+    if ! node "$SCRIPT_DIR/export_test/reality-sni.test.js"; then
+      echo "FATAL: REALITY SNI test failed (see output above)." >&2
+      exit 1
+    fi
   else
     echo "[run] node not found: skipping host-side JS tests (install node to enable)." >&2
   fi

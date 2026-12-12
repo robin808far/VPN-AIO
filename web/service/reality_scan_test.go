@@ -1,16 +1,10 @@
 package service
 
 import (
-	"crypto/rand"
-	"crypto/rsa"
+	"context"
 	"crypto/tls"
-	"crypto/x509"
-	"crypto/x509/pkix"
-	"math/big"
-	"net"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestNormalizeRealityTarget(t *testing.T) {
@@ -52,44 +46,16 @@ func TestFindRealityTargetsRejectsHugeCIDR(t *testing.T) {
 // A local TLS 1.3 + h2 endpoint: the probe must mark it Feasible, read the
 // leaf's CN and SANs, and time the handshake.
 func TestProbeRealityTargetFeasible(t *testing.T) {
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	cert := realityTestCertificate(t, "target.local", "target.local", "alt.target.local")
+	address := realityTestTLSServer(t, &tls.Config{
+		Certificates: []tls.Certificate{cert},
+		NextProtos:   []string{"h2", "http/1.1"},
+	})
+	scanner := newRealityScanner(nil, realityTestPublicDial(t, address))
+	res, err := scanner.scan(context.Background(), "1.1.1.1", "target.local")
 	if err != nil {
 		t.Fatal(err)
 	}
-	tmpl := &x509.Certificate{
-		SerialNumber: big.NewInt(1),
-		Subject:      pkix.Name{CommonName: "target.local"},
-		DNSNames:     []string{"target.local", "alt.target.local"},
-		NotAfter:     time.Now().Add(time.Hour),
-		NotBefore:    time.Now().Add(-time.Hour),
-	}
-	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
-	if err != nil {
-		t.Fatal(err)
-	}
-	cert := tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}
-
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ln.Close()
-	go func() {
-		for {
-			c, err := ln.Accept()
-			if err != nil {
-				return
-			}
-			srv := tls.Server(c, &tls.Config{
-				Certificates: []tls.Certificate{cert},
-				NextProtos:   []string{"h2", "http/1.1"},
-			})
-			go srv.Handshake()
-		}
-	}()
-
-	host, port, _ := net.SplitHostPort(ln.Addr().String())
-	res := probeRealityTarget(host, port, "target.local")
 	if !res.Feasible {
 		t.Fatalf("probe of TLS 1.3 + X25519 endpoint not Feasible: %+v", res)
 	}
@@ -99,7 +65,33 @@ func TestProbeRealityTargetFeasible(t *testing.T) {
 	if res.Certificate != "target.local" || !strings.Contains(strings.Join(res.ServerNames, ","), "alt.target.local") {
 		t.Errorf("unexpected certificate data: %+v", res)
 	}
-	if res.CertChain != len(der) {
-		t.Errorf("CertChain = %d, want %d", res.CertChain, len(der))
+	if res.CertChain != len(cert.Certificate[0]) {
+		t.Errorf("CertChain = %d, want %d", res.CertChain, len(cert.Certificate[0]))
+	}
+}
+
+func TestScanRealityTargetUsesRequestedSNI(t *testing.T) {
+	serverNames := make(chan string, 2)
+	address := realityTestTLSServer(t, &tls.Config{
+		Certificates: []tls.Certificate{realityTestCertificate(t, "target.local", "target.local", "selected.local")},
+		NextProtos:   []string{"h2"},
+		GetConfigForClient: func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
+			serverNames <- hello.ServerName
+			return nil, nil
+		},
+	})
+	scanner := newRealityScanner(nil, realityTestPublicDial(t, address))
+	res, err := scanner.scan(context.Background(), "1.1.1.1", " Selected.Local. ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.SNI != "selected.local" {
+		t.Fatalf("ScanRealityTarget SNI = %q, want selected.local", res.SNI)
+	}
+	if got := <-serverNames; got != "selected.local" {
+		t.Fatalf("TLS ClientHello SNI = %q, want selected.local", got)
+	}
+	if !res.SNITested {
+		t.Fatal("completed non-empty SNI handshake was not marked tested")
 	}
 }

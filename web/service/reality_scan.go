@@ -1,13 +1,17 @@
 package service
 
 import (
+	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -24,7 +28,49 @@ const (
 	realityMaxScanHosts = 256
 	// Concurrent probes during a Find Targets run.
 	realityScanWorkers = 16
+	// Hard ceiling on outbound TLS attempts, including curve retries and SAN
+	// re-probes, for one Find Targets request.
+	realityScanProbeBudget = 512
+	// Only a bounded number of independent scans may occupy resolver/worker
+	// goroutines at once. Additional requests fail fast instead of queueing.
+	realityMaxConcurrentScans = 4
 )
+
+var (
+	ErrRealityScanBusy        = errors.New("REALITY scanner is busy")
+	ErrRealityScanProbeBudget = errors.New("REALITY scan probe budget exhausted")
+	realityScanPermits        = make(chan struct{}, realityMaxConcurrentScans)
+	realityDialPermits        = make(chan struct{}, realityScanWorkers)
+)
+
+type realityProbeBudget struct{ remaining atomic.Int32 }
+
+func newRealityProbeBudget(limit int) *realityProbeBudget {
+	budget := &realityProbeBudget{}
+	budget.remaining.Store(int32(limit))
+	return budget
+}
+
+func (budget *realityProbeBudget) take() bool {
+	for remaining := budget.remaining.Load(); remaining > 0; remaining = budget.remaining.Load() {
+		if budget.remaining.CompareAndSwap(remaining, remaining-1) {
+			return true
+		}
+	}
+	return false
+}
+
+func beginRealityScan(ctx context.Context) (func(), error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	select {
+	case realityScanPermits <- struct{}{}:
+		return func() { <-realityScanPermits }, nil
+	default:
+		return nil, ErrRealityScanBusy
+	}
+}
 
 // Common destinations REALITY is known to work behind, probed when the
 // operator leaves the scanner box empty (mirrors 3x-ui's candidate list).
@@ -54,25 +100,30 @@ var realityCandidateTargets = []string{
 // RealityScanResult is one probed destination. It is the payload of both the
 // single-target scan (Scan button) and each row of the target finder.
 type RealityScanResult struct {
-	Target      string   `json:"target"`
-	Feasible    bool     `json:"feasible"`
-	SNI         string   `json:"sni"`
-	TLSVersion  string   `json:"tlsVersion"`
-	ALPN        string   `json:"alpn"`
-	KeyExchange string   `json:"keyExchange"`
-	Certificate string   `json:"certificate"`
-	Issuer      string   `json:"issuer"`
-	CertExpires string   `json:"certExpires"`
-	CertChain   int      `json:"certChain"`
-	LatencyMs   int64    `json:"latencyMs"`
-	ServerNames []string `json:"serverNames"`
-	Error       string   `json:"error"`
+	Target        string   `json:"target"`
+	Feasible      bool     `json:"feasible"`
+	SNI           string   `json:"sni"`
+	SNITested     bool     `json:"sniTested"`
+	SNICandidates []string `json:"sniCandidates"` // usable SAN hints, not proof of a handshake
+	TLSVersion    string   `json:"tlsVersion"`
+	ALPN          string   `json:"alpn"`
+	KeyExchange   string   `json:"keyExchange"`
+	Certificate   string   `json:"certificate"`
+	Issuer        string   `json:"issuer"`
+	CertExpires   string   `json:"certExpires"`
+	CertChain     int      `json:"certChain"`
+	LatencyMs     int64    `json:"latencyMs"`
+	ServerNames   []string `json:"serverNames"` // legacy SAN list; names are not all verified
+	Error         string   `json:"error"`
 }
 
 // normalizeRealityTarget splits "host", "host:port" or a URL-ish form into a
 // dialable host and port. A bare host means 443, like the examples in the form.
 func normalizeRealityTarget(raw string) (host, port string, err error) {
 	raw = strings.TrimSpace(raw)
+	if len(raw) > 2048 || strings.Contains(raw, "%") {
+		return "", "", fmt.Errorf("invalid target")
+	}
 	raw = strings.TrimPrefix(raw, "https://")
 	raw = strings.TrimPrefix(raw, "http://")
 	host0, _, hasPath := strings.Cut(raw, "/")
@@ -82,33 +133,57 @@ func normalizeRealityTarget(raw string) (host, port string, err error) {
 	if raw == "" {
 		return "", "", fmt.Errorf("target is empty")
 	}
+	port = "443"
 	if h, p, splitErr := net.SplitHostPort(raw); splitErr == nil {
 		pNum, pErr := strconv.Atoi(p)
 		if pErr != nil || pNum < 1 || pNum > 65535 {
 			return "", "", fmt.Errorf("invalid port %q", p)
 		}
-		return h, p, nil
+		host, port = h, strconv.Itoa(pNum)
+	} else {
+		host = raw
+		if strings.HasPrefix(host, "[") && strings.HasSuffix(host, "]") {
+			host = host[1 : len(host)-1]
+		}
 	}
-	if strings.Contains(raw, ":") {
-		// Not host:port (SplitHostPort would have taken it) — an IPv6 literal.
-		return strings.Trim(raw, "[]"), "443", nil
+	if ip, parseErr := netip.ParseAddr(host); parseErr == nil {
+		return ip.Unmap().String(), port, nil
 	}
-	return raw, "443", nil
+	host, err = normalizeRealityServerName(host)
+	if err != nil {
+		return "", "", fmt.Errorf("invalid target hostname")
+	}
+	return host, port, nil
 }
 
-// probeRealityTarget performs one handshake. The X25519 preference is forced
+// probe performs TLS handshake inspection against a prepared, pinned address.
+// The X25519 preference is forced
 // so a successful TLS 1.3 handshake certifies the exact key exchange REALITY
 // requires; servers that refuse X25519 fail the probe and are reported
 // infeasible with the handshake error attached.
-func probeRealityTarget(host, port, sni string) *RealityScanResult {
-	res := &RealityScanResult{Target: net.JoinHostPort(host, port), SNI: sni}
-	addr := net.JoinHostPort(host, port)
+func (s realityScanner) probe(ctx context.Context, destination realityScanDestination, sni string, budget *realityProbeBudget) *RealityScanResult {
+	res := &RealityScanResult{Target: destination.target(), SNI: sni}
+	ctx, cancel := context.WithTimeout(ctx, realityScanTimeout)
+	defer cancel()
 
 	dial := func(curves []tls.CurveID) (*tls.Conn, error) {
-		dialer := &net.Dialer{Timeout: realityScanTimeout}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if !budget.take() {
+			return nil, ErrRealityScanProbeBudget
+		}
+		select {
+		case realityDialPermits <- struct{}{}:
+			defer func() { <-realityDialPermits }()
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
 		cfg := &tls.Config{
-			ServerName:         sni,
-			InsecureSkipVerify: true, // we inspect the presented chain, not its trust
+			ServerName: sni,
+			// This is handshake/chain inspection only. Feasibility does not
+			// assert certificate trust, hostname validity or REALITY acceptance.
+			InsecureSkipVerify: true,
 			NextProtos:         []string{"h2", "http/1.1"},
 			MinVersion:         tls.VersionTLS12,
 		}
@@ -116,8 +191,19 @@ func probeRealityTarget(host, port, sni string) *RealityScanResult {
 			cfg.CurvePreferences = curves
 		}
 		start := time.Now()
-		conn, err := tls.DialWithDialer(dialer, "tcp", addr, cfg)
+		raw, err := s.dialContext(ctx, "tcp", destination.address())
 		if err != nil {
+			return nil, err
+		}
+		if deadline, ok := ctx.Deadline(); ok {
+			if err := raw.SetDeadline(deadline); err != nil {
+				_ = raw.Close()
+				return nil, err
+			}
+		}
+		conn := tls.Client(raw, cfg)
+		if err := conn.HandshakeContext(ctx); err != nil {
+			_ = raw.Close()
 			return nil, err
 		}
 		res.LatencyMs = time.Since(start).Milliseconds()
@@ -126,6 +212,10 @@ func probeRealityTarget(host, port, sni string) *RealityScanResult {
 
 	conn, err := dial([]tls.CurveID{tls.X25519})
 	if err != nil {
+		if errors.Is(err, ErrRealityScanProbeBudget) || ctx.Err() != nil {
+			res.Error = err.Error()
+			return res
+		}
 		// Retry without a curve preference so a server that only negotiates
 		// other groups still gets its chain reported, just not "Feasible".
 		conn, err = dial(nil)
@@ -139,6 +229,7 @@ func probeRealityTarget(host, port, sni string) *RealityScanResult {
 	defer conn.Close()
 
 	state := conn.ConnectionState()
+	res.SNITested = sni != "" && state.HandshakeComplete
 	res.TLSVersion = tlsVersionName(state.Version)
 	res.ALPN = state.NegotiatedProtocol
 	if len(state.PeerCertificates) == 0 {
@@ -157,13 +248,11 @@ func probeRealityTarget(host, port, sni string) *RealityScanResult {
 		res.CertChain += len(c.Raw)
 	}
 	res.ServerNames = append(res.ServerNames, leaf.DNSNames...)
+	res.SNICandidates = realitySNICandidates(res.ServerNames)
 
 	// REALITY feasibility: TLS 1.3 with the forced-X25519 handshake proven
 	// above — the pair a REALITY steal-yourself target needs.
 	res.Feasible = state.Version == tls.VersionTLS13 && res.KeyExchange != ""
-	if res.Feasible && res.SNI == "" && len(res.ServerNames) > 0 {
-		res.SNI = res.ServerNames[0]
-	}
 	return res
 }
 
@@ -182,25 +271,69 @@ func tlsVersionName(v uint16) string {
 }
 
 // ScanRealityTarget validates one operator-typed destination for the Target
-// field, its SNI defaulting to the host itself.
-func (s *ServerService) ScanRealityTarget(target string) (*RealityScanResult, error) {
+// field, its SNI defaulting to the host itself. An explicitly selected SNI is
+// passed through so the probe tests the same fronting name the form will save.
+func (s *ServerService) ScanRealityTarget(target string, requestedSNI ...string) (*RealityScanResult, error) {
+	return s.ScanRealityTargetContext(context.Background(), target, requestedSNI...)
+}
+
+func (s *ServerService) ScanRealityTargetContext(ctx context.Context, target string, requestedSNI ...string) (*RealityScanResult, error) {
+	return newRealityScanner(nil, nil).scan(ctx, target, requestedSNI...)
+}
+
+func (s realityScanner) scan(ctx context.Context, target string, requestedSNI ...string) (*RealityScanResult, error) {
+	release, err := beginRealityScan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	host, port, err := normalizeRealityTarget(target)
 	if err != nil {
 		return nil, err
 	}
 	sni := host
-	if net.ParseIP(host) != nil {
+	if _, err := netip.ParseAddr(host); err == nil {
 		sni = "" // certificates for IPs come back via SANs, not SNI
 	}
-	return probeRealityTarget(host, port, sni), nil
+	if len(requestedSNI) > 0 && strings.TrimSpace(requestedSNI[0]) != "" {
+		sni, err = normalizeRealityServerName(requestedSNI[0])
+		if err != nil {
+			return nil, err
+		}
+	}
+	ctx, cancel := context.WithTimeout(ctx, realityScanTimeout)
+	defer cancel()
+	destination, err := s.prepare(ctx, host, port)
+	if err != nil {
+		return nil, err
+	}
+	result := s.probe(ctx, destination, sni, newRealityProbeBudget(2))
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	return result, nil
 }
 
 // FindRealityTargets probes many destinations at once: an empty query walks
 // the common-candidate list, a domain is tried bare and with www., and an IP
-// or CIDR is swept on 443 with the certificates' own names as the SNI hint.
+// or CIDR is swept on 443 and its first usable SAN is re-probed as the SNI.
 func (s *ServerService) FindRealityTargets(query string) ([]*RealityScanResult, error) {
+	return s.FindRealityTargetsContext(context.Background(), query)
+}
+
+func (s *ServerService) FindRealityTargetsContext(ctx context.Context, query string) ([]*RealityScanResult, error) {
+	return newRealityScanner(nil, nil).find(ctx, query)
+}
+
+func (s realityScanner) find(ctx context.Context, query string) ([]*RealityScanResult, error) {
+	release, err := beginRealityScan(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	type job struct {
 		host, port, sni string
+		discover        bool
 	}
 
 	var jobs []job
@@ -211,51 +344,77 @@ func (s *ServerService) FindRealityTargets(query string) ([]*RealityScanResult, 
 			jobs = append(jobs, job{host: t, port: "443", sni: t})
 		}
 	case strings.Contains(query, "/"):
-		_, ipnet, err := net.ParseCIDR(query)
+		network, err := netip.ParsePrefix(query)
 		if err != nil {
 			return nil, fmt.Errorf("invalid CIDR %q", query)
 		}
-		bits, total := ipnet.Mask.Size()
+		bits, total := network.Bits(), network.Addr().BitLen()
 		if total-bits > 8 {
 			return nil, fmt.Errorf("range /%d too large, scan at most %d hosts (use a /%d or smaller)",
 				bits, realityMaxScanHosts, total-8)
 		}
-		for ip, count := ipnet.IP.Mask(ipnet.Mask), 0; ip != nil && count < realityMaxScanHosts; incIP(ip) {
-			host := ip.String()
-			jobs = append(jobs, job{host: host, port: "443", sni: ""})
-			count++
-			if ip.Equal(lastIP(ipnet)) {
-				break
-			}
+		for ip, count := network.Masked().Addr(), 0; count < 1<<(total-bits); ip, count = ip.Next(), count+1 {
+			jobs = append(jobs, job{host: ip.Unmap().String(), port: "443", discover: true})
 		}
 	default:
-		if ip := net.ParseIP(query); ip != nil {
-			jobs = append(jobs, job{host: ip.String(), port: "443", sni: ""})
-			break
-		}
 		host, port, err := normalizeRealityTarget(query)
 		if err != nil {
 			return nil, err
 		}
+		if _, err := netip.ParseAddr(host); err == nil {
+			jobs = append(jobs, job{host: host, port: port, discover: true})
+			break
+		}
 		jobs = append(jobs, job{host: host, port: port, sni: host})
-		if !strings.HasPrefix(host, "www.") && net.ParseIP(host) == nil {
+		if !strings.HasPrefix(host, "www.") {
 			jobs = append(jobs, job{host: "www." + host, port: port, sni: "www." + host})
 		}
 	}
 
 	results := make([]*RealityScanResult, len(jobs))
-	sem := make(chan struct{}, realityScanWorkers)
-	var wg sync.WaitGroup
-	for i, j := range jobs {
-		wg.Add(1)
-		go func(i int, j job) {
-			defer wg.Done()
-			sem <- struct{}{}
-			defer func() { <-sem }()
-			results[i] = probeRealityTarget(j.host, j.port, j.sni)
-		}(i, j)
+	destinations := make([]realityScanDestination, len(jobs))
+	prepareErrors := make([]error, len(jobs))
+	budget := newRealityProbeBudget(realityScanProbeBudget)
+	// Finish all resolution/policy checks before the first dial. In particular,
+	// a CIDR cannot start a partially permitted sweep.
+	runRealityScanJobs(ctx, len(jobs), func(i int) {
+		j := jobs[i]
+		destinations[i], prepareErrors[i] = s.prepare(ctx, j.host, j.port)
+		if prepareErrors[i] != nil {
+			results[i] = &RealityScanResult{Target: net.JoinHostPort(j.host, j.port), Error: prepareErrors[i].Error()}
+		}
+	})
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
-	wg.Wait()
+	if query != "" {
+		for i, err := range prepareErrors {
+			if err != nil && (i == 0 || strings.Contains(query, "/")) {
+				return nil, err
+			}
+		}
+	}
+	runRealityScanJobs(ctx, len(jobs), func(i int) {
+		if prepareErrors[i] != nil {
+			return
+		}
+		probeCtx, cancel := context.WithTimeout(ctx, realityScanTimeout)
+		defer cancel()
+		res := s.probe(probeCtx, destinations[i], jobs[i].sni, budget)
+		if jobs[i].discover && res.Error == "" && len(res.SNICandidates) > 0 && probeCtx.Err() == nil {
+			// A SAN is only a hint until a second handshake with that exact SNI
+			// completes. Reuse the same numeric destination, not candidate DNS.
+			discoveryCandidates := res.SNICandidates
+			res = s.probe(probeCtx, destinations[i], discoveryCandidates[0], budget)
+			if res.Error != "" {
+				res.SNICandidates = discoveryCandidates
+			}
+		}
+		results[i] = res
+	})
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	sort.Slice(results, func(a, b int) bool {
 		if results[a].Feasible != results[b].Feasible {
@@ -266,22 +425,29 @@ func (s *ServerService) FindRealityTargets(query string) ([]*RealityScanResult, 
 	return results, nil
 }
 
-// incIP steps an IPv4/IPv6 address in place.
-func incIP(ip net.IP) {
-	for i := len(ip) - 1; i >= 0; i-- {
-		ip[i]++
-		if ip[i] != 0 {
-			return
+func runRealityScanJobs(ctx context.Context, count int, work func(int)) {
+	indices := make(chan int)
+	var wg sync.WaitGroup
+	for worker := 0; worker < realityScanWorkers && worker < count; worker++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range indices {
+				if ctx.Err() != nil {
+					return
+				}
+				work(i)
+			}
+		}()
+	}
+schedule:
+	for i := 0; i < count; i++ {
+		select {
+		case <-ctx.Done():
+			break schedule
+		case indices <- i:
 		}
 	}
-}
-
-// lastIP returns the broadcast address of a masked network.
-func lastIP(ipnet *net.IPNet) net.IP {
-	ip := make(net.IP, len(ipnet.IP))
-	copy(ip, ipnet.IP.Mask(ipnet.Mask))
-	for i := range ip {
-		ip[i] |= ^ipnet.Mask[i]
-	}
-	return ip
+	close(indices)
+	wg.Wait()
 }

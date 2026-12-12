@@ -28,15 +28,17 @@ var HttpUtil = class HttpUtil {    static _handleMsg(msg) {
     }
 
     static async get(url, params, options = {}) {
+        // Callers with request-owned messages can notify after checking their live state.
+        const { notify = true, ...requestOptions } = options || {};
         try {
-            const resp = await axios.get(url, { params, ...options });
+            const resp = await axios.get(url, { params, ...requestOptions });
             const msg = this._respToMsg(resp);
-            this._handleMsg(msg);
+            if (notify !== false) this._handleMsg(msg);
             return msg;
         } catch (error) {
             console.error('GET request failed:', error);
             const errorMsg = new Msg(false, error.response?.data?.msg || error.response?.data?.message || error.message || 'Request failed');
-            this._handleMsg(errorMsg);
+            if (notify !== false) this._handleMsg(errorMsg);
             return errorMsg;
         }
     }

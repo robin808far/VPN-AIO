@@ -29,6 +29,7 @@ type ServerController struct {
 	serverService  service.ServerService
 	settingService service.SettingService
 	inboundService service.InboundService
+	realityScanner realityScannerService
 
 	lastStatus *service.Status
 
@@ -77,8 +78,8 @@ func (a *ServerController) initRouter(g *gin.RouterGroup) {
 	g.GET("/getConfigJson", requireOverviewManage(), a.getConfigJson)
 	g.GET("/getDb", requireOverviewManage(), a.getDb)
 	g.GET("/getNewUUID", a.getNewUUID)
-	g.GET("/scanRealityTarget", a.scanRealityTarget)
-	g.GET("/findRealityTargets", a.findRealityTargets)
+	g.GET("/scanRealityTarget", requireRealityScannerAccess(), requireRealityScannerRequest(), a.scanRealityTarget)
+	g.GET("/findRealityTargets", requireRealityScannerAccess(), requireRealityScannerRequest(), a.findRealityTargets)
 	g.GET("/getNewX25519Cert", a.getNewX25519Cert)
 	g.GET("/getNewmldsa65", a.getNewmldsa65)
 	g.GET("/getNewmlkem768", a.getNewmlkem768)
@@ -757,7 +758,7 @@ func (a *ServerController) getNewX25519Cert(c *gin.Context) {
 // scanRealityTarget probes one operator-typed destination for REALITY
 // feasibility (TLS 1.3 over X25519) and reports what the handshake showed.
 func (a *ServerController) scanRealityTarget(c *gin.Context) {
-	res, err := a.serverService.ScanRealityTarget(c.Query("target"))
+	res, err := a.realityScannerService().ScanRealityTargetContext(c.Request.Context(), c.Query("target"), c.Query("sni"))
 	if err != nil {
 		jsonMsg(c, "scan reality target", err)
 		return
@@ -768,7 +769,7 @@ func (a *ServerController) scanRealityTarget(c *gin.Context) {
 // findRealityTargets probes many destinations at once — the common candidates
 // when the query is empty, or a domain / IP / CIDR the operator typed.
 func (a *ServerController) findRealityTargets(c *gin.Context) {
-	rows, err := a.serverService.FindRealityTargets(c.Query("query"))
+	rows, err := a.realityScannerService().FindRealityTargetsContext(c.Request.Context(), c.Query("query"))
 	if err != nil {
 		jsonMsg(c, "find reality targets", err)
 		return

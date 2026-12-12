@@ -3,7 +3,10 @@
 package session
 
 import (
+	"fmt"
 	"net/http"
+	"os"
+	"strconv"
 
 	"github.com/mhsanaei/3x-ui/v2/database"
 	"github.com/mhsanaei/3x-ui/v2/database/model"
@@ -16,10 +19,52 @@ const (
 	loginUserKey = "LOGIN_USER"
 	// loginUserCtxKey caches the loaded user for the life of one request, so the
 	// several handlers that ask for it don't each re-query.
-	loginUserCtxKey = "LOGIN_USER_ROW"
+	loginUserCtxKey     = "LOGIN_USER_ROW"
+	cookieOptionsCtxKey = "SESSION_COOKIE_OPTIONS"
+	secureCookieKey     = "SECURE_COOKIE"
 )
 
-// The session cookie holds ONLY the user's id, never the user row.
+// CookiePolicy applies options to each request's session, never to the shared
+// store. Operators terminating HTTPS at a reverse proxy must explicitly set
+// VPNAIO_SESSION_SECURE=true; forwarded headers are not a trust signal.
+func CookiePolicy(name string, options sessions.Options) (gin.HandlerFunc, error) {
+	forceSecure := false
+	if value, present := os.LookupEnv("VPNAIO_SESSION_SECURE"); present {
+		var err error
+		forceSecure, err = strconv.ParseBool(value)
+		if err != nil {
+			return nil, fmt.Errorf("VPNAIO_SESSION_SECURE must be a boolean")
+		}
+	}
+	return func(c *gin.Context) {
+		requestOptions := options
+		requestOptions.Secure = options.Secure || forceSecure || c.Request.TLS != nil
+		c.Set(cookieOptionsCtxKey, requestOptions)
+		s := sessions.Default(c)
+		s.Options(requestOptions)
+		// Request cookies carry no attributes. A signed marker limits the Secure
+		// upgrade to once, preserving expiry on later read-only requests.
+		if requestOptions.Secure {
+			if s.Get(secureCookieKey) != true {
+				s.Set(secureCookieKey, true)
+				if _, err := c.Request.Cookie(name); err == nil {
+					if id, ok := s.Get(loginUserKey).(int); ok && id > 0 {
+						if err := s.Save(); err != nil {
+							c.AbortWithStatus(http.StatusInternalServerError)
+							return
+						}
+					}
+				}
+			}
+		} else {
+			s.Delete(secureCookieKey)
+		}
+		c.Next()
+	}, nil
+}
+
+// The session cookie holds the user's id and a private cookie-policy marker,
+// never the user row.
 //
 // The store is signed but not encrypted (cookie.NewStore -> securecookie with a
 // nil blockKey), so its gob body is readable in the browser with base64 -d. It
@@ -104,14 +149,20 @@ func IsLogin(c *gin.Context) bool {
 func ClearSession(c *gin.Context) {
 	s := sessions.Default(c)
 	s.Clear()
-	cookiePath := c.GetString("base_path")
-	if cookiePath == "" {
-		cookiePath = "/"
+	value, _ := c.Get(cookieOptionsCtxKey)
+	options, ok := value.(sessions.Options)
+	if !ok {
+		cookiePath := c.GetString("base_path")
+		if cookiePath == "" {
+			cookiePath = "/"
+		}
+		options = sessions.Options{
+			Path:     cookiePath,
+			Secure:   c.Request.TLS != nil,
+			HttpOnly: true,
+			SameSite: http.SameSiteLaxMode,
+		}
 	}
-	s.Options(sessions.Options{
-		Path:     cookiePath,
-		MaxAge:   -1,
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	})
+	options.MaxAge = -1
+	s.Options(options)
 }

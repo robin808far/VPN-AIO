@@ -1442,7 +1442,14 @@
         data.sniffing = inbound.sniffing.toString();
 
         const formData = new FormData();
-        Object.keys(data).forEach(key => formData.append(key, data[key]));
+        // FormData stringifies null as the literal "null". Gin's numeric binder
+        // then tries strconv.ParseInt("null") and rejects an otherwise valid
+        // local-inbound edit. A missing nullable field means "keep the stored
+        // value" on update, while explicit zero/false/empty-string values remain
+        // meaningful and are still sent.
+        Object.keys(data).forEach(key => {
+          if (data[key] != null) formData.append(key, data[key]);
+        });
 
         await this.submit(`/panel/api/inbounds/update/${dbInbound.id}`, formData, inModal);
       },
@@ -1510,7 +1517,9 @@
         data.sniffing = inbound.sniffing.toString();
 
         const formData = new FormData();
-        Object.keys(data).forEach(key => formData.append(key, data[key]));
+        Object.keys(data).forEach(key => {
+          if (data[key] != null) formData.append(key, data[key]);
+        });
 
         this.submit(`/panel/api/inbounds/update/${dbInboundId}`, formData);
       },

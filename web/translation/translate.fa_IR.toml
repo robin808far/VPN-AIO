@@ -582,6 +582,18 @@ singboxNoStats = "آمار مصرف هر حساب در صفحهٔ کاربران
 "sharedUsageHint" = "Xray ترافیک را به ازای هر حساب می‌شمارد نه به ازای هر ورودی، بنابراین این عدد مصرف باقی‌مانده حساب است که میان همه ورودی‌های Xray سرویس‌دهنده آن مشترک است."
 "onlineShared" = "آنلاین، روی یکی از ورودی‌های Xray این حساب. Xray مشخص نمی‌کند کدام یک."
 
+[pages.inbounds.realityScanner]
+"testedSni" = "SNI آزمایش‌شده"
+"candidateSni" = "SNI پیشنهادی (آزمایش‌نشده)"
+"notTested" = "آزمایش‌نشده"
+"publicOnly" = "فقط مقصدهایی با IP عمومی مجازند."
+"trustUnchecked" = "اعتماد به گواهی بررسی نمی‌شود."
+"probedDestination" = "مقصد آزمایش‌شده"
+"capabilityFailed" = "بررسی قابلیت TLS ناموفق بود"
+"capabilityChecked" = "قابلیت TLS بررسی شد"
+"finderNotice" = "قابلیت TLS بررسی می‌شود؛ اعتماد به گواهی بررسی نمی‌شود. نام‌های دیگر گواهی فقط گزینه‌های آزمایش‌نشده‌اند."
+"tlsFeasible" = "TLS قابل استفاده"
+
 [pages.inbounds.periodicTrafficReset]
 "never" = "هرگز"
 "daily" = "روزانه"

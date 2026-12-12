@@ -101,10 +101,31 @@
         { key: "policy",   title: "Policy" },
     ];
 
+    function realitySniEvidence(result) {
+        const row = result || {};
+        const sni = String(row.sni || "").trim();
+        const tested = row.sniTested === true && !row.error ? sni : "";
+        const names = [];
+        const add = values => {
+            if (!Array.isArray(values)) return;
+            values.forEach(name => {
+                const value = String(name || "").trim();
+                if (value && !names.includes(value)) names.push(value);
+            });
+        };
+        add(row.sniCandidates);
+        add(row.serverNames);
+        if (!names.length && sni && !tested) add([sni]);
+        return { tested, candidates: names.filter(name => name.toLowerCase() !== tested.toLowerCase()) };
+    }
+
     var inModal = (window.inModal = {
         title: "",
         visible: false,
         confirmLoading: false,
+        loadingToken: null,
+        realityScanRequest: null,
+        realityKeyRequests: [],
         okText: '{{ i18n "sure" }}',
         isEdit: false,
         confirm: null,
@@ -155,6 +176,9 @@
             confirm = (inbound, dbInbound) => { },
             isEdit = false,
         }) {
+            this.realityScanRequest = null;
+            this.realityKeyRequests = [];
+            this.loading(false);
             this.title = title;
             this.okText = okText;
             if (inbound) {
@@ -239,16 +263,26 @@
             if (inboundModalVueInstance) {
                 inboundModalVueInstance.realityScanResult = null;
                 inboundModalVueInstance.realityFinderOpen = false;
+                inboundModalVueInstance.realityFinderRequest = null;
+                inboundModalVueInstance.realityFinderBusy = false;
                 inboundModalVueInstance.realityFinderRows = [];
                 inboundModalVueInstance.realityFinderQuery = "";
             }
         },
         close() {
             inModal.visible = false;
+            inModal.realityScanRequest = null;
+            inModal.realityKeyRequests = [];
             inModal.loading(false);
         },
         loading(loading = true) {
-            inModal.confirmLoading = loading;
+            this.loadingToken = loading ? {} : null;
+            // Scan ownership is independent of certificate generation and Save.
+            this.syncLoading();
+            return this.loadingToken;
+        },
+        syncLoading() {
+            this.confirmLoading = !!this.loadingToken || !!this.realityScanRequest || this.realityKeyRequests.length > 0;
         },
         // Vision Seed methods - always available regardless of Vue context
         updateTestseed(index, value) {
@@ -334,10 +368,20 @@
             realityFinderOpen: false,
             realityFinderQuery: "",
             realityFinderBusy: false,
+            realityFinderRequest: null,
             realityFinderRows: [],
+            realityFinderFeasibleText: '{{ i18n "pages.inbounds.realityScanner.tlsFeasible" }}',
             realityFinderColumns: [{
                 title: "Target",
                 dataIndex: "target",
+            }, {
+                title: '{{ i18n "pages.inbounds.realityScanner.testedSni" }}',
+                dataIndex: "sni",
+                customRender: (name, row) => realitySniEvidence(row).tested || '{{ i18n "pages.inbounds.realityScanner.notTested" }}',
+            }, {
+                title: '{{ i18n "pages.inbounds.realityScanner.candidateSni" }}',
+                dataIndex: "sniCandidates",
+                customRender: (names, row) => realitySniEvidence(row).candidates.join(", ") || "—",
             }, {
                 title: "Status",
                 dataIndex: "feasible",
@@ -513,7 +557,46 @@
             realityScanTitleText() {
                 const r = this.realityScanResult;
                 if (!r) return "";
-                return r.error || !r.feasible ? "Unusable" : "Feasible";
+                return r.error || !r.feasible ? '{{ i18n "pages.inbounds.realityScanner.capabilityFailed" }}' : '{{ i18n "pages.inbounds.realityScanner.capabilityChecked" }}';
+            },
+            realityScanTestedSni() {
+                return realitySniEvidence(this.realityScanResult).tested || '{{ i18n "pages.inbounds.realityScanner.notTested" }}';
+            },
+            realityScanSniCandidates() {
+                return realitySniEvidence(this.realityScanResult).candidates.join(", ") || "—";
+            },
+            realityServerNames: {
+                get() {
+                    const reality = inModal.inbound && inModal.inbound.stream
+                        ? inModal.inbound.stream.reality : null;
+                    return String(reality && reality.serverNames || "")
+                        .split(",").map(s => s.trim()).filter(Boolean);
+                },
+                set(names) {
+                    const reality = inModal.inbound && inModal.inbound.stream
+                        ? inModal.inbound.stream.reality : null;
+                    if (!reality) return;
+                    const values = Array.isArray(names) ? names : [names];
+                    reality.serverNames = [...new Set(values.map(s => String(s || "").trim())
+                        .filter(Boolean))].join(",");
+                },
+            },
+            realitySniChoices() {
+                const values = [];
+                const add = names => {
+                    if (!Array.isArray(names)) return;
+                    names.forEach(name => {
+                        const value = String(name || "").trim();
+                        if (value && !values.includes(value)) values.push(value);
+                    });
+                };
+                add(this.realityServerNames);
+                [this.realityScanResult, ...(this.realityFinderRows || [])].forEach(row => {
+                    const evidence = realitySniEvidence(row);
+                    add([evidence.tested]);
+                    add(evidence.candidates);
+                });
+                return values;
             },
             // single `client` field (the form renders inside a v-for over the
             // inbound's clients), so read the first one, which is the only one
@@ -780,6 +863,20 @@
             },
             "inModal.visible"(v) {
                 if (v) this.$nextTick(() => this.measureSections());
+                else {
+                    this.inModal.realityScanRequest = null;
+                    this.inModal.realityKeyRequests = [];
+                    this.inModal.loading(false);
+                    this.realityFinderOpen = false;
+                    this.realityFinderRequest = null;
+                    this.realityFinderBusy = false;
+                }
+            },
+            realityFinderOpen(open) {
+                if (!open) {
+                    this.realityFinderRequest = null;
+                    this.realityFinderBusy = false;
+                }
             },
             // A protocol change replaces the whole settings object, so last protocol's
             // measurements are meaningless. Clearing them shows every section for one
@@ -1539,29 +1636,39 @@
                 this.singboxSet(['tls', 'certificate_path'], hit.certPath);
                 this.singboxSet(['tls', 'key_path'], hit.keyPath);
             },
-            async getNewX25519Cert() {
-                inModal.loading(true);
-                const msg = await HttpUtil.get("/panel/api/server/getNewX25519Cert");
-                inModal.loading(false);
-                if (!msg.success) {
-                    return;
-                }
-                inModal.inbound.stream.reality.privateKey = msg.obj.privateKey;
-                inModal.inbound.stream.reality.settings.publicKey = msg.obj.publicKey;
+            getNewX25519Cert() {
+                return this.requestRealityKeys("/panel/api/server/getNewX25519Cert", (reality, keys) => {
+                    reality.privateKey = keys.privateKey;
+                    reality.settings.publicKey = keys.publicKey;
+                });
             },
             clearX25519Cert() {
                 this.inbound.stream.reality.privateKey = "";
                 this.inbound.stream.reality.settings.publicKey = "";
             },
-            async getNewmldsa65() {
-                inModal.loading(true);
-                const msg = await HttpUtil.get("/panel/api/server/getNewmldsa65");
-                inModal.loading(false);
-                if (!msg.success) {
-                    return;
+            getNewmldsa65() {
+                return this.requestRealityKeys("/panel/api/server/getNewmldsa65", (reality, keys) => {
+                    reality.mldsa65Seed = keys.seed;
+                    reality.settings.mldsa65Verify = keys.verify;
+                });
+            },
+            async requestRealityKeys(path, apply) {
+                const owner = inModal;
+                const inbound = owner.inbound;
+                const reality = inbound.stream.reality;
+                const request = {};
+                owner.realityKeyRequests.push(request);
+                owner.syncLoading();
+                try {
+                    const msg = await HttpUtil.get(path);
+                    if (!msg.success || this._isDestroyed || this._isBeingDestroyed || !owner.visible ||
+                        inModal !== owner || owner.inbound !== inbound || inbound.stream.reality !== reality ||
+                        !owner.realityKeyRequests.includes(request)) return;
+                    apply(reality, msg.obj);
+                } finally {
+                    owner.realityKeyRequests = owner.realityKeyRequests.filter(pending => pending !== request);
+                    owner.syncLoading();
                 }
-                inModal.inbound.stream.reality.mldsa65Seed = msg.obj.seed;
-                inModal.inbound.stream.reality.settings.mldsa65Verify = msg.obj.verify;
             },
             clearMldsa65() {
                 this.inbound.stream.reality.mldsa65Seed = "";
@@ -1574,29 +1681,54 @@
                     this.inbound.stream.reality.serverNames = randomTarget.sni;
                 }
             },
+            randomizeRealitySpiderX() {
+                if (!inModal.inbound || !inModal.inbound.stream || !inModal.inbound.stream.reality) return;
+                inModal.inbound.stream.reality.settings.spiderX = "/" + RandomUtil.randomSeq(15);
+            },
             // One-shot probe of whatever sits in the Target field, shown inline
             // next to the form the way 3x-ui reports it.
             async scanRealityTarget() {
-                const target = (this.inbound.stream.reality.target || "").trim();
+                const owner = inModal;
+                const inbound = this.inbound;
+                const reality = inbound.stream.reality;
+                const target = (reality.target || "").trim();
                 if (!target) {
                     this.$message.warn("Type a target first, e.g. example.com:443");
                     return;
                 }
+                const serverNames = this.realityServerNames.slice();
                 this.realityScanResult = null;
-                inModal.loading(true);
+                const request = {};
+                owner.realityScanRequest = request;
+                owner.confirmLoading = true;
                 try {
                     const msg = await HttpUtil.get("/panel/api/server/scanRealityTarget", {
                         target: target,
-                    });
+                        sni: serverNames[0] || "",
+                    }, { notify: false });
+                    // Apply only to the live form and complete selection that started this probe.
+                    if (this._isDestroyed || this._isBeingDestroyed || !owner.visible ||
+                        owner.realityScanRequest !== request ||
+                        inModal !== owner || owner.inbound !== inbound || this.inbound !== inbound ||
+                        (inbound.stream && inbound.stream.reality) !== reality ||
+                        (reality.target || "").trim() !== target ||
+                        JSON.stringify(this.realityServerNames) !== JSON.stringify(serverNames)) {
+                        return;
+                    }
                     if (!msg.success) {
+                        this.$message.error(msg.msg || "scan failed");
                         return;
                     }
                     this.realityScanResult = msg.obj;
-                    if (msg.obj.feasible && msg.obj.sni && !this.inbound.stream.reality.serverNames) {
-                        this.inbound.stream.reality.serverNames = msg.obj.sni;
+                    if (msg.obj.feasible && msg.obj.sni && !reality.serverNames) {
+                        reality.serverNames = msg.obj.sni;
                     }
                 } finally {
-                    inModal.loading(false);
+                    // Release only this request's loading, even when its form snapshot is stale.
+                    if (owner.realityScanRequest === request) {
+                        owner.realityScanRequest = null;
+                        owner.syncLoading();
+                    }
                 }
             },
             realityScanTitle() {
@@ -1615,27 +1747,38 @@
             },
             async runRealityFinder() {
                 if (this.realityFinderBusy) return;
+                const owner = inModal;
+                const inbound = this.inbound;
+                const query = (this.realityFinderQuery || "").trim();
+                const request = {};
+                this.realityFinderRequest = request;
                 this.realityFinderBusy = true;
                 try {
                     const msg = await HttpUtil.get("/panel/api/server/findRealityTargets", {
-                        query: (this.realityFinderQuery || "").trim(),
-                    });
+                        query: query,
+                    }, { notify: false });
+                    if (this.realityFinderRequest !== request || this._isDestroyed || this._isBeingDestroyed ||
+                        inModal !== owner || !owner.visible || !this.realityFinderOpen ||
+                        owner.inbound !== inbound || this.inbound !== inbound ||
+                        (this.realityFinderQuery || "").trim() !== query) return;
                     if (!msg.success) {
                         this.$message.error(msg.msg || "scan failed");
                         return;
                     }
                     this.realityFinderRows = msg.obj || [];
                 } finally {
-                    this.realityFinderBusy = false;
+                    if (this.realityFinderRequest === request) {
+                        this.realityFinderRequest = null;
+                        this.realityFinderBusy = false;
+                    }
                 }
             },
-            // "Use" writes the row into Target + SNI, and runs the single-target
-            // scan so the operator sees the same green box the Scan button gives.
+            // "Use" keeps the probe evidence and puts its tested SNI first;
+            // certificate alternatives remain selectable, without implying a test.
             useRealityFinderRow(row) {
                 this.inbound.stream.reality.target = row.target;
-                if (row.sni) {
-                    this.inbound.stream.reality.serverNames = row.sni;
-                }
+                const evidence = realitySniEvidence(row);
+                this.realityServerNames = [evidence.tested, ...evidence.candidates];
                 this.realityFinderOpen = false;
                 this.realityScanResult = row;
             },
@@ -1944,7 +2087,9 @@
                         sniffing: inbound.sniffing.toString(),
                     };
                     const formData = new FormData();
-                    Object.keys(data).forEach((key) => formData.append(key, data[key]));
+                    Object.keys(data).forEach((key) => {
+                        if (data[key] != null) formData.append(key, data[key]);
+                    });
                     const msg = await HttpUtil.post(
                         `/panel/api/inbounds/update/${inbound.id}`,
                         formData,

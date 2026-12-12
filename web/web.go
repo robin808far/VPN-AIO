@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"crypto/tls"
 	"embed"
+	"errors"
 	"fmt"
 	"html/template"
 	"io"
@@ -27,6 +28,7 @@ import (
 	"github.com/mhsanaei/3x-ui/v2/web/middleware"
 	"github.com/mhsanaei/3x-ui/v2/web/network"
 	"github.com/mhsanaei/3x-ui/v2/web/service"
+	"github.com/mhsanaei/3x-ui/v2/web/session"
 	"github.com/mhsanaei/3x-ui/v2/web/websocket"
 
 	"github.com/gin-contrib/gzip"
@@ -231,8 +233,13 @@ func (s *Server) initRouter() (*gin.Engine, error) {
 	if sessionMaxAge, err := s.settingService.GetSessionMaxAge(); err == nil && sessionMaxAge > 0 {
 		sessionOptions.MaxAge = sessionMaxAge * 60 // minutes -> seconds
 	}
+	cookiePolicy, err := session.CookiePolicy("vpn-aio", sessionOptions)
+	if err != nil {
+		return nil, err
+	}
 	store.Options(sessionOptions)
 	engine.Use(sessions.Sessions("vpn-aio", store))
+	engine.Use(cookiePolicy)
 	engine.Use(func(c *gin.Context) {
 		c.Set("base_path", basePath)
 	})
@@ -596,21 +603,21 @@ func (s *Server) Start() (err error) {
 	scheme := "http"
 	if certFile != "" || keyFile != "" {
 		certReloader, err := network.NewCertReloader(certFile, keyFile)
-		if err == nil {
-			c := &tls.Config{
-				// Looked up per handshake so a renewal is picked up in place.
-				// Restarting to reload would kill every VPN daemon the panel
-				// parents, and short-lived certificates renew every few days.
-				GetCertificate: certReloader.GetCertificate,
-			}
-			listener = network.NewAutoHttpsListener(listener)
-			listener = tls.NewListener(listener, c)
-			scheme = "https"
-			logger.Info("Web server running HTTPS on", listener.Addr())
-		} else {
-			logger.Error("Error loading certificates:", err)
-			logger.Info("Web server running HTTP on", listener.Addr())
+		if err != nil {
+			// This listener is not owned by s yet; close this exact socket before
+			// returning so configured TLS can never fall back to plaintext HTTP.
+			return errors.Join(fmt.Errorf("load panel TLS certificate: %w", err), listener.Close())
 		}
+		c := &tls.Config{
+			// Looked up per handshake so a renewal is picked up in place.
+			// Restarting to reload would kill every VPN daemon the panel
+			// parents, and short-lived certificates renew every few days.
+			GetCertificate: certReloader.GetCertificate,
+		}
+		listener = network.NewAutoHttpsListener(listener)
+		listener = tls.NewListener(listener, c)
+		scheme = "https"
+		logger.Info("Web server running HTTPS on", listener.Addr())
 	} else {
 		logger.Info("Web server running HTTP on", listener.Addr())
 	}
