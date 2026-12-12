@@ -132,24 +132,22 @@ test("scan results and Finder render tested SNI only for a strict successful evi
     assert.equal(modal.computed.realityScanTestedSni.call({realityScanResult: null}), scannerLabel("notTested"));
 });
 
-test("certificate alternatives are explicitly untested and do not inherit tested evidence", () => {
-    const candidateColumn = modal.data.realityFinderColumns.find(column => column.dataIndex === "sniCandidates");
-    assert.ok(candidateColumn, "certificate candidates need their own column");
-    assert.equal(candidateColumn.title, scannerLabel("candidateSni"));
+test("certificate alternatives remain available without a Candidate SNI display column", () => {
+    assert.equal(modal.data.realityFinderColumns.some(column => column.dataIndex === "sniCandidates"), false,
+        "the scanner must not display a Candidate SNI column");
     const row = {
         feasible: true, sni: "tested.example", sniTested: true,
         sniCandidates: ["tested.example", " next.example ", "next.example"],
         serverNames: ["last.example", "TESTED.example"],
     };
     const original = JSON.stringify(row);
-    assert.equal(candidateColumn.customRender(row.sniCandidates, row), "next.example, last.example");
     assert.equal(modal.computed.realityScanSniCandidates.call({realityScanResult: row}),
         "next.example, last.example");
     assert.equal(JSON.stringify(row), original, "display formatting must not mutate probe evidence");
 
     const failed = {feasible: false, sni: "failed.example", sniTested: false,
         sniCandidates: ["failed.example", "alt.example"], error: "TLS handshake failed"};
-    assert.equal(candidateColumn.customRender(failed.sniCandidates, failed), "failed.example, alt.example");
+    assert.equal(modal.computed.realityScanSniCandidates.call({realityScanResult: failed}), "failed.example, alt.example");
     assert.equal(modal.computed.realityScanTestedSni.call({realityScanResult: failed}), scannerLabel("notTested"));
     assert.equal(modal.computed.realityScanTitleText.call({realityScanResult: failed}), scannerLabel("capabilityFailed"));
     assert.equal(modal.computed.realityScanTitleText.call({realityScanResult: row}), scannerLabel("capabilityChecked"));
@@ -189,11 +187,11 @@ test("all SAN candidates stay available in multi-SNI choices without replacing c
         "finder.example", "finder-legacy.example"]);
 });
 
-test("scan markup explains public scope, TLS capability, and the untested candidate list", () => {
+test("scan markup keeps probe evidence without the Candidate SNI display row", () => {
     const form = read("web/html/form/reality_settings.html");
     assert.doesNotMatch(form, /SNI used/i);
     assert.match(form, /i18n "pages\.inbounds\.realityScanner\.testedSni"[\s\S]*?\[\[ realityScanTestedSni \]\]/);
-    assert.match(form, /i18n "pages\.inbounds\.realityScanner\.candidateSni"[\s\S]*?\[\[ realityScanSniCandidates \]\]/);
+    assert.doesNotMatch(form, /i18n "pages\.inbounds\.realityScanner\.candidateSni"|\[\[ realityScanSniCandidates \]\]/);
     assert.match(form, /i18n "pages\.inbounds\.realityScanner\.publicOnly"/);
     assert.match(form, /i18n "pages\.inbounds\.realityScanner\.trustUnchecked"/);
     assert.match(form, /i18n "pages\.inbounds\.realityScanner\.finderNotice"/);

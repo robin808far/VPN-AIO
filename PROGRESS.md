@@ -1,5 +1,14 @@
 # Project Progress & State
 
+## VPN-AIO v7.4.1 — اصلاح نمایشی و انتشار مجاز — 2026-12-12
+
+- دستور جاری فقط حذف نمایش `Candidate SNI (not tested)` و انتشار عمومی `v7.4.1` را مجاز کرده است؛ Commit/Push/Tag/Release برای همین نسخه مجازند. هیچ عملیات Production یا تغییر جدید Tunnel مجاز نیست. وضعیت فعال این Worktree فقط Release است؛ ثبت‌های پایین سوابق به‌ارث‌رسیده‌اند.
+- شاخهٔ مستقل `release/v7.4.1` از Tag عمومی `v7.4.0`/Commit `8e7d58036bdb09938fbfa30e15443eff46e47fed` ساخته شد؛ آغاز پاک/صفر staged. درخت main و Worktree/Release۷٫۴٫۰ فقط خوانده و snapshot شدند؛ اسناد Tunnel آن‌ها نوشته نمی‌شوند.
+- استک از `go.mod` و دارایی‌ها: Go1.26.2/Gin1.12/GORM1.31.1/SQLite1.6، Vue2.7 و Ant Design Vue1.7؛ ابزار محلی Go1.27.4/Windows و Node22.23.2. مهارت‌های router، frontend موجود، debugging، TDD، testing-webapps، worktrees و verification متناسب انتخاب شدند؛ هیچ وابستگی تازه‌ای اضافه نمی‌شود.
+- تنها تغییر محصول، حذف ردیف Candidate در کارت Scan و ستون هم‌نام جدول Finder است. helper تشخیص، دادهٔ Candidate، multi-SNI، Use، Scanner backend و سه اصلاح تأییدشده محفوظ‌اند. تست موجود برای عدم نمایش به‌روز شد؛ RED واقعی دو assertion با exit1/۲FAIL/صفرSKIP سپس تست مرتبط Scanner/SpiderX/Save با **155PASS/0FAIL/0SKIP/rc0** ثبت شد. مرورگر در جریان است؛ منطق Scanner تغییر نکرده است.
+- تغییر فنی Workflow فقط احراز native `-v`/ELF/SHA پیش upload در مسیر Tag، دریافت تاریخچه برای changelog و ساخت Draft به‌جای انتشار فوری است؛ recipe/cache/Build Only۷٫۴٫۰ تغییر نمی‌کند. YAML واقعی و gateهای Draft/build **PASS**؛ Python و۵حالت پذیرش/رد نسخه/معماری **PASS**. پس CI همان Commit، دو Build بومی Linux، بازبینی مستقل و تطبیق فایل‌های دانلودی، همان Draft عمومی و Latest می‌شود؛ هر شکست مهم مانع انتشار است.
+- شواهد در `Temp/opencode/v741-release-20261212/`؛ قدم بعد تست هدفمند/مرورگر، freeze و review محدود، Commit/Push، CI یک‌بار، Tag و Build یک‌بار، احراز Draft سپس Public و دانلود Anonymous. Build/CI/review/Tag/انتشار در این ثبت NOT RUN هستند. یک خطای parser فرمان snapshot پیش از هر نوشتن رخ داد و با اصلاح همان فرمان رفع شد؛ شواهد snapshot نهایی موجودند.
+
 ## اجرای مجاز Build Only — 2026-12-12T08:16Z؛ کنترل پیش از Commit PASS
 
 - دستور جاری کاربر Commit/Push فقط `.github/workflows/vpn-aio-release.yml`، `PROGRESS.md` و `docs/releases/v7.4.0-readiness.md` و dispatch همان Workflow برای محصول `b59bf084f4d5b9e2e6e3433437226952853381d2`/نسخه۷٫۴٫۰ را مجاز کرد؛ منع تاریخی این اقدامات در بخش‌های پایین منسوخ است. Tag، Release، Latest، Merge، Production، نصب و تغییر محصول/Tunnel ممنوع می‌مانند.

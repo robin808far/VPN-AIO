@@ -127,6 +127,24 @@ jobs:
             export GOFLAGS="-mod=readonly -overlay=$RUNNER_TEMP/product-version-overlay.json"
           fi
           bash build.sh --arch "$TARGET_ARCH"
+      - name: Verify tagged binary version and architecture
+        if: github.event_name == 'push'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, pathlib, struct, subprocess
+          arch = os.environ['TARGET_ARCH']
+          binary = pathlib.Path('build/out') / ('VPN-AIO-' + arch)
+          data = binary.read_bytes()
+          if data[:6] != b'\x7fELF\x02\x01' or len(data) < 64 or struct.unpack_from('<H', data, 18)[0] != {'amd64': 62, 'arm64': 183}[arch]:
+              raise SystemExit('Unexpected release binary architecture')
+          version = subprocess.check_output([str(binary.resolve()), '-v'], text=True, timeout=30).strip()
+          if version != os.environ['RELEASE_TAG'].removeprefix('v'):
+              raise SystemExit('Release binary version differs from its tag: ' + repr(version))
+          print(binary.name, 'version=' + version, 'sha256=' + hashlib.sha256(data).hexdigest())
+          PY
       - name: Verify Build Only binary and record provenance
         if: github.event_name == 'workflow_dispatch'
         env:
@@ -296,8 +314,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-          # The changelog step below fetches the release tag explicitly, same
-          # reasoning as the build job's checkout.
+          # The changelog needs the preceding tag and its commit history.
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           pattern: VPN-AIO-*
@@ -325,9 +343,11 @@ jobs:
             fi
           } > build/out/CHANGELOG.md
           cat build/out/CHANGELOG.md
-      - name: Publish release
+      - name: Prepare draft release for final artifact verification
         uses: softprops/action-gh-release@v2
         with:
+          draft: true
+          prerelease: false
           tag_name: ${{ github.ref_name }}
           body_path: build/out/CHANGELOG.md
           files: |

@@ -39,7 +39,6 @@
                 <div>{{ i18n "pages.inbounds.realityScanner.trustUnchecked" }}</div>
                 <div style="overflow-wrap:anywhere;">{{ i18n "pages.inbounds.realityScanner.probedDestination" }}: <b><bdi>[[ realityScanResult.target || '—' ]]</bdi></b></div>
                 <div style="overflow-wrap:anywhere;">{{ i18n "pages.inbounds.realityScanner.testedSni" }}: <b><bdi>[[ realityScanTestedSni ]]</bdi></b></div>
-                <div style="overflow-wrap:anywhere;">{{ i18n "pages.inbounds.realityScanner.candidateSni" }}: <bdi>[[ realityScanSniCandidates ]]</bdi></div>
                 <div v-if="realityScanResult.error" style="white-space: pre-wrap;">[[ realityScanResult.error ]]</div>
                 <template v-else>
                     <div>TLS: <b>[[ realityScanResult.tlsVersion ]]</b></div>

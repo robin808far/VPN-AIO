@@ -379,10 +379,6 @@
                 dataIndex: "sni",
                 customRender: (name, row) => realitySniEvidence(row).tested || '{{ i18n "pages.inbounds.realityScanner.notTested" }}',
             }, {
-                title: '{{ i18n "pages.inbounds.realityScanner.candidateSni" }}',
-                dataIndex: "sniCandidates",
-                customRender: (names, row) => realitySniEvidence(row).candidates.join(", ") || "—",
-            }, {
                 title: "Status",
                 dataIndex: "feasible",
                 scopedSlots: { customRender: "status" },
