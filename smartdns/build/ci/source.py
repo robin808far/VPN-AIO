@@ -29,10 +29,11 @@ def main():
     current = snapshot(root)
     text = manifest(current)
     repository_manifest = 'smartdns/SHA256SUMS.p0a-final-20261213'
-    if repository_manifest in current:
-        expected = manifest({p: digest for p, digest in current.items() if p != repository_manifest})
-        if (root / repository_manifest).read_text() != expected:
-            raise ValueError('repository final source manifest mismatch')
+    if repository_manifest not in current:
+        raise ValueError('repository final source manifest missing')
+    expected = manifest({p: digest for p, digest in current.items() if p != repository_manifest})
+    if (root / repository_manifest).read_text() != expected:
+        raise ValueError('repository final source manifest mismatch')
     if mode == 'write':
         output.mkdir(parents=True, exist_ok=True)
         (output / 'source.sha256').write_text(text)
