@@ -1,0 +1,100 @@
+{
+  "task": "SmartDNS P0-A Windows Native and remaining bounded acceptance",
+  "taskLabelDate": "2026-12-13",
+  "actualObservationUTC": "2026-12-12T22:49:51Z through 2026-12-12T22:55:10Z; final integrity seal has its own timestamp",
+  "overallP0A": "PARTIAL",
+  "parentOwnership": "Sole report/evidence/manifest writer and integrator; architect read-only with no writable paths",
+  "skills": ["project-stack-router", "go-backend-development", "verification-before-completion"],
+  "stack": "Standalone nested Go module, go1.26.2 directive, stdlib net/http/database/sql, sqlite3v1.14.42; user Windows11/AMD64 actual Go1.27.4, CGO0",
+  "windowsNativeSQLite": {
+    "status": "BLOCKED / NOT RUN",
+    "evidence": "windows-tools.json; go-env.json/stdout; go-version.json/stdout; vs-native-c.json/stdout; selected-backends.json/stdout",
+    "essentialToolMissing": "Native Windows/amd64 C compiler: configured gcc absent; GCC/MinGW, Clang/clang-cl, CL and Zig not found in PATH/checked common locations; vswhere native-C installation list empty",
+    "CGO": "CGO_ENABLED=0; not changed",
+    "backend": "sqlite_nocgo.go selected; cgo driver pin exists but not built/executed; privateDirectory and database checks require Unix0700/0600 and lack Windows ACL port",
+    "limits": "Tool inventory and source inspection ran on actual Windows, not cross-compile; no native SQL acceptance command executed. SQLite itself is not claimed incompatible with Windows."
+  },
+  "windowsHostLifecycle": {
+    "status": "BLOCKED / NOT RUN",
+    "backend": "!linux host_unsupported.go returns ErrHostPlatform; process_unsupported.go returns ErrProcessUnavailable; artifact_unsupported.go returns ErrArtifactUnavailable; journal_lock_unsupported.go/readback unsupported",
+    "tests": "Actual Windows go list confirms native host/process tests in IgnoredGoFiles and all unsupported platform backends in GoFiles; metadata inspection is not test execution",
+    "relatedProcessShutdownCancellationCleanup": "NOT RUN: native implementation unavailable; no practical value in repeating unchanged portable/Linux tests",
+    "productionPortOrAPICodeChanged": false
+  },
+  "preWaitPIDRace": {
+    "status": "NOT RUN",
+    "evidence": "pid-feasibility.json",
+    "result": "No deterministic existing gate after kernel reap and before userspace Wait completion; actual pidfd/PID backend unverified; no process/signals/tracer/test run"
+  },
+  "systemd": {
+    "status": "PASS_BOUNDED_RETAINED",
+    "source": "../p0a-gaps-20261213/systemd-native-02/evidence/result.json",
+    "returncode": 0,
+    "testLogSHA256": "2a37341d1f6d5d82fe0684ad81f3f93f5a174686bb6de70643a650113c519573",
+    "receipts": "Two owner invocations inside prior run02; both success/exited/0; derived records retained, original raw receipts removed by that successful fixture",
+    "receiptBodySHA256": "709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a",
+    "cleanup": "Prior independent readback PASS retained; no new SSH or cleanup",
+    "rerun": "NOT RUN: explicitly prohibited unchanged historical success",
+    "scope": "Temporary systemd user unit runtime only; no installation/boot/DNS claim"
+  },
+  "pidReuseAfterWait": {
+    "status": "PASS_BOUNDED_RETAINED",
+    "source": "../p0a-gaps-20261213/pid-native-01/pid-reuse-native.result.json",
+    "returncode": 0,
+    "topPass": 1,
+    "subPass": 3,
+    "logSHA256": "c521143cb8c33cfbdbfcfb1caafe50fa3670ef6effb0e2aa131f61270e1b037d",
+    "rerun": "NOT RUN: explicitly prohibited unchanged historical success"
+  },
+  "independentCI": {
+    "inspection": "PASS",
+    "execution": "NOT RUN",
+    "implementation": "Dedicated SmartDNS workflow absent; integration remains unassigned/outside current inspection-only scope",
+    "evidence": "ci-inspection.json; ci-token-scope.json; per-command raw stdout/stderr/rc records",
+    "confirmedAccess": "Authenticated user/repository owner robin808far; repository admin/maintain/push/pull/triage true; Actions enabled and allowed_actions all; declared OAuth repo and workflow scopes",
+    "ownership": "No standard local/remote-main CODEOWNERS file or dedicated workflow found;404 is preserved as absence response, not a passed workflow execution",
+    "limits": "Permission inspection only; no workflow write/enable/dispatch test. Historical runner count not repeated or asserted current.",
+    "remoteWrites": false
+  },
+  "securityScanner": {
+    "status": "NOT RUN / NOT AVAILABLE in checked locations",
+    "toolsChecked": ["govulncheck", "semgrep", "gitleaks", "gosec", "osv-scanner", "trufflehog", "trivy"],
+    "pythonSemgrep": false,
+    "evidence": "windows-tools.json",
+    "installation": false,
+    "limits": "Bounded PATH/known-bin inspection only; previous remote absence retained without SSH; no scanner execution or new security verdict claimed"
+  },
+  "ARM64": {
+    "status": "NOT TESTED / DEFERRED",
+    "deliveryCriterion": false,
+    "reason": "User has no ARM system and explicitly excludes native ARM acceptance from this delivery",
+    "newDiscoveryBuildTestEmulation": false
+  },
+  "manifestAndGit": {
+    "intake": "PASS: previous final SHA256 matched and all531 entries reopened/matched;532 previous SmartDNS/design files including manifest itself,998 tracked files and two gitlinks snapshotted",
+    "branch": "design/smartdns-unified-panel-20261212",
+    "head": "25de975e063b863f33630cfc13dec20d307d0106",
+    "startingManifest": "smartdns/SHA256SUMS",
+    "startingManifestSHA256": "4ce9ab2e3751c10e6cfbe97abcfc3ad8bdd51a64c26904a2df654d22d0f505cf",
+    "previousFinalManifest": "smartdns/SHA256SUMS.final",
+    "previousFinalManifestSHA256": "ebab9c95067988ff3801c586811e8d366674dee5f8f94c17779e138821d4a8bb",
+    "newManifest": "smartdns/SHA256SUMS.windows-native-20261213",
+    "newManifestCoverage": "Only added/changed files in this continuation; excludes itself; existing README is the sole changed prior file",
+    "finalSeal": "scope-final.json and delta manifest generated after final report; every new manifest entry reopened/matched; own manifest digest external to avoid self-reference"
+  },
+  "executionAccounting": {
+    "actuallyExecuted": "Read-only Go version/env/list metadata, vswhere, local inventory/hash/Git inspection and seven authenticated GitHub GETs; local evidence recording and final integrity seal",
+    "productTestsBuildsCrossCompilesScanners": "NOT RUN: missing required native tools/backends; unchanged passing tests explicitly not repeated",
+    "SSHSystemdPIDSignals": "NOT RUN",
+    "newIndependentSecurityReview": "NOT RUN: no product code/trust-boundary change; prior static review preserved, not a scanner result",
+    "metadataHelperCorrection": "WINDOWS-SELECTION-HELPER-01 repaired once: first helper failed before subprocess creation; corrected helper ran one go list with rc0; no repeated product test or build"
+  },
+  "preservedBoundaries": {
+    "rootPROGRESSAndHANDOFF": "NOT WRITTEN by explicit user prohibition; no substitute continuity document",
+    "P0B": "NOT STARTED",
+    "TunnelRelease742Production": "UNCHANGED by this task",
+    "commitPushMergeTagPublishRelease": false,
+    "toolDependencyInstallSystemSettings": false
+  },
+  "remaining": "Native Windows requires an existing approved C compiler plus an implemented/reviewed Windows ownership/ACL/process/activation port. Pre-Wait race needs a separately valid deterministic Linux fixture. CI workflow integration/execution and absent scanners remain unexecuted. ARM64 is deferred and excluded from current criteria."
+}

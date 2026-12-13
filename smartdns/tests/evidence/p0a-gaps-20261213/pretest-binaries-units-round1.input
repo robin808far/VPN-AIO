@@ -1,0 +1,10 @@
+import hashlib,json,os,pathlib,subprocess
+r=pathlib.Path('/tmp/smartdns-p0a-acceptance-20261212-1855')
+expected={'smartdnsctl':'3f5c003a835f49819d63bdc67b7f62193dc0fc1ad8c1ca4a08e4c3b00c02682b','smartdnsd':'11fe8f0b01c1fcdaa7691ade1bb44589a389e78d37c90d14f979632f65016741'}
+found={}
+for name,h in expected.items():
+ p=r/'bin'/'host-final'/name
+ actual=hashlib.sha256(p.read_bytes()).hexdigest()
+ assert actual==h,(str(p),actual)
+ found[name]={'path':str(p),'sha256':actual,'bytes':p.stat().st_size}
+print(json.dumps({'binaries':found,'systemdUnits':subprocess.check_output(['systemctl','--user','list-units','--all','--plain','--no-legend','smartdns-p0a-*'],text=True),'unitFiles':subprocess.check_output(['systemctl','--user','list-unit-files','--no-legend','smartdns-p0a-*'],text=True)},indent=2))

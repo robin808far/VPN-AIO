@@ -1,0 +1,92 @@
+{
+  "status": "PASS_DOCUMENT_HASH_SCOPE_ONLY",
+  "overallP0A": "PARTIAL",
+  "observedUTC": "2026-12-12T23:30:49.459860+00:00",
+  "branch": "design/smartdns-unified-panel-20261212",
+  "head": "25de975e063b863f33630cfc13dec20d307d0106",
+  "indexSHA256": "112c44382a74ccb058438194fed3de53b7fdc112b78b3743a722aeae3dd4d046",
+  "staged": 0,
+  "trackedChanges": 0,
+  "trackedFilesMatched": 998,
+  "gitlinks": [
+    "160000 e0a162b8eb10634e297afecedfc569308c490014 0\tthird_party/Xray-core",
+    "160000 1e6549df23136a676ef8ec36ef0f1d9af2a1083d 0\tthird_party/telemt"
+  ],
+  "refsUnchanged": true,
+  "intakeSmartDNSFiles": 580,
+  "changedExistingFiles": {
+    "docs/smartdns/architecture.md": {
+      "beforeSHA256": "ab209498721648c3ab1b2336205e77ee143dd871ea35e934ae372f8bbb405c40",
+      "afterSHA256": "c8da128827d6cccd8c2904db5e5763a87f0cf86feb6d80de41fc1195c803b5f5"
+    },
+    "docs/smartdns/p0-plan.md": {
+      "beforeSHA256": "672518c265229f86c79e04eba581895647a642fa3820c3aa075c9844c8b96327",
+      "afterSHA256": "2d23df35bda6e093a81786e77c8d770ad626268b5d56f8e2a28cda248c6d851e"
+    },
+    "docs/smartdns/README.md": {
+      "beforeSHA256": "db8d68b1361339b46568b02123dc682d72e07d7d2ea2b053a88b6e25c941762a",
+      "afterSHA256": "e594ca33e6efe3c52c44233cca844f35b4904972077ed30cf047749d72af010a"
+    },
+    "smartdns/build/ci-contract.md": {
+      "beforeSHA256": "90972b9a516ca68d902f6b81e6b8c1837b658384db86f8594bf31efd104047d6",
+      "afterSHA256": "50b1fbd6c9b64c56aa3afdb068ac59cc22331f389e97e9ecc1eb3b278d3f6504"
+    },
+    "smartdns/README.md": {
+      "beforeSHA256": "8006cfb9ab4e75fc637e0d7f7df66a187765ee905984fa878b4ddec995b04a88",
+      "afterSHA256": "1ad2a4754572899b666c57dfd210a749d5003e3c2c772f03c5182666f82f3c62"
+    }
+  },
+  "unchangedPriorSmartDNSFiles": 575,
+  "previousEvidenceManifestsAndArchive": "All575 baseline files outside the five updated documents match intake; old evidence/manifests/archive byte-preserved",
+  "protectedRootDocuments": {
+    "PROGRESS.md": {
+      "SHA256": "4c7940435129bbae39411fe3307cf74ec35b34d77793a39dc9d3f20899412cd4",
+      "unchanged": true,
+      "written": false
+    },
+    "HANDOFF.md": {
+      "SHA256": "6a979ed7d28c7cb59fa44ff9d91e0b81010b0f9ad24612fb644784c076ccc226",
+      "unchanged": true,
+      "written": false
+    }
+  },
+  "newFilesBeforeScopeAndManifest": [
+    "smartdns/tests/evidence/p0a-finalization-20261213/acceptance.json",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-actions.stderr",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-actions.stdout",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-branch.stderr",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-branch.stdout",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-codeowners-docs.stderr",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-codeowners-docs.stdout",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-codeowners-github.stderr",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-codeowners-github.stdout",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-codeowners-root.stderr",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-codeowners-root.stdout",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-inspection.json",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-repository.stderr",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-repository.stdout",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-workflows.stderr",
+    "smartdns/tests/evidence/p0a-finalization-20261213/ci-workflows.stdout",
+    "smartdns/tests/evidence/p0a-finalization-20261213/evidence-reconciliation.json",
+    "smartdns/tests/evidence/p0a-finalization-20261213/intake.json",
+    "smartdns/tests/evidence/p0a-finalization-20261213/manifest-intake.json",
+    "smartdns/tests/evidence/p0a-finalization-20261213/reviews.json",
+    "smartdns/tests/evidence/p0a-finalization-20261213/security-availability.json",
+    "smartdns/tests/evidence/p0a-finalization-20261213/verifier-correction.json"
+  ],
+  "localMarkdownLinksChecked": 58,
+  "utf8FencesAndAddedWhitespace": "PASS",
+  "evidenceJSONParsing": "PASS",
+  "gitDiffCheck": "exit0; only tracked coverage, supplemented by direct verification of all five untracked-document deltas",
+  "checkScripts": {
+    "reconcile.py": "d366eccae33a6868563ec4d60ba24c6b79bc4dcadb651d53904220ecdc3c2ef7",
+    "seal.py": "76798466ce051205eaef61a7905d2ff2d43aea7016ccd26a2030faf435f34990"
+  },
+  "sourceOfFreshEvidence": "Parent read/hash/parse checks and seven authenticated gh GET responses; no new product/runtime evidence",
+  "productTestsBuildScannersSSH": "NOT RUN: unchanged inputs or unavailable tools/execution",
+  "CIWindowsARM_P0B_TunnelReleaseProductionWrites": false,
+  "scope": "Five existing SmartDNS documents plus dedicated evidence and delta manifest only; no substitute continuity file",
+  "manifest": "smartdns/SHA256SUMS.finalization-20261213",
+  "manifestExcludesItself": true,
+  "finalReadback": "Manifest generated after this record; entries and scope reopened and compared before successful exit. Receipt retained outside repo to avoid circular hashing"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "CLI-STATUS-02",
+  "owner": "bounded status CLI backend subagent",
+  "state": "confirmed before round2 correction",
+  "rootCause": "The new CLI incorrectly required NodeInventory=true for every Controller. Existing controller.status explicitly reports false when Repository is nil (controller.go:137). Management status remains valid with inventory unavailable. Relay/Exit controls pass; only two Controller healthy controls fail after one TLS request.",
+  "evidence": "green.stdout and green.json: 11 top-level and 77 subtest passes; 2 top-level/2 subtest failures, 1 explicit Unix-mode skip; stderr empty. No other response, TLS, redirect, credential, deadline, mutation or existing CLI regression failed.",
+  "evidenceSHA256": "d3c295d5aa929412cbf752183047233c33389b16f58cccf1fe59dc96be2f38c1",
+  "repair_round": 2,
+  "maxRepairRounds": 2,
+  "correction": "Permit either advertised NodeInventory boolean for a Controller while still rejecting it for Relay/Exit. Match the real handler fixture's false expectation; add explicit true/false preservation controls. Do not change the existing API contract or server.",
+  "verificationCommand": "go test ./internal/cli -run '^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)' -count=1 -json -mod=readonly -timeout=45s",
+  "stopCondition": "Targeted run and scoped vet pass with only documented platform skips; if any product failure remains, stop and report it to the parent. No third correction round or whole suite."
+}

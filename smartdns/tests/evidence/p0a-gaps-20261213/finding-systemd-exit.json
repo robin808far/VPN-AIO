@@ -1,0 +1,13 @@
+{
+  "id": "SD-01",
+  "severity": "Important",
+  "classification": "VALID",
+  "resolution": "OPEN",
+  "owner": "backend implementation, parent integration",
+  "repair_round": 1,
+  "evidence": "Independent reviewer ses_d93b42428fferBQBVU4i0ORjiN: --collect plus notfound stop acceptance may hide failed owner exit; parent inspected source and confirms",
+  "rootCause": "Unit garbage collection can erase Result/ExecMainStatus before normal-drain assertion",
+  "correction": "Persist final service exit evidence before collection via fixed bounded ExecStopPost recorder in private fixture; normal drain must prove SERVICE_RESULT success, EXIT_CODE exited, EXIT_STATUS0",
+  "verification": "Run only new systemd native test; receipt positive success plus existing process/locks/socket assertions; independent re-review",
+  "stopCondition": "No systemd PASS without exit proof; at most2 repair rounds; no product changes"
+}

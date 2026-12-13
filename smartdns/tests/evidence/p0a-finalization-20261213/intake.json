@@ -1,0 +1,22 @@
+{
+  "observedUTC": "2026-12-12T23:16:57.943020+00:00",
+  "branch": "design/smartdns-unified-panel-20261212",
+  "head": "25de975e063b863f33630cfc13dec20d307d0106",
+  "indexSHA256": "112c44382a74ccb058438194fed3de53b7fdc112b78b3743a722aeae3dd4d046",
+  "trackedFiles": 998,
+  "gitlinks": [
+    "160000 e0a162b8eb10634e297afecedfc569308c490014 0\tthird_party/Xray-core",
+    "160000 1e6549df23136a676ef8ec36ef0f1d9af2a1083d 0\tthird_party/telemt"
+  ],
+  "staged": 0,
+  "smartdnsFiles": 580,
+  "baselineRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-finalization-20261213\\baseline.json",
+  "baselineRecordSHA256": "a2531f626070ec287ca58095c080e69f58787123821a699ff4d7afd609918bb1",
+  "protectedRootDocuments": {
+    "PROGRESS.md": "4c7940435129bbae39411fe3307cf74ec35b34d77793a39dc9d3f20899412cd4",
+    "HANDOFF.md": "6a979ed7d28c7cb59fa44ff9d91e0b81010b0f9ad24612fb644784c076ccc226"
+  },
+  "manifestIntake": "manifest-intake.json",
+  "currentTaskProductExecution": false,
+  "failedAtomicPatch": "First combined patch had an unmatched context and was rejected; both checked target files matched intake afterwards. It changed no repository file; corrected focused patches then applied."
+}

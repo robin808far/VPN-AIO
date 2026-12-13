@@ -1,0 +1,24 @@
+{
+  "pid": {
+    "architectSession": "ses_d93c009f4ffeprfhzk4e5esxCP",
+    "securitySession": "ses_d93b89cd7ffeEtNwc9LTmO5Xad",
+    "reviewerSession": "ses_d93b42428fferBQBVU4i0ORjiN",
+    "verdict": "PASS bounded post-Wait only; CLEAR_STATIC execution safety; no actionable findings",
+    "executionOwner": "parent",
+    "sourceSHA256": "597329d466c6a0ea63fb03dce59da0f3600c2284bac5ebdd106f03e0d5623dc7",
+    "helperSHA256": "f6821a9fb013baebc3e765901e43f2b7f9bd80be89f50bc3eb04cf757368fb59",
+    "limits": "reviews source + parent supplied runtime summaries, no independent execution or scanner result"
+  },
+  "systemdOriginal": {
+    "sourceSHA256": "8c1b9fb3b279c16befb8b017b7eddf2dd68c903cefece6a0e8cb2d968389bbb2",
+    "securitySession": "ses_d93b89cd7ffeEtNwc9LTmO5Xad",
+    "verdict": "CLEAR_STATIC bounded temporary unit; runtime first guard failed before unit",
+    "guardRepair": "pending corrected file review"
+  },
+  "qaRetained": {
+    "session": "ses_d93b32927ffeekM3giScFrhVbR",
+    "verdict": "prior native15top24sub and race29top106sub retained; PID new race NOT RUN; final argv/log/input links needed"
+  },
+  "scanners": "NOT PERFORMED / BLOCKED",
+  "accessLimit": "security read of native-new.py Temp denied external_directory; no permission change or tool workaround, provided wrapper contract only"
+}

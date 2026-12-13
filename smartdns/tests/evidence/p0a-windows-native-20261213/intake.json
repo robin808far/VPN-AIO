@@ -1,0 +1,16 @@
+{
+  "observedUTC": "2026-12-12T22:49:53.525482+00:00",
+  "branch": "design/smartdns-unified-panel-20261212",
+  "head": "25de975e063b863f33630cfc13dec20d307d0106",
+  "indexPath": "C:\\Users\\mef\\Documents\\OpenCode Projects\\VPN-AIO\\.git\\worktrees\\smartdns-unified-design-20261212\\index",
+  "indexSHA256": "112c44382a74ccb058438194fed3de53b7fdc112b78b3743a722aeae3dd4d046",
+  "staged": "",
+  "trackedDiff": "",
+  "gitlinks": [
+    "160000 e0a162b8eb10634e297afecedfc569308c490014 0\tthird_party/Xray-core",
+    "160000 1e6549df23136a676ef8ec36ef0f1d9af2a1083d 0\tthird_party/telemt"
+  ],
+  "priorFinalManifestSHA256": "ebab9c95067988ff3801c586811e8d366674dee5f8f94c17779e138821d4a8bb",
+  "priorManifestEntriesVerified": 531,
+  "startingManifestSHA256": "4ce9ab2e3751c10e6cfbe97abcfc3ad8bdd51a64c26904a2df654d22d0f505cf"
+}

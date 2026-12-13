@@ -1,0 +1,5 @@
+import json,os,subprocess
+r='/tmp/vpn-aio-v740-validation.X6T4PG'
+e=os.environ.copy();e['LD_LIBRARY_PATH']=r+'/toolchain/usr/lib/x86_64-linux-gnu'
+p=subprocess.run([r+'/toolchain/usr/bin/x86_64-linux-gnu-gcc-13','--version'],env=e,capture_output=True,text=True,timeout=10)
+print(json.dumps({'argv':p.args,'rc':p.returncode,'stdout':p.stdout,'stderr':p.stderr}))

@@ -1,0 +1,2 @@
+# Full explicit SmartDNS targets, including tests, build helpers and evidence.
+# CI copies this policy to the disposable scan root as .semgrepignore.

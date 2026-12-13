@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+    "test",
+    "-mod=readonly",
+    "-vet=off",
+    "-count=1",
+    "-timeout=60s",
+    "-json",
+    "./internal/lifecycle",
+    "-run",
+    "^TestProcessManagerDeterministicPIDReuse$"
+  ],
+  "cwd": "/tmp/smartdns-p0a-gaps-20261213-2155/pid-native-01/source",
+  "elapsedSeconds": 5.121366019011475,
+  "logSHA256": "c521143cb8c33cfbdbfcfb1caafe50fa3670ef6effb0e2aa131f61270e1b037d",
+  "name": "pid-reuse-native",
+  "returncode": 0,
+  "sourceMatchesInput": true,
+  "startedUTC": "2026-12-12T22:04:27Z",
+  "tests": {
+    "TestProcessManagerDeterministicPIDReuse": "pass",
+    "TestProcessManagerDeterministicPIDReuse/kill_completed": "pass",
+    "TestProcessManagerDeterministicPIDReuse/shutdown_completed": "pass",
+    "TestProcessManagerDeterministicPIDReuse/stop_completed": "pass"
+  },
+  "timedOut": false
+}

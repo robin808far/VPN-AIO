@@ -1,0 +1,4 @@
+=== RUN   TestSystemdTemporaryUserUnitHostLifecycle
+    systemd_user_linux_cgo_test.go:52: BLOCKED: caller network must contain only loopback before fixture construction: <nil>
+--- FAIL: TestSystemdTemporaryUserUnitHostLifecycle (0.29s)
+FAIL

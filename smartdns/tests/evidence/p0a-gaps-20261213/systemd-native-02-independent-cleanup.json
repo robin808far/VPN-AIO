@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "ubuntutest1",
+    "python3 -B /tmp/smartdns-p0a-gaps-20261213-2155/systemd-runner.py audit systemd-native-02"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T22:25:33.515747+00:00",
+  "finishedUTC": "2026-12-12T22:25:33.925793+00:00",
+  "rc": 0,
+  "stdoutSHA256": "c771b6d4be12ea8095b6b85284bf3a493e4cb7ac748d7a87c9587cb3ae6149d6",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

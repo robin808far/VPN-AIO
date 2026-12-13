@@ -1,0 +1,7 @@
+{
+  "systemdGuardAndExitCorrectedSHA256": "a6911794d708f457c20b05d4566f409b84199d6ed4be70ec5589a254bdd40473",
+  "repair_round": 1,
+  "runtimeStatus": "PENDING",
+  "productionCodeChanged": false,
+  "nextCheck": "Only failed new systemd test using new harness; no PID repeat"
+}

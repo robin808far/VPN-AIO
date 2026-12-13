@@ -1,0 +1,23 @@
+[Unit]
+Description=SmartDNS Exit %i management foundation
+After=network.target
+
+[Service]
+Type=simple
+User=smartdns-exit
+Group=smartdns-exit
+ExecStart=/opt/vpn-aio-smartdns/current/smartdnsd --config /etc/vpn-aio-smartdns/exit/%i.json
+StateDirectory=vpn-aio-smartdns/exit/%i
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+TasksMax=64
+TimeoutStopSec=10s
+
+[Install]
+WantedBy=multi-user.target

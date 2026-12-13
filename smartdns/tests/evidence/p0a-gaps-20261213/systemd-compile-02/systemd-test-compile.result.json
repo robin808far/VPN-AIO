@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+    "test",
+    "-mod=readonly",
+    "-vet=off",
+    "-c",
+    "-o",
+    "/tmp/smartdns-p0a-gaps-20261213-2155/bin/systemd-compile-02.test",
+    "./tests/integration"
+  ],
+  "cwd": "/tmp/smartdns-p0a-gaps-20261213-2155/systemd-compile-02/source",
+  "elapsedSeconds": 6.4852755919564515,
+  "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "name": "systemd-test-compile",
+  "returncode": 0,
+  "sourceMatchesInput": true,
+  "startedUTC": "2026-12-12T22:24:16Z",
+  "tests": {},
+  "timedOut": false
+}

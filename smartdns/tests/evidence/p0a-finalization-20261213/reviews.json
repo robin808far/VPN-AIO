@@ -1,0 +1,31 @@
+{
+  "scope": "Current P0-A finalization criteria/disposition and source-matched historical evidence, documentation only",
+  "owner": "Parent sole integration/document/evidence owner; children have no writable paths",
+  "architect": {
+    "session": "ses_d93755f0fffeZj2b8B3rcoBQ9U",
+    "result": "P0-A PARTIAL. CI is explicitly essential; exact post-reap/pre-Wait test is supplemental, owned-child invariant essential. Contract explicitly keeps missing scanners/data/config BLOCKED; no exception inferred",
+    "observations": [
+      "No CODEOWNERS alone does not deny user authorization; task assignment, publication and actual runner/execution are separate",
+      "Actual exec.Cmd/os.Process retained, Wait then done; existing replacement fixture runs after done. No selected pidfd backend or pre-Wait safety PASS",
+      "Windows Core outside scope, ARM native deferred, panel P0-B and DNS/resolver P1+ remain separate"
+    ],
+    "sourceReferences": ["docs/smartdns/p0-plan.md A1-A4/exit A/matrix", "docs/smartdns/architecture.md sections2.3/11/13", "smartdns/build/ci-contract.md", "smartdns/internal/lifecycle/process_linux.go:611,685,699,716,777,791", "smartdns/internal/lifecycle/process_pid_reuse_linux_test.go:46"],
+    "limits": "Read-only architecture/source/acceptance assessment; no command/test/build/scanner/SSH/CI or independent Git/raw-hash execution"
+  },
+  "reviewer": {
+    "session": "ses_d936a1ddcffeINNMbxDvsL5s5i",
+    "verdict": "PASS_STATIC_BOUNDED",
+    "findings": [],
+    "assessment": "PARTIAL with CI and required-scanner blockers is consistent. Pre-Wait NOT RUN supplemental without backend-safety claim; explicit CI Security criterion means no new gate or silent waiver. Historical/fresh/deferred evidence is distinguished",
+    "readScope": ["smartdns/README.md new finalization", "docs/smartdns/architecture.md new2.5", "docs/smartdns/p0-plan.md new finalization", "docs/smartdns/README.md", "smartdns/build/ci-contract.md new finalization", "acceptance.json", "evidence-reconciliation.json", "ci-inspection.json", "security-availability.json"],
+    "limits": "No product-code re-audit; no command/scanner/runtime execution or writes. Final hash/Git/manifest seal excluded and owned by parent"
+  },
+  "retainedSecurity": {
+    "status": "CLEAR_STATIC bounded historical evidence retained",
+    "references": ["../p0a-20261212/reviews.json", "../p0a-host-20261213/reviews.json", "../p0a-gaps-20261213/reviews-final.json"],
+    "newBroadAudit": "NOT RUN: no practical value, product/source/dependencies unchanged",
+    "scanners": "BLOCKED / NOT RUN; no installation or scanner PASS"
+  },
+  "prohibitedRootDocuments": "PROGRESS.md/HANDOFF.md not written; no substitute continuity file",
+  "finalSeal": "Parent generates/verifies scope-final.json and delta manifest after final document writes; static verdict is not runtime or whole-P0A PASS"
+}

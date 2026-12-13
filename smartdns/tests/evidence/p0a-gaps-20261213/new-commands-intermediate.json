@@ -1,0 +1,49 @@
+{
+  "commands": [
+    {
+      "evidencePath": "pid-native-01\\evidence\\pid-reuse-native.result.json",
+      "argv": [
+        "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+        "test",
+        "-mod=readonly",
+        "-vet=off",
+        "-count=1",
+        "-timeout=60s",
+        "-json",
+        "./internal/lifecycle",
+        "-run",
+        "^TestProcessManagerDeterministicPIDReuse$"
+      ],
+      "cwd": "/tmp/smartdns-p0a-gaps-20261213-2155/pid-native-01/source",
+      "rc": 0,
+      "elapsedSeconds": 5.121366019011475,
+      "logSHA256": "c521143cb8c33cfbdbfcfb1caafe50fa3670ef6effb0e2aa131f61270e1b037d",
+      "tests": {
+        "TestProcessManagerDeterministicPIDReuse": "pass",
+        "TestProcessManagerDeterministicPIDReuse/kill_completed": "pass",
+        "TestProcessManagerDeterministicPIDReuse/shutdown_completed": "pass",
+        "TestProcessManagerDeterministicPIDReuse/stop_completed": "pass"
+      }
+    },
+    {
+      "evidencePath": "systemd-compile-01\\evidence\\systemd-test-compile.result.json",
+      "argv": [
+        "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+        "test",
+        "-mod=readonly",
+        "-vet=off",
+        "-c",
+        "-o",
+        "/tmp/smartdns-p0a-gaps-20261213-2155/bin/systemd.test",
+        "./tests/integration"
+      ],
+      "cwd": "/tmp/smartdns-p0a-gaps-20261213-2155/systemd-compile-01/source",
+      "rc": 0,
+      "elapsedSeconds": 6.4889274530578405,
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests": {}
+    }
+  ],
+  "systemdFirstRuntime": "systemd-native-01/evidence/result.json rc1 guard failure before unit",
+  "previousProductRerun": false
+}

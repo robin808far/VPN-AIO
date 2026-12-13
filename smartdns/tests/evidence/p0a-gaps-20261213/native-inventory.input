@@ -1,0 +1,52 @@
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+from datetime import datetime, timezone
+
+
+def read(path):
+    try:
+        return Path(path).read_text().strip()
+    except OSError as e:
+        return 'UNAVAILABLE: ' + str(e)
+
+
+def run(argv):
+    try:
+        p = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15)
+        return dict(argv=argv, rc=p.returncode, stdout=p.stdout, stderr=p.stderr)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return dict(argv=argv, unavailable=str(e))
+
+
+tools = {n: shutil.which(n) for n in ('go', 'gcc', 'clang', 'unshare', 'systemd', 'systemctl',
+         'systemd-run', 'systemd-nspawn', 'systemd-analyze', 'docker', 'podman', 'bwrap',
+         'govulncheck', 'semgrep', 'gitleaks', 'gosec', 'osv-scanner', 'trufflehog')}
+portable = Path('/tmp/vpn-aio-v740-validation.X6T4PG')
+scanners = []
+for root in (Path('/root/go/bin'), Path('/root/.local/bin'), Path('/usr/local/bin'), portable / 'bin'):
+    if root.is_dir():
+        scanners.extend(str(p) for p in root.iterdir() if any(n in p.name.lower() for n in
+                        ('govulncheck', 'semgrep', 'gitleaks', 'gosec', 'osv-scanner', 'trufflehog')))
+result = dict(utc=datetime.now(timezone.utc).isoformat(), platform=platform.platform(), machine=platform.machine(),
+              euid=os.geteuid(), pid=os.getpid(), pid1=read('/proc/1/comm'), selfStatus=read('/proc/self/status'),
+              namespaces={n: os.readlink('/proc/self/ns/' + n) for n in ('pid', 'mnt', 'net', 'cgroup', 'user')},
+              tools=tools, knownScannerPaths=scanners,
+              systemdRuntimePresent=Path('/run/systemd/system').is_dir(),
+              cgroupFiles={p: read(p) for p in ('/proc/self/cgroup', '/sys/fs/cgroup/cgroup.controllers',
+                   '/sys/fs/cgroup/cgroup.subtree_control', '/sys/fs/cgroup/cgroup.type')},
+              cgroupMounts=[l for l in read('/proc/self/mountinfo').splitlines() if 'cgroup' in l],
+              portablePaths={str(p): p.exists() for p in (portable/'goroot/go/bin/go',
+                  portable/'toolchain/usr/bin/x86_64-linux-gnu-gcc-13',
+                  Path('/tmp/smartdns-p0a-acceptance-20261212-1855/modcache/github.com/mattn/go-sqlite3@v1.14.42'))},
+              systemdUserRuntime=Path('/run/user/' + str(os.geteuid()) + '/systemd/private').exists())
+for name, argv in [('goVersion', [str(portable/'goroot/go/bin/go'), 'version']),
+                   ('systemdVersion', ['systemd', '--version']),
+                   ('container', ['systemd-detect-virt', '--container']),
+                   ('systemState', ['systemctl', 'is-system-running']),
+                   ('namespaceTools', ['unshare', '--version'])]:
+    result[name] = run(argv)
+print(json.dumps(result, indent=2))

@@ -1,0 +1,381 @@
+{
+  "utc": "2026-12-12T22:32:18Z",
+  "action": "independent read-only recovery/readback; no launch/stop/kill/unlink",
+  "exactUnit": "smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service",
+  "exactFixture": "/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919",
+  "fixtureAbsent": true,
+  "units": {
+    "argv": [
+      "systemctl",
+      "--user",
+      "list-units",
+      "--all",
+      "--no-legend",
+      "--plain",
+      "smartdns-p0a-*"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "unitFiles": {
+    "argv": [
+      "systemctl",
+      "--user",
+      "list-unit-files",
+      "--no-legend",
+      "smartdns-p0a-*"
+    ],
+    "rc": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "exactUnitShow": {
+    "argv": [
+      "systemctl",
+      "--user",
+      "show",
+      "smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service",
+      "-p",
+      "LoadState",
+      "-p",
+      "ActiveState",
+      "-p",
+      "MainPID"
+    ],
+    "rc": 0,
+    "stdout": "MainPID=0\nLoadState=not-found\nActiveState=inactive\n",
+    "stderr": ""
+  },
+  "runtimeFiles": [],
+  "temporaryDirectoryEntries": [],
+  "retainedResultSHA256": {
+    "systemd-native-02/result.json": "59c86e5a104003ae43f78495f91ba01a5776b8d2b3ccca2e327ff95826fafcfe",
+    "systemd-native-02/systemd-native.log": "2a37341d1f6d5d82fe0684ad81f3f93f5a174686bb6de70643a650113c519573",
+    "systemd-compile-02/source/tests/integration/systemd_user_linux_cgo_test.go": "a6911794d708f457c20b05d4566f409b84199d6ed4be70ec5589a254bdd40473",
+    "bin/systemd-compile-02.test": "e98a1831757997cb85c26442da12881c90936488f725a4c160cba3c0641ff818"
+  },
+  "retainedBinarySHA256": {
+    "smartdnsctl": "3f5c003a835f49819d63bdc67b7f62193dc0fc1ad8c1ca4a08e4c3b00c02682b",
+    "smartdnsd": "11fe8f0b01c1fcdaa7691ade1bb44589a389e78d37c90d14f979632f65016741"
+  },
+  "matchingProcesses": [],
+  "observationErrors": [],
+  "oldProcessGenerations": [
+    {
+      "pid": 251385,
+      "expectedStart": "79363879",
+      "absent": true,
+      "sameGeneration": false
+    },
+    {
+      "pid": 251410,
+      "expectedStart": "79363978",
+      "absent": true,
+      "sameGeneration": false
+    },
+    {
+      "pid": 251441,
+      "expectedStart": "79364047",
+      "absent": true,
+      "sameGeneration": false
+    }
+  ],
+  "hostListeners": {
+    "argv": [
+      "ss",
+      "-H",
+      "-lntup"
+    ],
+    "rc": 0,
+    "stdout": "udp UNCONN 0      0                             127.0.0.54:53  0.0.0.0:* users:((\"systemd-resolve\",pid=33606,fd=16))             \nudp UNCONN 0      0                          127.0.0.53%lo:53  0.0.0.0:* users:((\"systemd-resolve\",pid=33606,fd=14))             \nudp UNCONN 0      0      [fe80::250:56ff:fe81:8241]%ens160:546    [::]:* users:((\"systemd-network\",pid=33678,fd=22))             \ntcp LISTEN 0      4096                       127.0.0.53%lo:53  0.0.0.0:* users:((\"systemd-resolve\",pid=33606,fd=15))             \ntcp LISTEN 0      4096                          127.0.0.54:53  0.0.0.0:* users:((\"systemd-resolve\",pid=33606,fd=17))             \ntcp LISTEN 0      4096                             0.0.0.0:22  0.0.0.0:* users:((\"sshd\",pid=33588,fd=3),(\"systemd\",pid=1,fd=127))\ntcp LISTEN 0      4096                                [::]:22     [::]:* users:((\"sshd\",pid=33588,fd=4),(\"systemd\",pid=1,fd=128))\n",
+    "stderr": ""
+  },
+  "unixListeners": {
+    "argv": [
+      "ss",
+      "-H",
+      "-lxnp"
+    ],
+    "rc": 0,
+    "stdout": "u_dgr UNCONN 0      0                           /run/user/0/systemd/notify 1461060 * 0 users:((\"systemd\",pid=251627,fd=18))                               \nu_str LISTEN 0      4096                       /run/user/0/systemd/private 1461063 * 0 users:((\"systemd\",pid=251627,fd=21))                               \nu_str LISTEN 0      4096                                   /run/user/0/bus 1461071 * 0 users:((\"systemd\",pid=251627,fd=10))                               \nu_str LISTEN 0      4096                              /run/systemd/private 556110  * 0 users:((\"systemd\",pid=1,fd=19))                                    \nu_str LISTEN 0      4096                       /run/user/0/gnupg/S.dirmngr 1461072 * 0 users:((\"systemd\",pid=251627,fd=30))                               \nu_str LISTEN 0      4096             /run/user/0/gnupg/S.gpg-agent.browser 1461074 * 0 users:((\"systemd\",pid=251627,fd=31))                               \nu_str LISTEN 0      4096               /run/user/0/gnupg/S.gpg-agent.extra 1461076 * 0 users:((\"systemd\",pid=251627,fd=32))                               \nu_str LISTEN 0      4096                     /run/user/0/gnupg/S.gpg-agent 1461078 * 0 users:((\"systemd\",pid=251627,fd=35))                               \nu_str LISTEN 0      4096                       /run/user/0/gnupg/S.keyboxd 1461080 * 0 users:((\"systemd\",pid=251627,fd=36))                               \nu_str LISTEN 0      4096                     /run/user/0/pk-debconf-socket 1461082 * 0 users:((\"systemd\",pid=251627,fd=37))                               \nu_str LISTEN 0      4096            /run/user/0/snapd-session-agent.socket 1461084 * 0 users:((\"systemd\",pid=251627,fd=38))                               \nu_str LISTEN 0      4096                 /run/user/0/gnupg/S.gpg-agent.ssh 1461092 * 0 users:((\"systemd\",pid=251627,fd=12))                               \nu_str LISTEN 0      4096                    /run/systemd/io.systemd.sysext 5205    * 0 users:((\"systemd\",pid=1,fd=189))                                   \nu_str LISTEN 0      4096                       /run/dbus/system_bus_socket 5947    * 0 users:((\"dbus-daemon\",pid=943,fd=3),(\"systemd\",pid=1,fd=176))      \nu_str LISTEN 0      4096                         /run/lxd-installer.socket 5949    * 0 users:((\"systemd\",pid=1,fd=141))                                   \nu_str LISTEN 0      4096                                 /run/snapd.socket 8099    * 0 users:((\"systemd\",pid=1,fd=182))                                   \nu_str LISTEN 0      4096                            /run/snapd-snap.socket 8101    * 0 users:((\"systemd\",pid=1,fd=183))                                   \nu_str LISTEN 0      4096                                /run/uuidd/request 5954    * 0 users:((\"systemd\",pid=1,fd=155))                                   \nu_dgr UNCONN 0      0                                                    * 555800  * 0 users:((\"VGAuthService\",pid=33648,fd=3))                           \nu_str LISTEN 0      4096           /run/systemd/resolve/io.systemd.Resolve 555817  * 0 users:((\"systemd-resolve\",pid=33606,fd=18))                        \nu_str LISTEN 0      4096   /run/systemd/resolve/io.systemd.Resolve.Monitor 555818  * 0 users:((\"systemd-resolve\",pid=33606,fd=19))                        \nu_dgr UNCONN 0      0                                                    * 555759  * 0 users:((\"udisksd\",pid=33635,fd=3))                                 \nu_str LISTEN 0      32                    /var/run/vmware/guestServicePipe 555823  * 0 users:((\"VGAuthService\",pid=33648,fd=7))                           \nu_str LISTEN 0      4096           /run/systemd/journal/io.systemd.journal 558004  * 0 users:((\"systemd-journal\",pid=33727,fd=17))                        \nu_str LISTEN 0      4096        /run/systemd/userdb/io.systemd.DynamicUser 4902    * 0 users:((\"systemd\",pid=1,fd=74))                                    \nu_str LISTEN 0      4096                /run/systemd/io.systemd.ManagedOOM 4903    * 0 users:((\"systemd\",pid=1,fd=75))                                    \nu_str LISTEN 0      4096                          /run/lvm/lvmpolld.socket 4917    * 0 users:((\"systemd\",pid=1,fd=166))                                   \nu_dgr UNCONN 0      0                          /run/systemd/journal/syslog 4920    * 0 users:((\"rsyslogd\",pid=44833,fd=3),(\"systemd\",pid=1,fd=177))       \nu_str LISTEN 0      4096                        /run/systemd/fsck.progress 4922    * 0 users:((\"systemd\",pid=1,fd=151))                                   \nu_str LISTEN 0      4096                       /run/systemd/journal/stdout 4928    * 0 users:((\"systemd-journal\",pid=33727,fd=4),(\"systemd\",pid=1,fd=193))\nu_seq LISTEN 0      4096                                 /run/udev/control 4932    * 0 users:((\"systemd-udevd\",pid=33627,fd=4),(\"systemd\",pid=1,fd=180))  \nu_str LISTEN 0      4096             @/org/kernel/linux/storage/multipathd 4919    * 0 users:((\"multipathd\",pid=33524,fd=3),(\"systemd\",pid=1,fd=82))      \nu_str LISTEN 0      4096                      @ISCSIADM_ABSTRACT_NAMESPACE 5948    * 0 users:((\"systemd\",pid=1,fd=154))                                   \n",
+    "stderr": ""
+  },
+  "networkNamespaces": {
+    "net:[4026531840]": {
+      "representativePID": 1,
+      "sockets": {
+        "tcp": [
+          "   0: 3500007F:0035 00000000:0000 0A 00000000:00000000 00:00000000 00000000   992        0 555814 1 ffff8b4113c5b900 100 0 0 10 5                    ",
+          "   1: 3600007F:0035 00000000:0000 0A 00000000:00000000 00:00000000 00000000   992        0 555816 1 ffff8b4113c5c280 100 0 0 10 5                    ",
+          "   2: 00000000:0016 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 6928 1 ffff8b420bf50980 100 0 0 10 0                      "
+        ],
+        "tcp6": [
+          "   0: 00000000000000000000000000000000:0016 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 6930 1 ffff8b420bf5d200 100 0 0 10 0"
+        ],
+        "udp": [
+          "  942: 3600007F:0035 00000000:0000 07 00000000:00000000 00:00000000 00000000   992        0 555815 2 ffff8b420d761200 0        ",
+          "  942: 3500007F:0035 00000000:0000 07 00000000:00000000 00:00000000 00000000   992        0 555813 2 ffff8b420d760480 0        "
+        ],
+        "udp6": [
+          " 1435: 000080FE00000000FF565002418281FE:0222 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000   998        0 558399 2 ffff8b42066ec980 0"
+        ],
+        "unix": [
+          "ffff8b420aa9a000: 00000002 00000000 00000000 0002 03 1461033",
+          "ffff8b420aa9a400: 00000002 00000000 00000000 0002 03 1461024",
+          "ffff8b420aa9a800: 00000003 00000000 00000000 0001 03 1463524 /run/dbus/system_bus_socket",
+          "ffff8b420aa99c00: 00000002 00000000 00000000 0002 01 1461060 /run/user/0/systemd/notify",
+          "ffff8b420aa9ac00: 00000002 00000000 00010000 0001 01 1461063 /run/user/0/systemd/private",
+          "ffff8b420aa98800: 00000002 00000000 00010000 0001 01 1461071 /run/user/0/bus",
+          "ffff8b420c9ee800: 00000002 00000000 00010000 0001 01 556110 /run/systemd/private",
+          "ffff8b420aa9b800: 00000003 00000000 00000000 0002 03 1461062",
+          "ffff8b420aa9b400: 00000002 00000000 00010000 0001 01 1461072 /run/user/0/gnupg/S.dirmngr",
+          "ffff8b420aa98c00: 00000002 00000000 00010000 0001 01 1461074 /run/user/0/gnupg/S.gpg-agent.browser",
+          "ffff8b420aa99400: 00000002 00000000 00010000 0001 01 1461076 /run/user/0/gnupg/S.gpg-agent.extra",
+          "ffff8b420aa9bc00: 00000003 00000000 00000000 0001 03 1461012",
+          "ffff8b420aa98400: 00000002 00000000 00010000 0001 01 1461078 /run/user/0/gnupg/S.gpg-agent",
+          "ffff8b420aa9b000: 00000002 00000000 00010000 0001 01 1461080 /run/user/0/gnupg/S.keyboxd",
+          "ffff8b420bd98c00: 00000002 00000000 00010000 0001 01 1461082 /run/user/0/pk-debconf-socket",
+          "ffff8b420aa98000: 00000003 00000000 00000000 0002 03 1461061",
+          "ffff8b420bd9b400: 00000002 00000000 00010000 0001 01 1461084 /run/user/0/snapd-session-agent.socket",
+          "ffff8b420bd98000: 00000002 00000000 00010000 0001 01 1461092 /run/user/0/gnupg/S.gpg-agent.ssh",
+          "ffff8b420d7b8800: 00000002 00000000 00010000 0001 01  5205 /run/systemd/io.systemd.sysext",
+          "ffff8b420aa99800: 00000003 00000000 00000000 0001 03 1462188 /run/systemd/journal/stdout",
+          "ffff8b420bd99000: 00000003 00000000 00000000 0002 03 555780",
+          "ffff8b4114ca9c00: 00000003 00000000 00000000 0001 03 557885",
+          "ffff8b4207b1f400: 00000003 00000000 00000000 0001 03 558116",
+          "ffff8b420c9ed400: 00000003 00000000 00000000 0002 03 558358",
+          "ffff8b420bd99400: 00000003 00000000 00000000 0001 03 559117 /run/dbus/system_bus_socket",
+          "ffff8b4207b1f000: 00000003 00000000 00000000 0001 03 558045 /run/systemd/journal/stdout",
+          "ffff8b420c9ed800: 00000003 00000000 00000000 0001 03 555491 /run/dbus/system_bus_socket",
+          "ffff8b4207b1fc00: 00000003 00000000 00000000 0001 03  7009 /run/systemd/journal/stdout",
+          "ffff8b420bd99800: 00000003 00000000 00000000 0001 03 555837",
+          "ffff8b4114ca9400: 00000003 00000000 00000000 0001 03 557860",
+          "ffff8b4114ca9000: 00000003 00000000 00000000 0001 03 557010 /run/dbus/system_bus_socket",
+          "ffff8b4208aef400: 00000003 00000000 00000000 0001 03  9249 /run/dbus/system_bus_socket",
+          "ffff8b420c9ec400: 00000003 00000000 00000000 0002 03 558357",
+          "ffff8b4207b1e000: 00000002 00000000 00000000 0002 03 558260",
+          "ffff8b4207b1ec00: 00000003 00000000 00000000 0002 03 558264",
+          "ffff8b4114ca8000: 00000002 00000000 00000000 0002 03 558006",
+          "ffff8b420c9ecc00: 00000003 00000000 00000000 0001 03 559110 /run/dbus/system_bus_socket",
+          "ffff8b4114cabc00: 00000002 00000000 00000000 0002 03 557838",
+          "ffff8b420d7b8000: 00000002 00000000 00010000 0001 01  5947 /run/dbus/system_bus_socket",
+          "ffff8b420d7ba000: 00000002 00000000 00010000 0001 01  5949 /run/lxd-installer.socket",
+          "ffff8b420c9ef000: 00000003 00000000 00000000 0001 03 560130 /run/systemd/journal/stdout",
+          "ffff8b420d46e800: 00000002 00000000 00010000 0001 01  8099 /run/snapd.socket",
+          "ffff8b420d46d400: 00000002 00000000 00010000 0001 01  8101 /run/snapd-snap.socket",
+          "ffff8b420d7bb800: 00000002 00000000 00010000 0001 01  5954 /run/uuidd/request",
+          "ffff8b420c9ef400: 00000003 00000000 00000000 0001 03 558126 /run/systemd/journal/stdout",
+          "ffff8b420bd9b800: 00000003 00000000 00000000 0001 03 557001 /run/dbus/system_bus_socket",
+          "ffff8b420c9efc00: 00000002 00000000 00000000 0002 03 558343",
+          "ffff8b4114cab000: 00000002 00000000 00000000 0002 03 557876",
+          "ffff8b4207b1c400: 00000002 00000000 00000000 0002 03 558118",
+          "ffff8b420c9ee000: 00000003 00000000 00000000 0001 03 558323",
+          "ffff8b4114caa800: 00000003 00000000 00000000 0001 03 558053 /run/systemd/journal/stdout",
+          "ffff8b4207b1c000: 00000003 00000000 00000000 0001 03  7008",
+          "ffff8b420bd9a800: 00000002 00000000 00000000 0002 01 555800",
+          "ffff8b4207b1cc00: 00000003 00000000 00000000 0001 03 555633 /run/systemd/journal/stdout",
+          "ffff8b420bd9ac00: 00000003 00000000 00000000 0001 03 557035 /run/dbus/system_bus_socket",
+          "ffff8b4207b1c800: 00000003 00000000 00000000 0001 03 558250",
+          "ffff8b420c9eec00: 00000003 00000000 00000000 0001 03 556875",
+          "ffff8b420bd9a400: 00000002 00000000 00010000 0001 01 555817 /run/systemd/resolve/io.systemd.Resolve",
+          "ffff8b420bd98800: 00000002 00000000 00010000 0001 01 555818 /run/systemd/resolve/io.systemd.Resolve.Monitor",
+          "ffff8b420d46c800: 00000002 00000000 00000000 0002 01 555759",
+          "ffff8b4113d04000: 00000003 00000000 00000000 0001 03 667389",
+          "ffff8b420aa52c00: 00000003 00000000 00000000 0001 03 558034 /run/systemd/journal/stdout",
+          "ffff8b420bd9b000: 00000002 00000000 00010000 0001 01 555823 /var/run/vmware/guestServicePipe",
+          "ffff8b420aa52800: 00000002 00000000 00000000 0002 03  9242",
+          "ffff8b420d46cc00: 00000003 00000000 00000000 0001 03 555727",
+          "ffff8b420d46c000: 00000003 00000000 00000000 0002 03 555777",
+          "ffff8b420aa52400: 00000003 00000000 00000000 0001 03 556965",
+          "ffff8b420d46c400: 00000003 00000000 00000000 0002 03 555778",
+          "ffff8b4113d04c00: 00000003 00000000 00000000 0001 03 665285 /run/systemd/journal/stdout",
+          "ffff8b420aa52000: 00000003 00000000 00000000 0001 03 558056 /run/systemd/journal/stdout",
+          "ffff8b420d46d800: 00000002 00000000 00000000 0002 03 555772",
+          "ffff8b420aa53c00: 00000003 00000000 00000000 0001 03 557031",
+          "ffff8b420d46dc00: 00000003 00000000 00000000 0002 03 555779",
+          "ffff8b420aa53800: 00000003 00000000 00000000 0001 03  9327",
+          "ffff8b420aa53400: 00000003 00000000 00000000 0001 03 556980",
+          "ffff8b420d46d000: 00000003 00000000 00000000 0001 03 558138 /run/systemd/journal/stdout",
+          "ffff8b420aa53000: 00000003 00000000 00000000 0001 03  9238",
+          "ffff8b420f188800: 00000003 00000000 00000000 0001 03 557038 /run/dbus/system_bus_socket",
+          "ffff8b420aa50c00: 00000003 00000000 00000000 0001 03  9244",
+          "ffff8b4114caa000: 00000002 00000000 00010000 0001 01 558004 /run/systemd/journal/io.systemd.journal",
+          "ffff8b420aa50800: 00000003 00000000 00000000 0001 03 558054 /run/systemd/journal/stdout",
+          "ffff8b420d46ec00: 00000003 00000000 00000000 0001 03 558025 /run/systemd/journal/stdout",
+          "ffff8b420aa50400: 00000003 00000000 00000000 0001 03 557012",
+          "ffff8b420d46e000: 00000003 00000000 00000000 0001 03 555674",
+          "ffff8b420d46e400: 00000003 00000000 00000000 0002 03 558359",
+          "ffff8b420aa50000: 00000002 00000000 00000000 0002 03 557009",
+          "ffff8b42016e9400: 00000003 00000000 00000000 0002 03  4897 /run/systemd/notify",
+          "ffff8b420d46f800: 00000003 00000000 00000000 0001 03 556984 /run/dbus/system_bus_socket",
+          "ffff8b420aa51c00: 00000003 00000000 00000000 0001 03 558044 /run/systemd/journal/stdout",
+          "ffff8b42016eb400: 00000002 00000000 00010000 0001 01  4902 /run/systemd/userdb/io.systemd.DynamicUser",
+          "ffff8b420d46fc00: 00000003 00000000 00000000 0001 03 555760",
+          "ffff8b420aa51800: 00000003 00000000 00000000 0001 03  9243",
+          "ffff8b42016e8400: 00000002 00000000 00010000 0001 01  4903 /run/systemd/io.systemd.ManagedOOM",
+          "ffff8b420aa51400: 00000003 00000000 00000000 0001 03  6051 /run/systemd/journal/stdout",
+          "ffff8b42016eb800: 00000002 00000000 00010000 0001 01  4917 /run/lvm/lvmpolld.socket",
+          "ffff8b420f18a800: 00000003 00000000 00000000 0001 03 557037",
+          "ffff8b420aa51000: 00000003 00000000 00000000 0001 03  9326",
+          "ffff8b42016e9000: 00000002 00000000 00000000 0002 01  4920 /run/systemd/journal/syslog",
+          "ffff8b42016ea400: 00000002 00000000 00010000 0001 01  4922 /run/systemd/fsck.progress",
+          "ffff8b420c9e5000: 00000002 00000000 00000000 0002 03 1463505",
+          "ffff8b42016e8000: 00000009 00000000 00000000 0002 03  4924 /run/systemd/journal/dev-log",
+          "ffff8b42016ebc00: 00000009 00000000 00000000 0002 03  4926 /run/systemd/journal/socket",
+          "ffff8b420d7bb400: 00000003 00000000 00000000 0001 03 558284",
+          "ffff8b42016eac00: 00000003 00000000 00000000 0001 03 557834 /run/dbus/system_bus_socket",
+          "ffff8b42016e9c00: 00000002 00000000 00010000 0001 01  4928 /run/systemd/journal/stdout",
+          "ffff8b420c9e5400: 00000002 00000000 00000000 0002 03 1463496",
+          "ffff8b42016e8800: 00000002 00000000 00010000 0005 01  4932 /run/udev/control",
+          "ffff8b42016ea800: 00000003 00000000 00000000 0002 03  4898",
+          "ffff8b420d7bb000: 00000003 00000000 00000000 0001 03  5976",
+          "ffff8b420d7ba400: 00000003 00000000 00000000 0001 03 558055 /run/systemd/journal/stdout",
+          "ffff8b420c9e4000: 00000003 00000000 00000000 0001 03  8552 /run/dbus/system_bus_socket",
+          "ffff8b420d7bac00: 00000003 00000000 00000000 0001 03  6959 /run/systemd/journal/stdout",
+          "ffff8b42016eb000: 00000002 00000000 00000000 0002 03  7063",
+          "ffff8b420d7ba800: 00000003 00000000 00000000 0001 03 557833",
+          "ffff8b42016e8c00: 00000003 00000000 00000000 0001 03 558035 /run/systemd/journal/stdout",
+          "ffff8b420c9e7400: 00000002 00000000 00000000 0001 03 1463485",
+          "ffff8b420c9e7800: 00000002 00000000 00000000 0002 03 558403",
+          "ffff8b420d7b9c00: 00000003 00000000 00000000 0001 03 557830",
+          "ffff8b420d7b9800: 00000003 00000000 00000000 0002 03 558360",
+          "ffff8b42016e9800: 00000003 00000000 00000000 0002 03  4899",
+          "ffff8b420c9e6400: 00000003 00000000 00000000 0001 03 11284",
+          "ffff8b420d7b8c00: 00000003 00000000 00000000 0002 03 558265",
+          "ffff8b42016ea000: 00000002 00000000 00010000 0001 01  4919 @/org/kernel/linux/storage/multipathd",
+          "ffff8b420bd9a000: 00000003 00000000 00000000 0001 03 555781 @d5ee2f3e439115b9/bus/systemd-timesyn/bus-api-timesync",
+          "ffff8b420c9edc00: 00000003 00000000 00000000 0001 03 556111 @556bfa0efdd1a23b/bus/systemd/bus-api-system",
+          "ffff8b420c9ee400: 00000003 00000000 00000000 0001 03 558354 @f93d344896ee206b/bus/systemd-network/bus-api-network",
+          "ffff8b420aa99000: 00000003 00000000 00000000 0001 03 1461064 @ca701693db6d4658/bus/systemd/bus-system",
+          "ffff8b420d7bbc00: 00000002 00000000 00010000 0001 01  5948 @ISCSIADM_ABSTRACT_NAMESPACE",
+          "ffff8b4208aecc00: 00000003 00000000 00000000 0001 03  7094 @8dc5977bfa7d1bf6/bus/systemd-logind/system",
+          "ffff8b420bd9bc00: 00000003 00000000 00000000 0001 03 555812 @572bad775a42b69/bus/systemd-resolve/bus-api-resolve"
+        ]
+      }
+    }
+  },
+  "namedNetworkNamespaces": {
+    "argv": [
+      "ip",
+      "netns",
+      "list"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "fixtureNetworkNamespacesAbsent": true,
+  "productionSmartDNS": {
+    "system": {
+      "units": {
+        "argv": [
+          "systemctl",
+          "list-units",
+          "--all",
+          "--plain",
+          "--no-legend",
+          "vpn-aio-smartdns*",
+          "smartdns*"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "unitFiles": {
+        "argv": [
+          "systemctl",
+          "list-unit-files",
+          "--no-legend",
+          "vpn-aio-smartdns*",
+          "smartdns*"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "controller": {
+        "argv": [
+          "systemctl",
+          "show",
+          "vpn-aio-smartdns-controller.service",
+          "-p",
+          "LoadState",
+          "-p",
+          "ActiveState",
+          "-p",
+          "FragmentPath"
+        ],
+        "rc": 0,
+        "stdout": "LoadState=not-found\nActiveState=inactive\nFragmentPath=\n",
+        "stderr": ""
+      }
+    },
+    "user": {
+      "units": {
+        "argv": [
+          "systemctl",
+          "--user",
+          "list-units",
+          "--all",
+          "--plain",
+          "--no-legend",
+          "vpn-aio-smartdns*",
+          "smartdns*"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "unitFiles": {
+        "argv": [
+          "systemctl",
+          "--user",
+          "list-unit-files",
+          "--no-legend",
+          "vpn-aio-smartdns*",
+          "smartdns*"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "controller": {
+        "argv": [
+          "systemctl",
+          "--user",
+          "show",
+          "vpn-aio-smartdns-controller.service",
+          "-p",
+          "LoadState",
+          "-p",
+          "ActiveState",
+          "-p",
+          "FragmentPath"
+        ],
+        "rc": 0,
+        "stdout": "LoadState=not-found\nActiveState=inactive\nFragmentPath=\n",
+        "stderr": ""
+      }
+    }
+  },
+  "smartdnsUnitDiskFiles": [],
+  "nativeGoWaitSignalSource": {
+    "src/os/exec_unix.go": {
+      "sha256": "6e5581c9945c2364c01c26ed4d8659f0b0c10cd32b4eab3000132dc98e8e92f4",
+      "text": "// Copyright 2009 The Go Authors. All rights reserved.\n// Use of this source code is governed by a BSD-style\n// license that can be found in the LICENSE file.\n\n//go:build unix || (js && wasm) || wasip1\n\npackage os\n\nimport (\n\t\"errors\"\n\t\"syscall\"\n\t\"time\"\n)\n\nconst (\n\t// Special values for Process.Pid.\n\tpidUnset    = 0\n\tpidReleased = -1\n)\n\nfunc (p *Process) wait() (ps *ProcessState, err error) {\n\t// Which type of Process do we have?\n\tif p.handle != nil {\n\t\t// pidfd\n\t\treturn p.pidfdWait()\n\t} else {\n\t\t// Regular PID\n\t\treturn p.pidWait()\n\t}\n}\n\nfunc (p *Process) pidWait() (*ProcessState, error) {\n\t// TODO(go.dev/issue/67642): When there are concurrent Wait calls, one\n\t// may wait on the wrong process if the PID is reused after the\n\t// completes its wait.\n\t//\n\t// Checking for statusDone here would not be a complete fix, as the PID\n\t// could still be waited on and reused prior to blockUntilWaitable.\n\tswitch p.pidStatus() {\n\tcase statusReleased:\n\t\treturn nil, syscall.EINVAL\n\t}\n\n\t// If we can block until Wait4 will succeed immediately, do so.\n\tready, err := p.blockUntilWaitable()\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif ready {\n\t\t// Mark the process done now, before the call to Wait4,\n\t\t// so that Process.pidSignal will not send a signal.\n\t\tp.doRelease(statusDone)\n\t\t// Acquire a write lock on sigMu to wait for any\n\t\t// active call to the signal method to complete.\n\t\tp.sigMu.Lock()\n\t\tp.sigMu.Unlock()\n\t}\n\n\tvar (\n\t\tstatus syscall.WaitStatus\n\t\trusage syscall.Rusage\n\t)\n\tpid1, err := ignoringEINTR2(func() (int, error) {\n\t\treturn syscall.Wait4(p.Pid, &status, 0, &rusage)\n\t})\n\tif err != nil {\n\t\treturn nil, NewSyscallError(\"wait\", err)\n\t}\n\tp.doRelease(statusDone)\n\treturn &ProcessState{\n\t\tpid:    pid1,\n\t\tstatus: status,\n\t\trusage: &rusage,\n\t}, nil\n}\n\nfunc (p *Process) signal(sig Signal) error {\n\ts, ok := sig.(syscall.Signal)\n\tif !ok {\n\t\treturn errors.New(\"os: unsupported signal type\")\n\t}\n\n\t// Which type of Process do we have?\n\tif p.handle != nil {\n\t\t// pidfd\n\t\treturn p.pidfdSendSignal(s)\n\t} else {\n\t\t// Regular PID\n\t\treturn p.pidSignal(s)\n\t}\n}\n\nfunc (p *Process) pidSignal(s syscall.Signal) error {\n\tif p.Pid == pidReleased {\n\t\treturn errProcessReleased\n\t}\n\tif p.Pid == pidUnset {\n\t\treturn errors.New(\"os: process not initialized\")\n\t}\n\n\tp.sigMu.RLock()\n\tdefer p.sigMu.RUnlock()\n\n\tswitch p.pidStatus() {\n\tcase statusDone:\n\t\treturn ErrProcessDone\n\tcase statusReleased:\n\t\treturn errProcessReleased\n\t}\n\n\treturn convertESRCH(syscall.Kill(p.Pid, s))\n}\n\nfunc convertESRCH(err error) error {\n\tif err == syscall.ESRCH {\n\t\treturn ErrProcessDone\n\t}\n\treturn err\n}\n\nfunc findProcess(pid int) (p *Process, err error) {\n\th, err := pidfdFind(pid)\n\tif err == ErrProcessDone {\n\t\t// We can't return an error here since users are not expecting\n\t\t// it. Instead, return a process with a \"done\" state already\n\t\t// and let a subsequent Signal or Wait call catch that.\n\t\treturn newDoneProcess(pid), nil\n\t} else if err != nil {\n\t\t// Ignore other errors from pidfdFind, as the callers\n\t\t// do not expect them. Fall back to using the PID.\n\t\treturn newPIDProcess(pid), nil\n\t}\n\t// Use the handle.\n\treturn newHandleProcess(pid, h), nil\n}\n\nfunc (p *ProcessState) userTime() time.Duration {\n\treturn time.Duration(p.rusage.Utime.Nano()) * time.Nanosecond\n}\n\nfunc (p *ProcessState) systemTime() time.Duration {\n\treturn time.Duration(p.rusage.Stime.Nano()) * time.Nanosecond\n}\n"
+    },
+    "src/os/pidfd_linux.go": {
+      "sha256": "f2a7c0e31bda943d4e2151a61f6a9eb2084815ed5c887cc8aa4fd7506805de33",
+      "text": "// Copyright 2023 The Go Authors. All rights reserved.\n// Use of this source code is governed by a BSD-style\n// license that can be found in the LICENSE file.\n\n// Support for pidfd was added during the course of a few Linux releases:\n//  v5.1: pidfd_send_signal syscall;\n//  v5.2: CLONE_PIDFD flag for clone syscall;\n//  v5.3: pidfd_open syscall, clone3 syscall;\n//  v5.4: P_PIDFD idtype support for waitid syscall;\n//  v5.6: pidfd_getfd syscall.\n//\n// N.B. Alternative Linux implementations may not follow this ordering. e.g.,\n// QEMU user mode 7.2 added pidfd_open, but CLONE_PIDFD was not added until\n// 8.0.\n\npackage os\n\nimport (\n\t\"internal/syscall/unix\"\n\t\"runtime\"\n\t\"sync\"\n\t\"syscall\"\n\t_ \"unsafe\" // for linkname\n)\n\n// ensurePidfd initializes the PidFD field in sysAttr if it is not already set.\n// It returns the original or modified SysProcAttr struct and a flag indicating\n// whether the PidFD should be duplicated before using.\nfunc ensurePidfd(sysAttr *syscall.SysProcAttr) (*syscall.SysProcAttr, bool) {\n\tif !pidfdWorks() {\n\t\treturn sysAttr, false\n\t}\n\n\tvar pidfd int\n\n\tif sysAttr == nil {\n\t\treturn &syscall.SysProcAttr{\n\t\t\tPidFD: &pidfd,\n\t\t}, false\n\t}\n\tif sysAttr.PidFD == nil {\n\t\tnewSys := *sysAttr // copy\n\t\tnewSys.PidFD = &pidfd\n\t\treturn &newSys, false\n\t}\n\n\treturn sysAttr, true\n}\n\n// getPidfd returns the value of sysAttr.PidFD (or its duplicate if needDup is\n// set) and a flag indicating whether the value can be used.\nfunc getPidfd(sysAttr *syscall.SysProcAttr, needDup bool) (uintptr, bool) {\n\tif !pidfdWorks() {\n\t\treturn 0, false\n\t}\n\n\th := *sysAttr.PidFD\n\tif needDup {\n\t\tdupH, e := unix.Fcntl(h, syscall.F_DUPFD_CLOEXEC, 0)\n\t\tif e != nil {\n\t\t\treturn 0, false\n\t\t}\n\t\th = dupH\n\t}\n\treturn uintptr(h), true\n}\n\n// pidfdFind returns the process handle for pid.\nfunc pidfdFind(pid int) (uintptr, error) {\n\tif !pidfdWorks() {\n\t\treturn 0, syscall.ENOSYS\n\t}\n\n\th, err := unix.PidFDOpen(pid, 0)\n\tif err != nil {\n\t\treturn 0, convertESRCH(err)\n\t}\n\treturn h, nil\n}\n\n// pidfdWait waits for the process to complete,\n// and updates the process status to done.\nfunc (p *Process) pidfdWait() (*ProcessState, error) {\n\t// When pidfd is used, there is no wait/kill race (described in CL 23967)\n\t// because the PID recycle issue doesn't exist (IOW, pidfd, unlike PID,\n\t// is guaranteed to refer to one particular process). Thus, there is no\n\t// need for the workaround (blockUntilWaitable + sigMu) from pidWait.\n\t//\n\t// We _do_ need to be careful about reuse of the pidfd FD number when\n\t// closing the pidfd. See handle for more details.\n\thandle, status := p.handleTransientAcquire()\n\tswitch status {\n\tcase statusDone:\n\t\t// Process already completed Wait, or was not found by\n\t\t// pidfdFind. Return ECHILD for consistency with what the wait\n\t\t// syscall would return.\n\t\treturn nil, NewSyscallError(\"wait\", syscall.ECHILD)\n\tcase statusReleased:\n\t\treturn nil, syscall.EINVAL\n\t}\n\tdefer p.handleTransientRelease()\n\n\tvar (\n\t\tinfo   unix.SiginfoChild\n\t\trusage syscall.Rusage\n\t)\n\terr := ignoringEINTR(func() error {\n\t\treturn unix.Waitid(unix.P_PIDFD, int(handle), &info, syscall.WEXITED, &rusage)\n\t})\n\tif err != nil {\n\t\treturn nil, NewSyscallError(\"waitid\", err)\n\t}\n\n\t// Update the Process status to statusDone.\n\t// This also releases a reference to the handle.\n\tp.doRelease(statusDone)\n\n\treturn &ProcessState{\n\t\tpid:    int(info.Pid),\n\t\tstatus: info.WaitStatus(),\n\t\trusage: &rusage,\n\t}, nil\n}\n\n// pidfdSendSignal sends a signal to the process.\nfunc (p *Process) pidfdSendSignal(s syscall.Signal) error {\n\thandle, status := p.handleTransientAcquire()\n\tswitch status {\n\tcase statusDone:\n\t\treturn ErrProcessDone\n\tcase statusReleased:\n\t\treturn errProcessReleased\n\t}\n\tdefer p.handleTransientRelease()\n\n\treturn convertESRCH(unix.PidFDSendSignal(handle, s))\n}\n\n// pidfdWorks returns whether we can use pidfd on this system.\nfunc pidfdWorks() bool {\n\treturn checkPidfdOnce() == nil\n}\n\n// checkPidfdOnce is used to only check whether pidfd works once.\nvar checkPidfdOnce = sync.OnceValue(checkPidfd)\n\n// checkPidfd checks whether all required pidfd-related syscalls work. This\n// consists of pidfd_open and pidfd_send_signal syscalls, waitid syscall with\n// idtype of P_PIDFD, and clone(CLONE_PIDFD).\n//\n// Reasons for non-working pidfd syscalls include an older kernel and an\n// execution environment in which the above system calls are restricted by\n// seccomp or a similar technology.\nfunc checkPidfd() error {\n\t// In Android version < 12, pidfd-related system calls are not allowed\n\t// by seccomp and trigger the SIGSYS signal. See issue #69065.\n\tif runtime.GOOS == \"android\" {\n\t\tignoreSIGSYS()\n\t\tdefer restoreSIGSYS()\n\t}\n\n\t// Get a pidfd of the current process (opening of \"/proc/self\" won't\n\t// work for waitid).\n\tfd, err := unix.PidFDOpen(syscall.Getpid(), 0)\n\tif err != nil {\n\t\treturn NewSyscallError(\"pidfd_open\", err)\n\t}\n\tdefer syscall.Close(int(fd))\n\n\t// Check waitid(P_PIDFD) works.\n\terr = ignoringEINTR(func() error {\n\t\tvar info unix.SiginfoChild\n\t\t// We don't actually care about the info, but passing a nil pointer\n\t\t// makes valgrind complain because 0x0 is unaddressable.\n\t\treturn unix.Waitid(unix.P_PIDFD, int(fd), &info, syscall.WEXITED, nil)\n\t})\n\t// Expect ECHILD from waitid since we're not our own parent.\n\tif err != syscall.ECHILD {\n\t\treturn NewSyscallError(\"pidfd_wait\", err)\n\t}\n\n\t// Check pidfd_send_signal works (should be able to send 0 to itself).\n\tif err := unix.PidFDSendSignal(fd, 0); err != nil {\n\t\treturn NewSyscallError(\"pidfd_send_signal\", err)\n\t}\n\n\t// Verify that clone(CLONE_PIDFD) works.\n\t//\n\t// This shouldn't be necessary since pidfd_open was added in Linux 5.3,\n\t// after CLONE_PIDFD in Linux 5.2, but some alternative Linux\n\t// implementations may not adhere to this ordering.\n\tif err := checkClonePidfd(); err != nil {\n\t\treturn err\n\t}\n\n\treturn nil\n}\n\n// Provided by syscall.\n//\n//go:linkname checkClonePidfd\nfunc checkClonePidfd() error\n\n// Provided by runtime.\n//\n//go:linkname ignoreSIGSYS\nfunc ignoreSIGSYS()\n\n//go:linkname restoreSIGSYS\nfunc restoreSIGSYS()\n"
+    },
+    "src/os/exec.go": {
+      "sha256": "811e5ad1e525fa0b4ab9109ee003f493df79e30e2b17ea29d643686ac9c6db2b",
+      "text": "// Copyright 2009 The Go Authors. All rights reserved.\n// Use of this source code is governed by a BSD-style\n// license that can be found in the LICENSE file.\n\npackage os\n\nimport (\n\t\"errors\"\n\t\"internal/testlog\"\n\t\"runtime\"\n\t\"sync\"\n\t\"sync/atomic\"\n\t\"syscall\"\n\t\"time\"\n)\n\nvar (\n\t// ErrProcessDone indicates a [Process] has finished.\n\tErrProcessDone = errors.New(\"os: process already finished\")\n\t// errProcessReleased indicates a [Process] has been released.\n\terrProcessReleased = errors.New(\"os: process already released\")\n\t// ErrNoHandle indicates a [Process] does not have a handle.\n\tErrNoHandle = errors.New(\"os: process handle unavailable\")\n)\n\n// processStatus describes the status of a [Process].\ntype processStatus uint32\n\nconst (\n\t// statusOK means that the Process is ready to use.\n\tstatusOK processStatus = iota\n\n\t// statusDone indicates that the PID/handle should not be used because\n\t// the process is done (has been successfully Wait'd on).\n\tstatusDone\n\n\t// statusReleased indicates that the PID/handle should not be used\n\t// because the process is released.\n\tstatusReleased\n)\n\n// Process stores the information about a process created by [StartProcess].\ntype Process struct {\n\t// Pid is the operating system process ID.\n\tPid int\n\n\t// state contains the atomic process state.\n\t//\n\t// This consists of the processStatus fields,\n\t// which indicate if the process is done/released.\n\tstate atomic.Uint32\n\n\t// Used only when handle is nil\n\tsigMu sync.RWMutex // avoid race between wait and signal\n\n\t// handle, if not nil, is a pointer to a struct\n\t// that holds the OS-specific process handle.\n\t// This pointer is set when Process is created,\n\t// and never changed afterward.\n\t// This is a pointer to a separate memory allocation\n\t// so that we can use runtime.AddCleanup.\n\thandle *processHandle\n\n\t// cleanup is used to clean up the process handle.\n\tcleanup runtime.Cleanup\n}\n\n// processHandle holds an operating system handle to a process.\n// This is only used on systems that support that concept,\n// currently Linux and Windows.\n// This maintains a reference count to the handle,\n// and closes the handle when the reference drops to zero.\ntype processHandle struct {\n\t// The actual handle. This field should not be used directly.\n\t// Instead, use the acquire and release methods.\n\t//\n\t// On Windows this is a handle returned by OpenProcess.\n\t// On Linux this is a pidfd.\n\thandle uintptr\n\n\t// Number of active references. When this drops to zero\n\t// the handle is closed.\n\trefs atomic.Int32\n}\n\n// acquire adds a reference and returns the handle.\n// The bool result reports whether acquire succeeded;\n// it fails if the handle is already closed.\n// Every successful call to acquire should be paired with a call to release.\nfunc (ph *processHandle) acquire() (uintptr, bool) {\n\tfor {\n\t\trefs := ph.refs.Load()\n\t\tif refs < 0 {\n\t\t\tpanic(\"internal error: negative process handle reference count\")\n\t\t}\n\t\tif refs == 0 {\n\t\t\treturn 0, false\n\t\t}\n\t\tif ph.refs.CompareAndSwap(refs, refs+1) {\n\t\t\treturn ph.handle, true\n\t\t}\n\t}\n}\n\n// release releases a reference to the handle.\nfunc (ph *processHandle) release() {\n\tfor {\n\t\trefs := ph.refs.Load()\n\t\tif refs <= 0 {\n\t\t\tpanic(\"internal error: too many releases of process handle\")\n\t\t}\n\t\tif ph.refs.CompareAndSwap(refs, refs-1) {\n\t\t\tif refs == 1 {\n\t\t\t\tph.closeHandle()\n\t\t\t}\n\t\t\treturn\n\t\t}\n\t}\n}\n\n// newPIDProcess returns a [Process] for the given PID.\nfunc newPIDProcess(pid int) *Process {\n\tp := &Process{\n\t\tPid: pid,\n\t}\n\treturn p\n}\n\n// newHandleProcess returns a [Process] with the given PID and handle.\nfunc newHandleProcess(pid int, handle uintptr) *Process {\n\tph := &processHandle{\n\t\thandle: handle,\n\t}\n\n\t// Start the reference count as 1,\n\t// meaning the reference from the returned Process.\n\tph.refs.Store(1)\n\n\tp := &Process{\n\t\tPid:    pid,\n\t\thandle: ph,\n\t}\n\n\tp.cleanup = runtime.AddCleanup(p, (*processHandle).release, ph)\n\n\treturn p\n}\n\n// newDoneProcess returns a [Process] for the given PID\n// that is already marked as done. This is used on Unix systems\n// if the process is known to not exist.\nfunc newDoneProcess(pid int) *Process {\n\tp := &Process{\n\t\tPid: pid,\n\t}\n\tp.state.Store(uint32(statusDone)) // No persistent reference, as there is no handle.\n\treturn p\n}\n\n// handleTransientAcquire returns the process handle or,\n// if the process is not ready, the current status.\nfunc (p *Process) handleTransientAcquire() (uintptr, processStatus) {\n\tif p.handle == nil {\n\t\tpanic(\"handleTransientAcquire called in invalid mode\")\n\t}\n\n\tstatus := processStatus(p.state.Load())\n\tif status != statusOK {\n\t\treturn 0, status\n\t}\n\th, ok := p.handle.acquire()\n\tif ok {\n\t\treturn h, statusOK\n\t}\n\n\t// This case means that the handle has been closed.\n\t// We always set the status to non-zero before closing the handle.\n\t// If we get here the status must have been set non-zero after\n\t// we just checked it above.\n\tstatus = processStatus(p.state.Load())\n\tif status == statusOK {\n\t\tpanic(\"inconsistent process status\")\n\t}\n\treturn 0, status\n}\n\n// handleTransientRelease releases a handle returned by handleTransientAcquire.\nfunc (p *Process) handleTransientRelease() {\n\tif p.handle == nil {\n\t\tpanic(\"handleTransientRelease called in invalid mode\")\n\t}\n\tp.handle.release()\n}\n\n// pidStatus returns the current process status.\nfunc (p *Process) pidStatus() processStatus {\n\tif p.handle != nil {\n\t\tpanic(\"pidStatus called in invalid mode\")\n\t}\n\n\treturn processStatus(p.state.Load())\n}\n\n// ProcAttr holds the attributes that will be applied to a new process\n// started by StartProcess.\ntype ProcAttr struct {\n\t// If Dir is non-empty, the child changes into the directory before\n\t// creating the process.\n\tDir string\n\t// If Env is non-nil, it gives the environment variables for the\n\t// new process in the form returned by Environ.\n\t// If it is nil, the result of Environ will be used.\n\tEnv []string\n\t// Files specifies the open files inherited by the new process. The\n\t// first three entries correspond to standard input, standard output, and\n\t// standard error. An implementation may support additional entries,\n\t// depending on the underlying operating system. A nil entry corresponds\n\t// to that file being closed when the process starts.\n\t// On Unix systems, StartProcess will change these File values\n\t// to blocking mode, which means that SetDeadline will stop working\n\t// and calling Close will not interrupt a Read or Write.\n\tFiles []*File\n\n\t// Operating system-specific process creation attributes.\n\t// Note that setting this field means that your program\n\t// may not execute properly or even compile on some\n\t// operating systems.\n\tSys *syscall.SysProcAttr\n}\n\n// A Signal represents an operating system signal.\n// The usual underlying implementation is operating system-dependent:\n// on Unix it is syscall.Signal.\ntype Signal interface {\n\tString() string\n\tSignal() // to distinguish from other Stringers\n}\n\n// Getpid returns the process id of the caller.\nfunc Getpid() int { return syscall.Getpid() }\n\n// Getppid returns the process id of the caller's parent.\nfunc Getppid() int { return syscall.Getppid() }\n\n// FindProcess looks for a running process by its pid.\n//\n// The [Process] it returns can be used to obtain information\n// about the underlying operating system process.\n//\n// On Unix systems, FindProcess always succeeds and returns a Process\n// for the given pid, regardless of whether the process exists. To test whether\n// the process actually exists, see whether p.Signal(syscall.Signal(0)) reports\n// an error.\nfunc FindProcess(pid int) (*Process, error) {\n\treturn findProcess(pid)\n}\n\n// StartProcess starts a new process with the program, arguments and attributes\n// specified by name, argv and attr. The argv slice will become [os.Args] in the\n// new process, so it normally starts with the program name.\n//\n// If the calling goroutine has locked the operating system thread\n// with [runtime.LockOSThread] and modified any inheritable OS-level\n// thread state (for example, Linux or Plan 9 name spaces), the new\n// process will inherit the caller's thread state.\n//\n// StartProcess is a low-level interface. The [os/exec] package provides\n// higher-level interfaces.\n//\n// If there is an error, it will be of type [*PathError].\nfunc StartProcess(name string, argv []string, attr *ProcAttr) (*Process, error) {\n\ttestlog.Open(name)\n\treturn startProcess(name, argv, attr)\n}\n\n// Release releases any resources associated with the [Process] p,\n// rendering it unusable in the future.\n// Release only needs to be called if [Process.Wait] is not.\nfunc (p *Process) Release() error {\n\t// Unfortunately, for historical reasons, on systems other\n\t// than Windows, Release sets the Pid field to -1.\n\t// This causes the race detector to report a problem\n\t// on concurrent calls to Release, but we can't change it now.\n\tif runtime.GOOS != \"windows\" {\n\t\tp.Pid = -1\n\t}\n\n\toldStatus := p.doRelease(statusReleased)\n\n\t// For backward compatibility, on Windows only,\n\t// we return EINVAL on a second call to Release.\n\tif runtime.GOOS == \"windows\" {\n\t\tif oldStatus == statusReleased {\n\t\t\treturn syscall.EINVAL\n\t\t}\n\t}\n\n\treturn nil\n}\n\n// doRelease releases a [Process], setting the status to newStatus.\n// If the previous status is not statusOK, this does nothing.\n// It returns the previous status.\nfunc (p *Process) doRelease(newStatus processStatus) processStatus {\n\tfor {\n\t\tstate := p.state.Load()\n\t\toldStatus := processStatus(state)\n\t\tif oldStatus != statusOK {\n\t\t\treturn oldStatus\n\t\t}\n\n\t\tif !p.state.CompareAndSwap(state, uint32(newStatus)) {\n\t\t\tcontinue\n\t\t}\n\n\t\t// We have successfully released the Process.\n\t\t// If it has a handle, release the reference we\n\t\t// created in newHandleProcess.\n\t\tif p.handle != nil {\n\t\t\t// No need for more cleanup.\n\t\t\t// We must stop the cleanup before calling release;\n\t\t\t// otherwise the cleanup might run concurrently\n\t\t\t// with the release, which would cause the reference\n\t\t\t// counts to be invalid, causing a panic.\n\t\t\tp.cleanup.Stop()\n\n\t\t\tp.handle.release()\n\t\t}\n\n\t\treturn statusOK\n\t}\n}\n\n// Kill causes the [Process] to exit immediately. Kill does not wait until\n// the Process has actually exited. This only kills the Process itself,\n// not any other processes it may have started.\nfunc (p *Process) Kill() error {\n\treturn p.kill()\n}\n\n// Wait waits for the [Process] to exit, and then returns a\n// ProcessState describing its status and an error, if any.\n// Wait releases any resources associated with the Process.\n// On most operating systems, the Process must be a child\n// of the current process or an error will be returned.\nfunc (p *Process) Wait() (*ProcessState, error) {\n\treturn p.wait()\n}\n\n// Signal sends a signal to the [Process].\n// Sending [Interrupt] on Windows is not implemented.\nfunc (p *Process) Signal(sig Signal) error {\n\treturn p.signal(sig)\n}\n\n// WithHandle calls a supplied function f with a valid process handle\n// as an argument. The handle is guaranteed to refer to process p\n// until f returns, even if p terminates. This function cannot be used\n// after [Process.Release] or [Process.Wait].\n//\n// If process handles are not supported or a handle is not available,\n// it returns [ErrNoHandle]. Currently, process handles are supported\n// on Linux 5.4 or later (pidfd) and Windows.\nfunc (p *Process) WithHandle(f func(handle uintptr)) error {\n\treturn p.withHandle(f)\n}\n\n// UserTime returns the user CPU time of the exited process and its children.\nfunc (p *ProcessState) UserTime() time.Duration {\n\treturn p.userTime()\n}\n\n// SystemTime returns the system CPU time of the exited process and its children.\nfunc (p *ProcessState) SystemTime() time.Duration {\n\treturn p.systemTime()\n}\n\n// Exited reports whether the program has exited.\n// On Unix systems this reports true if the program exited due to calling exit,\n// but false if the program terminated due to a signal.\nfunc (p *ProcessState) Exited() bool {\n\treturn p.exited()\n}\n\n// Success reports whether the program exited successfully,\n// such as with exit status 0 on Unix.\nfunc (p *ProcessState) Success() bool {\n\treturn p.success()\n}\n\n// Sys returns system-dependent exit information about\n// the process. Convert it to the appropriate underlying\n// type, such as [syscall.WaitStatus] on Unix, to access its contents.\nfunc (p *ProcessState) Sys() any {\n\treturn p.sys()\n}\n\n// SysUsage returns system-dependent resource usage information about\n// the exited process. Convert it to the appropriate underlying\n// type, such as [*syscall.Rusage] on Unix, to access its contents.\n// (On Unix, *syscall.Rusage matches struct rusage as defined in the\n// getrusage(2) manual page.)\nfunc (p *ProcessState) SysUsage() any {\n\treturn p.sysUsage()\n}\n"
+    },
+    "VERSION": {
+      "sha256": "f520d48b54f58847b062873044811fb9711b45a4b1f2f77902e57b7dfff7d5d9",
+      "text": "go1.27.5\ntime 2026-12-04T21:51:27Z\n"
+    }
+  }
+}

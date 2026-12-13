@@ -1,0 +1,17 @@
+{
+  "overallP0A": "PARTIAL",
+  "hostCLIStatus": "PASS: retained remote status and new native Race consumer checks",
+  "hostLifecycleAdapter": "PASS bounded explicit foreground owner in private Linux/amd64 fixture; no systemd/boot installation claim",
+  "newRace": "PASS:29 top-level/106 subtests; exact final integrated inputs; distinct from retained historical Race",
+  "independentCI": "BLOCKED: no dedicated workflow ownership/runner handoff; no shared workflow writes or remote job",
+  "linuxAMD64": "PASS private native fixture; old foundation retained, new native/Race/vet/build passed",
+  "windowsAMD64": "PARTIAL: actual portable build/help/version/guards, no native backend/compiler/ACL acceptance",
+  "linuxARM64": "BLOCKED: no native runner/compiler; historical cross-build only",
+  "sqliteJournalExecutorArtifactProcessManagerRecovery": "PASS retained, original inputs/evidence preserved; no broad repetition",
+  "securityStatic": "CLEAR_STATIC independent review with declared same-UID boundary",
+  "securityScanners": "NOT PERFORMED / BLOCKED: govulncheck/Semgrep/Gitleaks absent; not installed",
+  "forcedNumericalPIDReuse": "NOT RUN: no forced PID-number reuse; no adoption/PID input, forged metadata and actual unrelated witness verified",
+  "systemdBootHostKernelPowerLoss": "NOT RUN: outside bounded independent owner fixture",
+  "p0b": "NOT STARTED",
+  "tunnelReleaseProduction": "UNCHANGED by this task; protected tracked hashes and root docs/index/refs preserved; no operation in other worktrees or live services"
+}

@@ -1,0 +1,318 @@
+{
+  "kind": "bounded-read-only-evidence-reconciliation",
+  "status": "PASS",
+  "statusScope": "Integrity, recorded counts, CI admission, environment blockers and final CLI fixture/portable binary evidence reconciliation only; not native product acceptance.",
+  "taskLabel": "p0a-portability-20261213",
+  "observationsUTC": {
+    "hashReconciliation": "2026-12-12T21:03:23.168094+00:00",
+    "environmentAndRetainedBinaries": "2026-12-12T21:04:01.188188+00:00",
+    "finalCLIAndIntegratedEvidence": "2026-12-12T21:08:57.793733+00:00",
+    "clockNote": "Actual machine UTC is 2026-12-12. The task label is 20261213; existing timestamps were not rewritten."
+  },
+  "workspaceAsSuppliedByParent": {
+    "branch": "design/smartdns-unified-panel-20261212",
+    "head": "25de975e063b863f33630cfc13dec20d307d0106",
+    "verification": "NOT VERIFIED: no Git commands needed for this evidence-only task."
+  },
+  "integrity": {
+    "foundation": {
+      "status": "PASS",
+      "manifest": "preserved-evidence.json#unchangedFoundationInputs",
+      "listed": 77,
+      "currentSHA256Matches": 77,
+      "matchesPriorFinalSourceSnapshot": 77,
+      "priorFinalSourceSnapshot": "../p0a-20261212/final/result.json#sourceSHA256",
+      "discrepancies": []
+    },
+    "priorEvidence": {
+      "status": "PASS",
+      "manifest": "preserved-evidence.json#priorEvidenceSHA256",
+      "listed": 80,
+      "currentSHA256Matches": 80,
+      "discrepancies": []
+    },
+    "newCommandStreams": {
+      "status": "PASS",
+      "metadata": ["environment.json", "ci-checks.json", "ci-admission-red.json"],
+      "commands": 8,
+      "stdoutAndStderrFiles": 16,
+      "SHA256Matches": 16,
+      "discrepancies": []
+    },
+    "retainedPortableBinaries": {
+      "status": "PASS",
+      "metadataMatchesPrior": 4,
+      "actualFilesMatchSizeAndSHA256": 4,
+      "priorResult": "../p0a-20261212/windows/result.json",
+      "root": "C:/Users/mef/AppData/Local/Temp/opencode/smartdns-p0a-acceptance-20261212/p0a-final-acceptance-20261212/windows-final",
+      "files": {
+        "windows/smartdnsctl.exe": {"bytes": 6119936, "sha256": "434afc5a1de708d34191abfadd39b128e6590d3d7e3b509c58908947aa9b2303"},
+        "windows/smartdnsd.exe": {"bytes": 7228928, "sha256": "e307370b7dde00eb66ec06295a0b6df186d60ca41d011eafef64ffa8b44e355e"},
+        "linux-arm64/smartdnsctl": {"bytes": 5570812, "sha256": "7c2238442b707f520f2b17eb0e62aa020b84e2385512e4e81b2cc168840a18fc"},
+        "linux-arm64/smartdnsd": {"bytes": 6663165, "sha256": "25fdef2ae1afbb7c9fd4861baf3e960d7b0efa52cc9b0e4fd15daea77cd32104"}
+      },
+      "currentBuild": "NOT RUN: retained artifacts are previous-revision binaries; no current CLI build claim."
+    }
+  },
+  "historicalGoJSON": {
+    "status": "PASS",
+    "executionAttribution": "Prior parent/orchestrator executions; this reviewer parsed stored logs and did not execute Go tests.",
+    "logsParsed": 13,
+    "invalidJSONLines": 0,
+    "unfinishedTestRuns": 0,
+    "duplicateTerminalEvents": 0,
+    "recordedExitStatusForEveryListedLog": 0,
+    "countsMatchPriorMetadataForEveryListedLog": true,
+    "base": "../p0a-20261212/",
+    "counts": [
+      {"log": "reused/integrated-native/native-full.log", "topPass": 106, "subPass": 350, "topSkip": 2, "fail": 0},
+      {"log": "reused/integrated-race/native-race.log", "topPass": 65, "subPass": 130, "topSkip": 2, "fail": 0},
+      {"log": "reused/final-jr-green/jr-native.log", "topPass": 9, "subPass": 4, "topSkip": 0, "fail": 0},
+      {"log": "reused/final-jr-green/jr-race.log", "topPass": 6, "subPass": 4, "topSkip": 0, "fail": 0},
+      {"log": "final/lifecycle-race-final.log", "topPass": 38, "subPass": 72, "topSkip": 0, "fail": 0},
+      {"log": "final/artifact-process-race-final.log", "topPass": 2, "subPass": 6, "topSkip": 0, "fail": 0},
+      {"log": "final/artifact-interruption.log", "topPass": 3, "subPass": 2, "topSkip": 0, "fail": 0},
+      {"log": "final/native-process-regression.log", "topPass": 2, "subPass": 11, "topSkip": 0, "fail": 0},
+      {"log": "missing-tests/artifact-crash-persistence.log", "topPass": 2, "subPass": 2, "topSkip": 0, "fail": 0},
+      {"log": "green/artifact-process-green.log", "topPass": 2, "subPass": 6, "topSkip": 0, "fail": 0},
+      {"log": "previous-artifact/artifact-native.log", "topPass": 33, "subPass": 68, "topSkip": 0, "fail": 0},
+      {"log": "previous-artifact/artifact-process.log", "topPass": 1, "subPass": 0, "topSkip": 0, "fail": 0},
+      {"log": "previous-artifact/artifact-race.log", "topPass": 33, "subPass": 68, "topSkip": 0, "fail": 0}
+    ],
+    "skipNames": ["TestNoNativeSQLiteNeverStartsListener", "TestUnavailableSQLiteFailsClosed"],
+    "scope": [
+      "106/350 belongs to the historical complete foundation run, not SQLite-only tests or the final current CLI revision.",
+      "Later final lifecycle and artifact/process logs provide targeted prior-revision regression evidence; do not add overlapping runs as unique tests.",
+      "Recovery means fencing unknown state, explicit same-schema rollback and journal reading without replay; no automatic recovery or general host rollback claim.",
+      "Process and artifact execution used private owned fixtures. No systemd/host installation acceptance.",
+      "Race instrumentation covers manager/test binaries. The daemon build command at tests/integration/process_lifecycle_linux_cgo_test.go:285 does not include -race.",
+      "Crash evidence covers bounded SIGKILL/SQLite persistence; power loss and kernel crash remain NOT RUN."
+    ]
+  },
+  "ciAdmission": {
+    "status": "PASS",
+    "scope": "Synthetic admission and real Windows pre-test rejection only; no native product tests or builds.",
+    "finding": "CI-NATIVE-01",
+    "owner": "parent",
+    "reviewResult": "Supplied RED/GREEN execution evidence and current static guard ordering support the correction within the tested admission matrix. Parent retains ownership of changing PENDING review metadata.",
+    "recordedExecutions": [
+      {"argv": ["python", "-B", "smartdns/build/test_verify.py"], "phase": "RED", "exitStatus": 1, "runnerMethods": 2, "syntheticScenariosPerRunner": 7, "failedSubcases": 8, "evidence": "ci-admission-red.stderr"},
+      {"argv": ["python", "-B", "smartdns/build/test_verify.py"], "phase": "GREEN", "exitStatus": 0, "runnerMethods": 2, "syntheticScenariosPerRunner": 7, "failedSubcases": 0, "evidence": "ci-admission-green.stderr"},
+      {"argv": ["C:\\Users\\mef\\AppData\\Local\\hermes\\git\\bin\\sh.EXE", "-n", "smartdns/build/verify.sh"], "exitStatus": 0, "evidence": "ci-shell-syntax.stdout; ci-shell-syntax.stderr"},
+      {"argv": ["C:\\Users\\mef\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.EXE", "-NoProfile", "-File", "smartdns/build/verify.ps1", "-RequireNative"], "exitStatus": 1, "expectedRejection": true, "evidence": "ci-real-powershell-guard.stderr"},
+      {"argv": ["C:\\Users\\mef\\AppData\\Local\\hermes\\git\\bin\\sh.EXE", "smartdns/build/verify.sh", "--require-native"], "exitStatus": 3, "expectedRejection": true, "evidence": "ci-real-shell-guard.stderr"}
+    ],
+    "staticEvidence": {
+      "matrix": "smartdns/build/test_verify.py:80: five rejection cases and two admitted architectures for each of pwsh/sh; fake Go logs and assertions prohibit test/vet/build in rejected cases.",
+      "guardOrdering": "verify.ps1:11-18 and verify.sh:5-20 precede every product test/vet/build command.",
+      "currentSHA256": {
+        "smartdns/build/verify.ps1": "212e7921cb0cca38a44aeb2bc6b2b822b1bfcdadbadaa9e589ac491890a62614",
+        "smartdns/build/verify.sh": "9af74b61e1e65ad6e7b3b4bfeca5e67bddf67f51e17fed335293a52c274c25d6",
+        "smartdns/build/test_verify.py": "728340043eb00bb2be6e6fed1f57b0280f2e85a2679fbe10bc7af5230d6b4608"
+      },
+      "revisionLimit": "Original ci-checks.json pins output streams but not source hashes. The above hashes identify the reviewed source at 21:04 UTC; no rerun or retroactive exact-run source provenance is claimed."
+    },
+    "correctionRoundsInThisReview": 0
+  },
+  "environmentBlockers": {
+    "reconciliation": "PASS",
+    "platform": "Windows-11-10.0.26200-SP0 AMD64",
+    "recordedGo": "go1.27.4 windows/amd64",
+    "recordedCGO": "0",
+    "toolPATHObservationsMatched": 14,
+    "checkedLocationObservationsMatched": 18,
+    "nativeWindows": "BLOCKED: CGO0, no checked C compiler, !linux owner lock/process/artifact backends unavailable. No native SQLite/lifecycle/crash acceptance.",
+    "nativeLinuxARM64": "BLOCKED: no available authorized native ARM64 runtime. Recorded wsl --list --quiet exited 0 with empty stdout; local runtime tools absent and previous native runner was Linux/x86_64. Retained CGO0 cross-build is compilation only.",
+    "govulncheck": "BLOCKED: absent from PATH and listed locations; not executed.",
+    "semgrep": "BLOCKED: absent from PATH and listed locations; not executed.",
+    "gitleaks": "BLOCKED: absent from PATH and listed locations; not executed.",
+    "hostLifecycle": "BLOCKED: host-contract.json correctly separates private managers from missing host adapter/inventory/receipt/runtime qualification. Architecture analysis is not host acceptance.",
+    "independentCI": "BLOCKED: local admission evidence is not workflow execution/ownership or native CI qualification.",
+    "inventoryLimit": "PATH and the explicit 18 locations were checked read-only, not an exhaustive disk search. WSL listing/Go environment/native runner inventory were inspected from preserved evidence, not re-executed."
+  },
+  "discrepancies": [],
+  "practicalClaimLimits": [
+    "Do not use reused-builds.json wording 'unchanged inputs' as a claim about the current complete CLI source: only the four retained artifacts were verified unchanged.",
+    "The follow-up parent authorization added final CLI/status evidence reconciliation. Current Windows CGO0 status fixture and portable binary evidence match their source; native daemon acceptance remains BLOCKED.",
+    "Scanner absence remains BLOCKED, never a clean security scan.",
+    "P0-A overall remains PARTIAL; this PASS applies only to bounded reconciliation."
+  ],
+  "finalCLIEvidence": {
+    "status": "PASS",
+    "scope": "Read-only follow-up authorized after implementation finished. Prior status subagent and parent executed the supplied commands; this reviewer ran no test, build, vet or binary.",
+    "metadataRecordHashesMatched": 4,
+    "stdoutAndStderrHashesMatched": 8,
+    "finalInputsMatchedDisk": {"listed": 80, "matched": 80},
+    "finalInputsEqualVet": true,
+    "finalInputsEqualParentIntegratedSnapshot": {"listed": 80, "matched": 80},
+    "finalRunnerHashMatchesVetAndDisk": "322fd40e00970d3b4d8538145dc03d4c89c872fe8b4b781d95aa3243cadad5b8",
+    "assignedSourceHashesMatchParentAndDisk": {
+      "internal/cli/cli.go": "4bd6f457e019f156adb0b52ec663e7e1b845be044dc179ab8fa0c54fed3bda49",
+      "internal/cli/status.go": "ba7406b6276cdc131a0463980a3cd067a42e35956425ca7f875eaf2ef8af6526",
+      "internal/cli/status_test.go": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0"
+    },
+    "recordedExecutions": [
+      {"phase": "red", "status": "FAIL", "expectedRED": true, "exitStatus": 1, "topPass": 1, "topFail": 8, "subPass": 11, "subFail": 68, "subSkip": 1, "evidence": "status/red.stdout", "stdoutSHA256": "4e0997fecab872a8b053f3f41e94b0f719581548b777a5b64e07fc7dfe3f26d6"},
+      {"phase": "green", "status": "FAIL", "preservedFailedFirstImplementation": true, "exitStatus": 1, "topPass": 11, "topFail": 2, "subPass": 77, "subFail": 2, "subSkip": 1, "evidence": "status/green.stdout", "stdoutSHA256": "d3c295d5aa929412cbf752183047233c33389b16f58cccf1fe59dc96be2f38c1"},
+      {"phase": "green-round2", "status": "PASS", "exitStatus": 0, "topPass": 14, "topFail": 0, "subPass": 81, "subFail": 0, "subSkip": 1, "evidence": "status/green-round2.stdout", "stdoutSHA256": "f833f8eaf5a70ae2b0cb1226200a8207914a7b4892da064ba3f4e07cc74e7470"},
+      {"phase": "vet", "status": "PASS", "exitStatus": 0, "emptyStdoutAndStderr": true, "evidence": "status/vet.json"}
+    ],
+    "recordedTestCommands": {
+      "red": ["go", "test", "./internal/cli", "-run", "^TestCLIStatus", "-count=1", "-json", "-mod=readonly", "-timeout=45s"],
+      "greenAndFinalGreen": ["go", "test", "./internal/cli", "-run", "^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)", "-count=1", "-json", "-mod=readonly", "-timeout=45s"],
+      "vet": ["go", "vet", "-mod=readonly", "./internal/cli"]
+    },
+    "allParsedCountsMatchMetadata": true,
+    "unfinishedRuns": 0,
+    "duplicateTerminals": 0,
+    "recordedTimeouts": 0,
+    "allRecordedStderrEmpty": true,
+    "changedFromRED": ["internal/cli/cli.go", "internal/cli/status.go", "internal/cli/status_test.go"],
+    "changedFromFailedGreen": ["internal/cli/status.go", "internal/cli/status_test.go"],
+    "explicitSkip": {
+      "test": "TestCLIStatusRequiresAllowedControllerCredentials/public_key_permissions",
+      "reason": "Unix permission bits do not validate Windows ACLs",
+      "evidence": "status/green-round2.stdout:202; skip event at line 204"
+    },
+    "symlinkTest": {"status": "PASS", "test": "TestCLIStatusRequiresAllowedControllerCredentials/key_symlink", "evidence": "status/green-round2.stdout:199", "wasSkipped": false},
+    "closedHistoricalFindings": [
+      {
+        "id": "CLI-STATUS-01",
+        "severity": "Important",
+        "finding": "Original status dispatch absent; healthy TLS controls returned exit2 instead of exit0.",
+        "evidence": "status/red.stdout:6,14,22; status/finding-before-repair.json",
+        "likelyCause": "Original CLI Run had no status command.",
+        "owner": "bounded status CLI backend subagent",
+        "correctionGoal": "Add bounded explicit Controller mTLS management status without host mutation/fallback.",
+        "verificationCommand": "go test ./internal/cli -run '^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)' -count=1 -json -mod=readonly -timeout=45s",
+        "stopCondition": "Targeted final GREEN and scoped vet match the repaired source; at most two correction rounds, no third blind repair.",
+        "reviewResolution": "PASS within supplied fixture scope; final14/81 has no failures."
+      },
+      {
+        "id": "CLI-STATUS-02",
+        "severity": "Important",
+        "finding": "First implementation rejected two healthy Controller controls with exit1 instead of exit0.",
+        "evidence": "status/green.stdout:22,202; status/finding-round2.json",
+        "likelyCause": "Incorrect requirement that every Controller advertise NodeInventory=true when an absent repository legitimately advertises false.",
+        "owner": "bounded status CLI backend subagent",
+        "correctionGoal": "Preserve either advertised Controller inventory value; reject that capability on Relay/Exit.",
+        "verificationCommand": "go test ./internal/cli -run '^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)' -count=1 -json -mod=readonly -timeout=45s",
+        "stopCondition": "Final targeted run and vet pass with only the Unix-mode Windows skip; stop/report further failures without a third correction round.",
+        "reviewResolution": "PASS within supplied evidence; without_repository and with_repository both pass at final log lines39/43."
+      }
+    ],
+    "repairRoundInterpretation": "repairRoundsUsed=2 describes two distinct recorded issues/steps, CLI-STATUS-01 and CLI-STATUS-02; it is not evidence of two unsuccessful final retries of one unchanged finding. This reviewer performed zero product corrections or rechecks.",
+    "limits": [
+      "Real loopback TLS API fixture on Windows/amd64 CGO0; no native Store/daemon/systemd or DNS/data-plane qualification.",
+      "Passing test counts include ten status top-level tests and four existing CLI regressions; the Unix-mode subtest remains a real SKIP.",
+      "Parent binary exercises version/help/status usage/start refusal; authenticated remote status success is fixture evidence, not an actual binary-to-installed-daemon test.",
+      "Historical foundation success remains historical; current status source is established through the separate final fixture, vet and portable build evidence."
+    ]
+  },
+  "parentIntegratedCLI": {
+    "status": "PASS",
+    "executionAttribution": "Parent executed eight commands on a module-only source copy; this reviewer verified metadata, streams, source pins and binary bytes read-only.",
+    "commandsJSONEqualsResultCommands": true,
+    "recordedCommands": 8,
+    "recordedExitsMatchExpected": 8,
+    "stdoutAndStderrHashesMatched": 16,
+    "commandAndExitSummary": [
+      {"name": "windows-build", "argv": ["go", "build", "-mod=readonly", "-buildvcs=false", "-o", "C:/Users/mef/AppData/Local/Temp/opencode/smartdns-p0a-portability-20261213/integrated-qa/windows/", "./cmd/smartdnsd", "./cmd/smartdnsctl"], "exitStatus": 0},
+      {"name": "ctl-version", "arguments": ["version"], "exitStatus": 0, "stdout": "smartdns 0.0.0-p0a\n"},
+      {"name": "daemon-version", "arguments": ["--version"], "exitStatus": 0, "stdout": "smartdns 0.0.0-p0a\n"},
+      {"name": "ctl-help", "arguments": ["--help"], "exitStatus": 0, "evidence": "integrated-qa/ctl-help.stdout:1"},
+      {"name": "ctl-status-usage", "arguments": ["status"], "exitStatus": 2, "expectedRejection": true, "evidence": "integrated-qa/ctl-status-usage.stderr:1"},
+      {"name": "ctl-host-start-guard", "arguments": ["start"], "exitStatus": 3, "expectedRejection": true, "evidence": "integrated-qa/ctl-host-start-guard.stderr:1"},
+      {"name": "smartdnsctl-buildinfo", "arguments": ["go", "version", "-m", "smartdnsctl.exe"], "exitStatus": 0},
+      {"name": "smartdnsd-buildinfo", "arguments": ["go", "version", "-m", "smartdnsd.exe"], "exitStatus": 0}
+    ],
+    "exactCommandPathsAndCwd": "integrated-qa/commands.json and integrated-qa/result.json (equal)",
+    "buildEnvironmentFromEvidence": "go1.27.4 windows/amd64 CGO_ENABLED=0, module-only copy, offline build settings; no native SQLite/lifecycle claim.",
+    "sourceSnapshot": {
+      "listed": 101,
+      "matchedCurrentDisk": 100,
+      "changedCodeOrManifest": [],
+      "allowedParentDocsChange": {
+        "path": "smartdns/README.md",
+        "snapshotSHA256": "b2cc6959ee3682f1b7006cf2c2e2f697a133854de127f2294bf014dc4a381bd4",
+        "observedSHA256": "3f2386fcaa693dbf925c5cf9b4c086224b598aa65a9d5ceeef5df0c4a9790c12",
+        "owner": "parent",
+        "classification": "Expected documentation edit, no product check rerun justified. sourceUnchanged=true is the build-copy observation, not a claim about later README edits."
+      }
+    },
+    "actualBinaryHashesMatched": 2,
+    "binaryRoot": "C:/Users/mef/AppData/Local/Temp/opencode/smartdns-p0a-portability-20261213/integrated-qa/windows/",
+    "binaries": {
+      "smartdnsctl.exe": {"bytes": 10846208, "sha256": "4d047333cbbc8c0f0903767c3275844cef6afd2e903ad10e5985f0e65bf10731"},
+      "smartdnsd.exe": {"bytes": 7232000, "sha256": "7f88eb97634e33a9b20c77f0ea01e6d6c9412f1daa087e04663f120227b33e52"}
+    },
+    "tempReadPermission": "Allowed read completed normally; no permission bypass or binary execution."
+  },
+  "executedReadOnlyCommands": [
+    {
+      "id": "hashes-and-streams",
+      "shell": "pwsh",
+      "exitStatus": 0,
+      "command": "@'\nimport json, hashlib, pathlib, datetime\nroot=pathlib.Path.cwd()\ne=root/'smartdns/tests/evidence/p0a-portability-20261213'\np=json.loads((e/'preserved-evidence.json').read_text(encoding='utf-8-sig'))\nr={'observedUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'checks':{}}\nfor section in ('unchangedFoundationInputs','priorEvidenceSHA256'):\n    expected=p[section]; bad=[]; valid=0\n    for name,want in expected.items():\n        path=root/name\n        if not path.is_file():\n            bad.append({'path':name,'status':'MISSING'}); continue\n        got=hashlib.sha256(path.read_bytes()).hexdigest()\n        if got!=want.lower():bad.append({'path':name,'expected':want,'actual':got})\n        else:valid+=1\n    r['checks'][section]={'listed':len(expected),'matched':valid,'discrepancies':bad}\nfor metadata in ('environment.json','ci-checks.json','ci-admission-red.json'):\n    data=json.loads((e/metadata).read_text(encoding='utf-8-sig'))\n    commands=data.get('commands',data.get('checks',[data]))\n    out=[]\n    for entry in commands:\n        name=entry.get('name','ci-admission-red')\n        pair=[]\n        for stream in ('stdout','stderr'):\n            path=e/(name+'.'+stream)\n            want=entry[stream+'SHA256']\n            got=hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None\n            pair.append({'path':path.name,'bytes':path.stat().st_size if path.is_file() else None,'sha256':got,'matched':got==want})\n        out.append({'name':name,'recordedReturncode':entry['returncode'],'streams':pair})\n    r['checks'][metadata]=out\nprint(json.dumps(r,indent=2))\n'@ | python -B -"
+    },
+    {
+      "id": "environment-binaries-and-source-pins",
+      "shell": "pwsh",
+      "exitStatus": 0,
+      "command": "@'\nimport pathlib,json,hashlib,shutil,platform,datetime,collections\nroot=pathlib.Path.cwd()\ne=root/'smartdns/tests/evidence/p0a-portability-20261213'; old=root/'smartdns/tests/evidence/p0a-20261212'\nenv=json.loads((e/'environment.json').read_text(encoding='utf-8-sig'))\ntools={k:{'recorded':v,'observed':shutil.which(k)} for k,v in env['tools'].items()}\nlocations={k:{'recorded':v,'observed':pathlib.Path(k).exists()} for k,v in env['checkedLocations'].items()}\nr={'observedUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'platform':platform.platform(),'machine':platform.machine(),'tools':tools,'checkedLocations':locations}\nbuild=json.loads((e/'reused-builds.json').read_text(encoding='utf-8-sig'))\nprior=json.loads((old/'windows/result.json').read_text(encoding='utf-8-sig'))\nbase=None\nfor c in prior['commands']:\n    if c['name']=='windows-build':base=pathlib.Path(c['argv'][c['argv'].index('-o')+1]).parent\nr['reusedBinaries']=[]\nfor name,info in build['checks'].items():\n    path=base/name\n    data=path.read_bytes() if path.is_file() else None\n    actual={'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data)} if data is not None else None\n    r['reusedBinaries'].append({'path':str(path),'recordMatchesPrior':info['expected']==prior['binary'][name],'actual':actual,'actualMatchesExpected':actual==info['expected']})\nfinal=json.loads((old/'final/result.json').read_text(encoding='utf-8-sig'))['sourceSHA256']\ninputs=json.loads((e/'preserved-evidence.json').read_text(encoding='utf-8-sig'))['unchangedFoundationInputs']\nr['foundationHashesMatchFinalSnapshot']={'listed':len(inputs),'matches':sum(final.get(k.removeprefix('smartdns/'))==v for k,v in inputs.items())}\nr['ciSourceNow']={str(p.relative_to(root)).replace('\\\\','/'):{'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'bytes':p.stat().st_size} for p in [root/'smartdns/build/verify.ps1',root/'smartdns/build/verify.sh',root/'smartdns/build/test_verify.py']}\nprint(json.dumps(r,indent=2))\n'@ | python -B -"
+    },
+    {
+      "id": "raw-go-json-completeness",
+      "shell": "pwsh",
+      "exitStatus": 0,
+      "command": "@'\nimport pathlib,json,collections\nroot=pathlib.Path.cwd(); old=root/'smartdns/tests/evidence/p0a-20261212'\nlogs=[\n'reused/integrated-native/native-full.log',\n'reused/integrated-race/native-race.log',\n'reused/final-jr-green/jr-native.log',\n'reused/final-jr-green/jr-race.log',\n'final/lifecycle-race-final.log',\n'final/artifact-process-race-final.log',\n'final/artifact-interruption.log',\n'final/native-process-regression.log',\n'missing-tests/artifact-crash-persistence.log',\n'green/artifact-process-green.log',\n'previous-artifact/artifact-native.log',\n'previous-artifact/artifact-process.log',\n'previous-artifact/artifact-race.log'\n]\nout=[]\nfor name in logs:\n    events=[]; invalid=[]\n    for lineno,line in enumerate((old/name).read_text(encoding='utf-8-sig').splitlines(),1):\n        if not line.strip():continue\n        try:events.append(json.loads(line))\n        except json.JSONDecodeError:invalid.append(lineno)\n    terminal=[e for e in events if e.get('Test') and e.get('Action') in ('pass','fail','skip')]\n    counts={k:{a:sum((('/' in e['Test'])==(k=='sub')) and e['Action']==a for e in terminal) for a in ('pass','fail','skip')} for k in ('top','sub')}\n    starts=collections.Counter((e.get('Package'),e.get('Test')) for e in events if e.get('Test') and e.get('Action')=='run')\n    ends=collections.Counter((e.get('Package'),e.get('Test')) for e in terminal)\n    output={'file':name,'events':len(events),'invalidLines':invalid,'counts':counts,'unfinished':list((starts-ends).elements()),'duplicateTerminals':[(str(k),v) for k,v in ends.items() if v>1],'packageResults':[{'package':e.get('Package'),'action':e['Action']} for e in events if not e.get('Test') and e.get('Action') in ('pass','fail','skip')],'skipped':[{'test':e['Test'],'package':e.get('Package')} for e in terminal if e['Action']=='skip'],'failed':[e['Test'] for e in terminal if e['Action']=='fail']}\n    if name in ('reused/final-jr-green/jr-native.log','final/artifact-interruption.log','missing-tests/artifact-crash-persistence.log','final/artifact-process-race-final.log'):\n        output['topTests']=[e['Test'] for e in terminal if '/' not in e['Test']]\n    out.append(output)\nverification=json.loads((old/'verification.json').read_text(encoding='utf-8-sig'))\nprint(json.dumps({'logs':out,'verificationTopKeys':list(verification.keys()),'verificationNonRoundClaims':{k:v for k,v in verification.items() if k not in ('rounds','sourceSHA256','reusedEvidenceSHA256','sourceHashes')}},indent=2))\n'@ | python -B -"
+    },
+    {
+      "id": "prior-command-and-limits-extraction",
+      "shell": "pwsh",
+      "exitStatus": 0,
+      "command": "@'\nimport pathlib,json\nold=pathlib.Path('smartdns/tests/evidence/p0a-20261212')\nv=json.loads((old/'verification.json').read_text(encoding='utf-8-sig'))\nr={}\nfor name,data in v.get('reused',{}).items():\n    r[name]={'directory':data.get('directory'),'archiveSHA256':data.get('archiveSHA256'),'changedInputsSinceRun':data.get('changedInputsSinceRun'),'commands':[{k:c[k] for k in ('name','argv','rc','returncode','counts','logSHA256') if k in c} for c in data.get('commands',[])]}\nprint(json.dumps({'reused':r,'limits':v.get('limits')},indent=2))\n'@ | python -B -"
+    },
+    {
+      "id": "counts-and-recorded-exit-association",
+      "shell": "pwsh",
+      "exitStatus": 0,
+      "purpose": "Associate previously parsed raw log counts with the exact SHA-matched prior command/exit metadata; no product recheck.",
+      "command": "@'\nimport json,pathlib,hashlib,collections\nroot=pathlib.Path.cwd(); old=root/'smartdns/tests/evidence/p0a-20261212'; e=root/'smartdns/tests/evidence/p0a-portability-20261213'\nv=json.loads((old/'verification.json').read_text(encoding='utf-8-sig'))\nselected=['reused/integrated-native/native-full.log','reused/integrated-race/native-race.log','reused/final-jr-green/jr-native.log','reused/final-jr-green/jr-race.log','final/lifecycle-race-final.log','final/artifact-process-race-final.log','final/artifact-interruption.log','final/native-process-regression.log','missing-tests/artifact-crash-persistence.log','green/artifact-process-green.log','previous-artifact/artifact-native.log','previous-artifact/artifact-process.log','previous-artifact/artifact-race.log']\ncommands=[]\nfor data in list(v['rounds'].values())+[v['previousArtifact']]+list(v['reused'].values()):commands.extend(data.get('commands',[]))\nr=[]\nfor name in selected:\n    path=old/name; sha=hashlib.sha256(path.read_bytes()).hexdigest(); recorded=[c for c in commands if c.get('logSHA256')==sha]\n    ev=[json.loads(l) for l in path.read_text(encoding='utf-8-sig').splitlines() if l.strip()]\n    term=[x for x in ev if x.get('Test') and x.get('Action') in ('pass','fail','skip')]\n    counts={kind:{a:sum(x['Action']==a and (('/' in x['Test'])==(kind=='sub')) for x in term) for a in ('pass','fail','skip')} for kind in ('top','sub')}\n    r.append({'file':name,'recordedExits':sorted(set(c.get('returncode',c.get('rc')) for c in recorded)),'recordedCountMatches':all(c.get('counts',counts)==counts for c in recorded),'shaLocatedInMetadata':bool(recorded),'counts':counts})\nred=(e/'ci-admission-red.stderr').read_text(encoding='utf-8-sig'); green=(e/'ci-admission-green.stderr').read_text(encoding='utf-8-sig')\nprint(json.dumps({'logs':r,'ciRedFailSummary':red.splitlines()[-1],'ciRedDistinctFailCases':sum('scenario=' in line and line.endswith('... FAIL') for line in red.splitlines()),'ciGreenSummary':green.splitlines()[-1],'ciRunnerMethodsNotSkipped':sum(line.endswith('... ok') for line in green.splitlines())},indent=2))\n'@ | python -B -"
+    },
+    {
+      "id": "final-cli-and-integrated-reconciliation",
+      "shell": "pwsh",
+      "exitStatus": 0,
+      "command": "@'\nimport pathlib,json,hashlib,collections,datetime\nroot=pathlib.Path.cwd(); module=root/'smartdns'; base=module/'tests/evidence/p0a-portability-20261213'; e=base/'status'\nverification=json.loads((e/'verification.json').read_text(encoding='utf-8-sig'))\nrecords={name:json.loads((e/(name+'.json')).read_text(encoding='utf-8-sig')) for name in ('red','green','green-round2','vet')}\nresult={'observedUTC':datetime.datetime.now(datetime.timezone.utc).isoformat(),'records':[]}\nfor name,rec in records.items():\n    entry={'phase':name,'recordedExit':rec['returncode'],'timedOut':rec['timedOut'],'streams':{},'sourceCount':len(rec['sourceSHA256'])}\n    for stream in ('stdout','stderr'):\n        data=(e/(name+'.'+stream)).read_bytes(); actual=hashlib.sha256(data).hexdigest()\n        entry['streams'][stream]={'bytes':len(data),'sha256':actual,'matched':actual==rec[stream+'SHA256']}\n    if name!='vet':\n        events=[json.loads(line) for line in (e/(name+'.stdout')).read_text(encoding='utf-8-sig').splitlines() if line.strip()]\n        terminal=[x for x in events if x.get('Test') and x['Action'] in ('pass','fail','skip')]\n        counts={}\n        for kind in ('top','sub'):\n            for action in ('pass','fail','skip'):\n                counts[kind+action.title()]=sum(x['Action']==action and (('/' in x['Test'])==(kind=='sub')) for x in terminal)\n        starts=collections.Counter((x['Package'],x['Test']) for x in events if x.get('Test') and x['Action']=='run')\n        ends=collections.Counter((x['Package'],x['Test']) for x in terminal)\n        entry.update({'counts':counts,'countsMatch':counts==rec['counts'],'unfinished':list((starts-ends).elements()),'duplicateTerminal':[(str(k),n) for k,n in ends.items() if n>1],'packageFinal':[x['Action'] for x in events if not x.get('Test') and x['Action'] in ('pass','fail','skip')],'failedTop':[x['Test'] for x in terminal if '/' not in x['Test'] and x['Action']=='fail'],'skipEvents':[x['Test'] for x in terminal if x['Action']=='skip'],'symlinkEvents':[{'test':x['Test'],'result':x['Action']} for x in terminal if 'symlink' in x['Test'].lower()]})\n    result['records'].append(entry)\nresult['verificationRecordHashes']=[{'record':x['record'],'matched':hashlib.sha256((e/x['record']).read_bytes()).hexdigest()==x['recordSHA256']} for x in verification['commands'] if 'record' in x]\nfinal=records['green-round2']['sourceSHA256']; vet=records['vet']['sourceSHA256']; red=records['red']['sourceSHA256']; green=records['green']['sourceSHA256']\nmismatch=[k for k,v in final.items() if hashlib.sha256((module/k).read_bytes()).hexdigest()!=v]\nresult['finalVsDisk']={'listed':len(final),'matches':len(final)-len(mismatch),'mismatches':mismatch}\nresult['finalVsVet']={'equal':final==vet,'changedKeys':[k for k in sorted(set(final)|set(vet)) if final.get(k)!=vet.get(k)]}\nresult['finalVsRedChanges']=[k for k in sorted(set(final)|set(red)) if final.get(k)!=red.get(k)]\nresult['finalVsFailedGreenChanges']=[k for k in sorted(set(final)|set(green)) if final.get(k)!=green.get(k)]\nresult['threeAssignedCurrentPins']={k:{'sha256':hashlib.sha256((module/k).read_bytes()).hexdigest(),'matches':hashlib.sha256((module/k).read_bytes()).hexdigest()==v} for k,v in verification['changedProductAndTestFiles'].items()}\nrunner=hashlib.sha256((e/'run-check.ps1').read_bytes()).hexdigest(); result['currentRunnerSHA256']=runner\nresult['runnerMatchesFinalAndVet']=runner==records['green-round2']['runnerSHA256']==records['vet']['runnerSHA256']\ne=base/'integrated-qa'; r=json.loads((e/'result.json').read_text(encoding='utf-8-sig')); commands=json.loads((e/'commands.json').read_text(encoding='utf-8-sig'))\nintegrated={'commandsJSONMatchesResult':commands==r['commands'],'recordedCommands':len(commands),'streamHashesMatched':0,'recordedExpectedExitsMatched':0,'sourceSnapshot':{'listed':len(r['sourceSHA256']),'matched':0,'changedDocs':[],'changedOther':[]},'binaryFiles':[]}\nfor rec in commands:\n    integrated['recordedExpectedExitsMatched']+=rec['returncode']==rec['expectedReturncode']\n    for stream in ('stdout','stderr'):\n        data=(e/(rec['name']+'.'+stream)).read_bytes()\n        integrated['streamHashesMatched']+=hashlib.sha256(data).hexdigest()==rec[stream+'SHA256']\nfor name,want in r['sourceSHA256'].items():\n    path=module/name; got=hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None\n    if got==want:integrated['sourceSnapshot']['matched']+=1\n    else:\n        kind='changedDocs' if pathlib.Path(name).suffix=='.md' else 'changedOther'\n        integrated['sourceSnapshot'][kind].append({'path':name,'recorded':want,'current':got})\nbindir=pathlib.Path(commands[0]['argv'][commands[0]['argv'].index('-o')+1])\nfor name,want in r['binaries'].items():\n    path=bindir/name\n    try:\n        data=path.read_bytes(); actual={'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}\n        integrated['binaryFiles'].append({'path':str(path),'actual':actual,'matches':actual==want})\n    except PermissionError as exc:integrated['binaryFiles'].append({'path':str(path),'status':'BLOCKED','reason':str(exc)})\n    except FileNotFoundError:integrated['binaryFiles'].append({'path':str(path),'status':'NOT AVAILABLE'})\nintegrated['statusFinalInputOverlap']={'listed':len(final),'matches':sum(r['sourceSHA256'].get(k)==v for k,v in final.items()),'mismatches':[k for k,v in final.items() if r['sourceSHA256'].get(k)!=v]}\nresult['integratedQA']=integrated\nprint(json.dumps(result,indent=2))\n'@ | python -B -\n$qaReconcileExit = $LASTEXITCODE\nexit $qaReconcileExit"
+    }
+  ],
+  "reviewerDiagnosticFailures": [
+    {
+      "status": "FAIL",
+      "resolved": true,
+      "exitStatus": 1,
+      "finding": "Reviewer inline read-only Python had an unclosed sum() expression and parsed no evidence.",
+      "exactEvidence": "File <stdin>, line14; SyntaxError: closing parenthesis '}' does not match opening parenthesis '('",
+      "likelyCause": "One missing closing parenthesis in the inline count comprehension; not a product or test failure.",
+      "owner": "QA reconciliation reviewer",
+      "correctionGoal": "Replace the malformed comprehension with explicit count loops.",
+      "verificationCommand": "executedReadOnlyCommands[id=final-cli-and-integrated-reconciliation].command",
+      "stopCondition": "Corrected read-only analysis exits0 and count/hash comparisons are inspectable; achieved without product reruns.",
+      "additionalWrapperNote": "A parallel integrated-only read emitted complete valid JSON but its pwsh wrapper reported exit1. Final combined reconciliation explicitly propagated Python LASTEXITCODE and exited0; no earlier wrapper exit is claimed as PASS."
+    }
+  ],
+  "notPerformed": [
+    {"check": "Product tests/build/vet/race reruns", "status": "NOT RUN", "reason": "Explicit delegated prohibition; unchanged relevant foundation evidence retained."},
+    {"check": "Current CLI/status tests, vet, build or binaries re-executed by reviewer", "status": "NOT RUN", "reason": "Only supplied final execution evidence/source hashes were reconciled under follow-up authorization; no practical value in a rerun."},
+    {"check": "Browser/responsive/accessibility acceptance", "status": "NOT APPLICABLE", "reason": "Evidence reconciliation only; no UI change or practical decision in this scope."},
+    {"check": "Scanners", "status": "BLOCKED", "reason": "Tools absent in checked PATH/locations; installation and scanner execution excluded."},
+    {"check": "Native Windows and native ARM64 product acceptance", "status": "BLOCKED", "reason": "Compiler/platform/runtime prerequisites unavailable in the supplied environment."},
+    {"check": "Host/systemd, SSH, production and external CI execution", "status": "NOT RUN", "reason": "Outside explicitly authorized evidence-only scope."}
+  ],
+  "writes": {
+    "only": "smartdns/tests/evidence/p0a-portability-20261213/qa-reconciliation.json",
+    "rootPROGRESSandHANDOFF": "Not modified: explicitly prohibited; parent owns shared continuity.",
+    "existingEvidenceAndSource": "Not modified."
+  }
+}

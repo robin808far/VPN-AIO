@@ -1,0 +1,98 @@
+{
+  "utc": "2026-12-12T21:55:41.036917+00:00",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "euid": 0,
+  "pid": 248731,
+  "pid1": "systemd",
+  "selfStatus": "Name:\tpython3\nUmask:\t0022\nState:\tR (running)\nTgid:\t248731\nNgid:\t0\nPid:\t248731\nPPid:\t248655\nTracerPid:\t0\nUid:\t0\t0\t0\t0\nGid:\t0\t0\t0\t0\nFDSize:\t64\nGroups:\t0 \nNStgid:\t248731\nNSpid:\t248731\nNSpgid:\t248731\nNSsid:\t248731\nKthread:\t0\nVmPeak:\t   21332 kB\nVmSize:\t   21332 kB\nVmLck:\t       0 kB\nVmPin:\t       0 kB\nVmHWM:\t   13608 kB\nVmRSS:\t   13608 kB\nRssAnon:\t    6216 kB\nRssFile:\t    7392 kB\nRssShmem:\t       0 kB\nVmData:\t    7944 kB\nVmStk:\t     132 kB\nVmExe:\t    2960 kB\nVmLib:\t    2708 kB\nVmPTE:\t      80 kB\nVmSwap:\t       0 kB\nHugetlbPages:\t       0 kB\nCoreDumping:\t0\nTHP_enabled:\t1\nuntag_mask:\t0xffffffffffffffff\nThreads:\t1\nSigQ:\t1/15333\nSigPnd:\t0000000000000000\nShdPnd:\t0000000000000000\nSigBlk:\t0000000000000000\nSigIgn:\t0000000001001000\nSigCgt:\t0000000000000002\nCapInh:\t0000000000000000\nCapPrm:\t000001ffffffffff\nCapEff:\t000001ffffffffff\nCapBnd:\t000001ffffffffff\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\nSeccomp:\t0\nSeccomp_filters:\t0\nSpeculation_Store_Bypass:\tthread vulnerable\nSpeculationIndirectBranch:\tconditional enabled\nCpus_allowed:\tf\nCpus_allowed_list:\t0-3\nMems_allowed:\t00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001\nMems_allowed_list:\t0\nvoluntary_ctxt_switches:\t3\nnonvoluntary_ctxt_switches:\t1\nx86_Thread_features:\t\nx86_Thread_features_locked:",
+  "namespaces": {
+    "pid": "pid:[4026531836]",
+    "mnt": "mnt:[4026531841]",
+    "net": "net:[4026531840]",
+    "cgroup": "cgroup:[4026531835]",
+    "user": "user:[4026531837]"
+  },
+  "tools": {
+    "go": null,
+    "gcc": null,
+    "clang": null,
+    "unshare": "/usr/bin/unshare",
+    "systemd": "/usr/bin/systemd",
+    "systemctl": "/usr/bin/systemctl",
+    "systemd-run": "/usr/bin/systemd-run",
+    "systemd-nspawn": null,
+    "systemd-analyze": "/usr/bin/systemd-analyze",
+    "docker": null,
+    "podman": null,
+    "bwrap": null,
+    "govulncheck": null,
+    "semgrep": null,
+    "gitleaks": null,
+    "gosec": null,
+    "osv-scanner": null,
+    "trufflehog": null
+  },
+  "knownScannerPaths": [],
+  "systemdRuntimePresent": true,
+  "cgroupFiles": {
+    "/proc/self/cgroup": "0::/user.slice/user-0.slice/session-3478.scope",
+    "/sys/fs/cgroup/cgroup.controllers": "cpuset cpu io memory hugetlb pids rdma misc",
+    "/sys/fs/cgroup/cgroup.subtree_control": "cpu memory pids",
+    "/sys/fs/cgroup/cgroup.type": "UNAVAILABLE: [Errno 2] No such file or directory: '/sys/fs/cgroup/cgroup.type'"
+  },
+  "cgroupMounts": [
+    "32 23 0:27 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:9 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot"
+  ],
+  "portablePaths": {
+    "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go": true,
+    "/tmp/vpn-aio-v740-validation.X6T4PG/toolchain/usr/bin/x86_64-linux-gnu-gcc-13": true,
+    "/tmp/smartdns-p0a-acceptance-20261212-1855/modcache/github.com/mattn/go-sqlite3@v1.14.42": true
+  },
+  "systemdUserRuntime": true,
+  "goVersion": {
+    "argv": [
+      "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+      "version"
+    ],
+    "rc": 0,
+    "stdout": "go version go1.27.5 linux/amd64\n",
+    "stderr": ""
+  },
+  "systemdVersion": {
+    "argv": [
+      "systemd",
+      "--version"
+    ],
+    "rc": 0,
+    "stdout": "systemd 255 (255.4-1ubuntu8.19)\n+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified\n",
+    "stderr": ""
+  },
+  "container": {
+    "argv": [
+      "systemd-detect-virt",
+      "--container"
+    ],
+    "rc": 1,
+    "stdout": "none\n",
+    "stderr": ""
+  },
+  "systemState": {
+    "argv": [
+      "systemctl",
+      "is-system-running"
+    ],
+    "rc": 0,
+    "stdout": "running\n",
+    "stderr": ""
+  },
+  "namespaceTools": {
+    "argv": [
+      "unshare",
+      "--version"
+    ],
+    "rc": 0,
+    "stdout": "unshare from util-linux 2.39.3\n",
+    "stderr": ""
+  }
+}

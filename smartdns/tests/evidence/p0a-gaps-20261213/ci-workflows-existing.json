@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "gh",
+    "api",
+    "--method",
+    "GET",
+    "repos/robin808far/VPN-AIO/actions/workflows"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T22:06:02.682862+00:00",
+  "finishedUTC": "2026-12-12T22:06:03.965530+00:00",
+  "rc": 0,
+  "stdoutSHA256": "44c0219acb1996add28f6135aee7b0bc690f84d9cb67038186e572ea42ad720f",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

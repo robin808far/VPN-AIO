@@ -1,0 +1,671 @@
+{
+  "snapshot": "source-complete-review",
+  "notFinalEvidence": true,
+  "findings": [
+    {
+      "path": "smartdns/build/ci/config-rules.yml",
+      "line": 12,
+      "endLine": 12,
+      "rule": "smartdns-world-writable-service-state",
+      "fileSHA256": "989d0d6bdcdbcdc646329c81b294dc170e9d6e24265ab480185159691b7d460d"
+    },
+    {
+      "path": "smartdns/build/ci/native.py",
+      "line": 17,
+      "endLine": 17,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "d158e70e778115b72e98395aa93323bc4c70f259d8d59e4841d51c5a1903375c"
+    },
+    {
+      "path": "smartdns/build/ci/native.py",
+      "line": 51,
+      "endLine": 51,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "d158e70e778115b72e98395aa93323bc4c70f259d8d59e4841d51c5a1903375c"
+    },
+    {
+      "path": "smartdns/build/ci/scan.py",
+      "line": 16,
+      "endLine": 16,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "10e5447f30c01e27e44348ed47f2a7468d63457b493e6e0e1d1e63dfc615752d"
+    },
+    {
+      "path": "smartdns/build/ci/scan.py",
+      "line": 61,
+      "endLine": 61,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "10e5447f30c01e27e44348ed47f2a7468d63457b493e6e0e1d1e63dfc615752d"
+    },
+    {
+      "path": "smartdns/build/ci/scan.py",
+      "line": 137,
+      "endLine": 137,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "10e5447f30c01e27e44348ed47f2a7468d63457b493e6e0e1d1e63dfc615752d"
+    },
+    {
+      "path": "smartdns/build/ci/tools.py",
+      "line": 14,
+      "endLine": 14,
+      "rule": "python.lang.security.audit.dynamic-urllib-use-detected",
+      "fileSHA256": "edbbb7d6b1358dd58d8f6b6556ab327f79d8779f0470d49c6283e23f3bde25f9"
+    },
+    {
+      "path": "smartdns/build/ci/tools.py",
+      "line": 31,
+      "endLine": 31,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "edbbb7d6b1358dd58d8f6b6556ab327f79d8779f0470d49c6283e23f3bde25f9"
+    },
+    {
+      "path": "smartdns/build/ci/vulndb.py",
+      "line": 20,
+      "endLine": 20,
+      "rule": "python.lang.security.audit.dynamic-urllib-use-detected",
+      "fileSHA256": "712721cf0061edd2dffaaae79010187ab898fce6a1b5b17c68ca78686e2d6a8a"
+    },
+    {
+      "path": "smartdns/build/test_verify.py",
+      "line": 76,
+      "endLine": 76,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "728340043eb00bb2be6e6fed1f57b0280f2e85a2679fbe10bc7af5230d6b4608"
+    },
+    {
+      "path": "smartdns/internal/cli/status_test.go",
+      "line": 369,
+      "endLine": 369,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0"
+    },
+    {
+      "path": "smartdns/internal/cli/status_test.go",
+      "line": 386,
+      "endLine": 386,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0"
+    },
+    {
+      "path": "smartdns/internal/cli/status_test.go",
+      "line": 484,
+      "endLine": 484,
+      "rule": "go.lang.security.audit.xss.no-io-writestring-to-responsewriter",
+      "fileSHA256": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0"
+    },
+    {
+      "path": "smartdns/internal/cli/status_test.go",
+      "line": 507,
+      "endLine": 507,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0"
+    },
+    {
+      "path": "smartdns/internal/identity/identity_test.go",
+      "line": 365,
+      "endLine": 371,
+      "rule": "go.lang.security.audit.crypto.missing-ssl-minversion",
+      "fileSHA256": "e95b7d1b94d871c56c5f9272d9142e517fd507175efadf60dd50a91cedb8f4d3"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/artifact_crash_linux_cgo_test.go",
+      "line": 109,
+      "endLine": 109,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "f3366ea13744ea986f9f4d5655706fcf03c261cc4aa410bb566983df5b346f42"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/artifact_interruption_linux_cgo_test.go",
+      "line": 282,
+      "endLine": 282,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "783b987ea2f183bc3e74a55a614b84c804c4505e663179e3f527811e52ebfee9"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/artifact_interruption_linux_cgo_test.go",
+      "line": 507,
+      "endLine": 507,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "783b987ea2f183bc3e74a55a614b84c804c4505e663179e3f527811e52ebfee9"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/artifact_linux_test.go",
+      "line": 21,
+      "endLine": 21,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/artifact_linux_test.go",
+      "line": 25,
+      "endLine": 25,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/artifact_linux_test.go",
+      "line": 189,
+      "endLine": 189,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/artifact_linux_test.go",
+      "line": 234,
+      "endLine": 234,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/artifact_persistence_linux_cgo_test.go",
+      "line": 244,
+      "endLine": 244,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "c935d5c9757185eedcb2ff1ca024a441362be5f1ff06d4f5310d3f6234d87d85"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/host_linux_cgo_test.go",
+      "line": 38,
+      "endLine": 38,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "3ff3f4adb9d0725aaea071730a9a78c05e93a4c9954dae88ec55da7fcc4a5c77"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/host_observation_linux_cgo_test.go",
+      "line": 157,
+      "endLine": 157,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "789454feefbc3283cdafb8a12276ed6451461473e0e0f38b27ca3f9459f48864"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/process_linux.go",
+      "line": 575,
+      "endLine": 575,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "b59b5086508b4c540a057d00baffd309a15e9b6def4bada1044d4523f2b6968a"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/process_linux_test.go",
+      "line": 31,
+      "endLine": 31,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/process_linux_test.go",
+      "line": 69,
+      "endLine": 69,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/process_linux_test.go",
+      "line": 142,
+      "endLine": 142,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb"
+    },
+    {
+      "path": "smartdns/internal/lifecycle/process_linux_test.go",
+      "line": 160,
+      "endLine": 160,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb"
+    },
+    {
+      "path": "smartdns/internal/store/journal_cgo_test.go",
+      "line": 84,
+      "endLine": 84,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "dad95f344ad62d38d25d2c11be0f33e6fae4cec3ee03295052598da77bb90dbe"
+    },
+    {
+      "path": "smartdns/internal/store/journal_cgo_test.go",
+      "line": 166,
+      "endLine": 166,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "dad95f344ad62d38d25d2c11be0f33e6fae4cec3ee03295052598da77bb90dbe"
+    },
+    {
+      "path": "smartdns/internal/store/journal_read_bounds_linux_cgo_test.go",
+      "line": 49,
+      "endLine": 49,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "15222b4e1b80b1513783dface24dc8a9dea0675eb0ebdac85ad06fbf1a58cd2e"
+    },
+    {
+      "path": "smartdns/internal/store/store.go",
+      "line": 81,
+      "endLine": 81,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "8b5491e6aabb43e1a22a4c3dd6cef6cc69d14d41abe7c516d787d0eac9560c95"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/native-new.py",
+      "line": 64,
+      "endLine": 64,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/native-new.py",
+      "line": 89,
+      "endLine": 90,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/native-new.py",
+      "line": 128,
+      "endLine": 128,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/independent-final-readback.py",
+      "line": 25,
+      "endLine": 25,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "e24584916c31b8aff1af378f228930c5155fd89659053b5729bb4201cd1ffc35"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/run-new.py",
+      "line": 56,
+      "endLine": 56,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "972196c3ed7b281de01d30c479414658a439b226a6dfac96bc1dc0e9f975776c"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/systemd-runner.py",
+      "line": 26,
+      "endLine": 26,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "dc17c00b8a605a889843a68111ce1cb9ea4c11357324848414a7871007d3e66d"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/systemd-runner.py",
+      "line": 61,
+      "endLine": 61,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "dc17c00b8a605a889843a68111ce1cb9ea4c11357324848414a7871007d3e66d"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/systemd-runner.py",
+      "line": 79,
+      "endLine": 79,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "dc17c00b8a605a889843a68111ce1cb9ea4c11357324848414a7871007d3e66d"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/native-new.py",
+      "line": 64,
+      "endLine": 64,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/native-new.py",
+      "line": 89,
+      "endLine": 90,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/native-new.py",
+      "line": 128,
+      "endLine": 128,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/run-new.py",
+      "line": 56,
+      "endLine": 56,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "a676c26d2afbd3c5da2086527a36dd2ac3528bf2a562b79424b2f3f609ccceb2"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/systemd-runner.py",
+      "line": 26,
+      "endLine": 26,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "5e9488ccd75949ca6f21055192857703bcb8e2bd3aac7ba96baee6971da041aa"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/systemd-runner.py",
+      "line": 61,
+      "endLine": 61,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "5e9488ccd75949ca6f21055192857703bcb8e2bd3aac7ba96baee6971da041aa"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/systemd-runner.py",
+      "line": 78,
+      "endLine": 78,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "5e9488ccd75949ca6f21055192857703bcb8e2bd3aac7ba96baee6971da041aa"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-01/native-new.py",
+      "line": 64,
+      "endLine": 64,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-01/native-new.py",
+      "line": 89,
+      "endLine": 90,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-01/native-new.py",
+      "line": 128,
+      "endLine": 128,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-02/native-new.py",
+      "line": 64,
+      "endLine": 64,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-02/native-new.py",
+      "line": 89,
+      "endLine": 90,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-02/native-new.py",
+      "line": 128,
+      "endLine": 128,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-adapter-red-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-adapter-red-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-behavior-red-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-behavior-red-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-conflict-red-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-conflict-red-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-green-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-green-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-input-green-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-input-green-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-input-red-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-input-red-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-observation-green-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-observation-green-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "python.lang.security.audit.dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26"
+    },
+    {
+      "path": "smartdns/tests/integration/artifact_lifecycle_linux_cgo_test.go",
+      "line": 32,
+      "endLine": 32,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "4329602f3f1e24b905962f3bf4ef9522a3c9adb60f5061f657353bfeeb779e79"
+    },
+    {
+      "path": "smartdns/tests/integration/artifact_start_guard_linux_cgo_test.go",
+      "line": 47,
+      "endLine": 47,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "4747ab5da0d5b7d3047b3e907229be67efc68f6be8d15761c10bfe355879b28e"
+    },
+    {
+      "path": "smartdns/tests/integration/host_lifecycle_linux_cgo_test.go",
+      "line": 37,
+      "endLine": 37,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "bbcc71dac69ba52ab24bed774186d996d9cdd4040ddc1c2f4d6c7630672f6512"
+    },
+    {
+      "path": "smartdns/tests/integration/host_lifecycle_linux_cgo_test.go",
+      "line": 103,
+      "endLine": 103,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "bbcc71dac69ba52ab24bed774186d996d9cdd4040ddc1c2f4d6c7630672f6512"
+    },
+    {
+      "path": "smartdns/tests/integration/host_lifecycle_linux_cgo_test.go",
+      "line": 215,
+      "endLine": 215,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "bbcc71dac69ba52ab24bed774186d996d9cdd4040ddc1c2f4d6c7630672f6512"
+    },
+    {
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 49,
+      "endLine": 49,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895"
+    },
+    {
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 71,
+      "endLine": 71,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895"
+    },
+    {
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 82,
+      "endLine": 82,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895"
+    },
+    {
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 129,
+      "endLine": 129,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895"
+    },
+    {
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 170,
+      "endLine": 170,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895"
+    },
+    {
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 413,
+      "endLine": 413,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895"
+    },
+    {
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 73,
+      "endLine": 73,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b"
+    },
+    {
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 111,
+      "endLine": 111,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b"
+    },
+    {
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 279,
+      "endLine": 279,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b"
+    },
+    {
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 285,
+      "endLine": 285,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b"
+    },
+    {
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 291,
+      "endLine": 291,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b"
+    },
+    {
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 303,
+      "endLine": 303,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b"
+    },
+    {
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 595,
+      "endLine": 595,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b"
+    },
+    {
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 228,
+      "endLine": 228,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f"
+    },
+    {
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 234,
+      "endLine": 234,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f"
+    },
+    {
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 242,
+      "endLine": 242,
+      "rule": "go.lang.correctness.permissions.incorrect-default-permission",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f"
+    },
+    {
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 254,
+      "endLine": 254,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f"
+    },
+    {
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 307,
+      "endLine": 307,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f"
+    },
+    {
+      "path": "smartdns/tests/integration/systemd_user_linux_cgo_test.go",
+      "line": 335,
+      "endLine": 335,
+      "rule": "go.lang.security.audit.dangerous-exec-command",
+      "fileSHA256": "a6911794d708f457c20b05d4566f409b84199d6ed4be70ec5589a254bdd40473"
+    }
+  ]
+}

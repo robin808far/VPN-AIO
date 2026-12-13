@@ -1,0 +1,1149 @@
+{
+  "status": "PASS",
+  "kind": "Reconciliation of actual historical inputs/logs/archives; no product execution",
+  "observedUTC": "2026-12-12T23:22:54.612579+00:00",
+  "commands": [
+    {
+      "group": "final",
+      "name": "artifact-interruption",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/final/artifact-interruption.log",
+      "logSHA256": "8eb932b2ef5e9d6922e4c6e95d9240fda34d4fa26f39e1245d4d4d98ac85395a",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 3,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 2,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "final",
+      "name": "native-process-regression",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/final/native-process-regression.log",
+      "logSHA256": "ba6a0bf15be2cbbadddc53cd61ee85d708629a100e7dcf727a4323987f5f5739",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 2,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 11,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "final",
+      "name": "lifecycle-race-final",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/final/lifecycle-race-final.log",
+      "logSHA256": "57c4902b03d02d538abc32f9b7bd7531652da565eb04a19285838ad3c153db36",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 38,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 72,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "final",
+      "name": "artifact-process-race-final",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/final/artifact-process-race-final.log",
+      "logSHA256": "7e1a23eede36e36d8e96f846111246c8e918574146675a2f88cca2174dc69fb9",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 2,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 6,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "final",
+      "name": "cli-consumers-final",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/final/cli-consumers-final.log",
+      "logSHA256": "4136c1b7939a0fb3738428d3ddc8a9f4ac6189ac004e5493dbd70621f0629f01",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 5,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "final",
+      "name": "vet-final",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/final/vet-final.log",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "final",
+      "name": "build-final",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/final/build-final.log",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "missing-tests",
+      "name": "artifact-crash-persistence",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/missing-tests/artifact-crash-persistence.log",
+      "logSHA256": "f489bc7bc5a6b5ac4283d796e036de3e92790139f72171113a00b959c88eade9",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 2,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 2,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "green",
+      "name": "artifact-process-green",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/green/artifact-process-green.log",
+      "logSHA256": "2e4d9ba8a49240697a82d076bfdcea397bd71c6cc5f2140462803dc3cd490d0f",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 2,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 6,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "green",
+      "name": "artifact-lifecycle-green",
+      "resultRecord": "smartdns/tests/evidence/p0a-20261212/verification.json",
+      "log": "smartdns/tests/evidence/p0a-20261212/green/artifact-lifecycle-green.log",
+      "logSHA256": "7f618aa467379cc954263282a17e016f8ef030b12414f83aec5afeb73a95165b",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 35,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 70,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "host-final",
+      "name": "host-final-native",
+      "resultRecord": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/result.json",
+      "log": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/host-final-native.log",
+      "logSHA256": "2a699181f2dad35809f186f9a2250d049f89457f7cb3d7badede9ae2273bb49a",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 15,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 24,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "host-final",
+      "name": "host-cli-race-new",
+      "resultRecord": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/result.json",
+      "log": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/host-cli-race-new.log",
+      "logSHA256": "1adbf103d5d5058aa49c480766f30aee0f4ac4b412efe7afbdee6ef20fa72ce2",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 29,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 106,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "host-final",
+      "name": "host-final-vet",
+      "resultRecord": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/result.json",
+      "log": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/host-final-vet.log",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "host-final",
+      "name": "host-final-build",
+      "resultRecord": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/result.json",
+      "log": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/host-final-build.log",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "host-final",
+      "name": "host-final-ctl-version",
+      "resultRecord": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/result.json",
+      "log": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/host-final-ctl-version.log",
+      "logSHA256": "40633169057a4ee427bd93795ec1cbb9da16afbb62eaaf297025e774f8f4a4ad",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "host-final",
+      "name": "host-final-daemon-version",
+      "resultRecord": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/result.json",
+      "log": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/host-final-daemon-version.log",
+      "logSHA256": "e6414124e980ee8beaa21ca23d745d1a943ae3cb2799a17353bb2def8c5963a3",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "post-Wait PID reuse",
+      "name": "pid-reuse-native",
+      "resultRecord": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/pid-reuse-native.result.json",
+      "log": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/pid-reuse-native.log",
+      "logSHA256": "c521143cb8c33cfbdbfcfb1caafe50fa3670ef6effb0e2aa131f61270e1b037d",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 3,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {},
+      "currentTaskExecution": false
+    },
+    {
+      "group": "temporary systemd",
+      "name": "systemd-native-02",
+      "resultRecord": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-native-02/evidence/result.json",
+      "log": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-native-02/evidence/systemd-native.log",
+      "logSHA256": "2a37341d1f6d5d82fe0684ad81f3f93f5a174686bb6de70643a650113c519573",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 1,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {},
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused sqlite-seven",
+      "name": "go-version",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\baseline-native\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\baseline-native\\evidence\\go-version.log",
+      "logSHA256": "981b00abff6710e33508e4946f7317133848d4ac4cd70de8895ae038b6b924ae",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused sqlite-seven",
+      "name": "native-seven",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\baseline-native\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\baseline-native\\evidence\\native-seven.log",
+      "logSHA256": "5a9689c7c0cf5099b3d94005aa3b76b7c617152842cba663f50fccd2fe378b12",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 7,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused native-foundation",
+      "name": "native-full",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\native-full.log",
+      "logSHA256": "4a065d952197f3fd9d6c157ca7560071360305f2bedae44ab9756fd1dce12878",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 106,
+          "fail": 0,
+          "skip": 2
+        },
+        "sub": {
+          "pass": 350,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused native-foundation",
+      "name": "native-vet",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\native-vet.log",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused native-foundation",
+      "name": "native-build",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\native-build.log",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused native-foundation",
+      "name": "mod-verify",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\mod-verify.log",
+      "logSHA256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused race-fuzz-foundation",
+      "name": "native-race",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-race\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-race\\evidence\\native-race.log",
+      "logSHA256": "52ece5bda29b28984aca1ed1ab9a33a67c0dcf04ad6dabf7b16c5c2fd6b5a201",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 65,
+          "fail": 0,
+          "skip": 2
+        },
+        "sub": {
+          "pass": 130,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused race-fuzz-foundation",
+      "name": "json-fuzz",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-race\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-race\\evidence\\json-fuzz.log",
+      "logSHA256": "235e6c3a30337abea426b37a28f3e3f1cd0103897fec8ad7a2712957e3b7890e",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused journal-reader",
+      "name": "jr-native",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-jr-green\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-jr-green\\evidence\\jr-native.log",
+      "logSHA256": "b0d83e3ad715a4e240ffb8574e373e9eac4a91c83b05f4e2e2a4e65e2acb9d1b",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 9,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 4,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused journal-reader",
+      "name": "jr-race",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-jr-green\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-jr-green\\evidence\\jr-race.log",
+      "logSHA256": "e7d99c29fb9db5767090f518bbfda82b9b89b43fa2b99a9e74e0bec41a259e6e",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 6,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 4,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused journal-reader",
+      "name": "jr-vet",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-jr-green\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-jr-green\\evidence\\jr-vet.log",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused journal-restore",
+      "name": "readback-native",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-journal-read-green\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-journal-read-green\\evidence\\readback-native.log",
+      "logSHA256": "c4f1aa925defd984e5091e0b776c1577fc880683eea5acf57f2640eeea386dea",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 7,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused journal-restore",
+      "name": "readback-race",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-journal-read-green\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-journal-read-green\\evidence\\readback-race.log",
+      "logSHA256": "f12fde6b9138b0604014f22010dc542fa36dfb94ebc92dd04ce588455b093ce7",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 5,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    },
+    {
+      "group": "reused journal-restore",
+      "name": "readback-vet",
+      "resultRecord": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-journal-read-green\\evidence\\result.json",
+      "log": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-journal-read-green\\evidence\\readback-vet.log",
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 0,
+      "counts": {
+        "top": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        },
+        "sub": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      "environment": {
+        "GOOS": "linux",
+        "GOARCH": "amd64",
+        "CGO_ENABLED": "1",
+        "GOWORK": "off",
+        "GOTOOLCHAIN": "local",
+        "GOPROXY": "off"
+      },
+      "currentTaskExecution": false
+    }
+  ],
+  "archives": [
+    {
+      "group": "sqlite-seven",
+      "resultPath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\baseline-native\\evidence\\result.json",
+      "resultSHA256": "a4bde9d91ea4d58e1b43e64f8fd59a8eb378ddb02e4961e095ce22f487016d08",
+      "archivePath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\baseline-native\\source.tar.gz",
+      "archiveSHA256": "c942527b550de77e865684f3fb3546f5536597c69a1bbf776b5cbc3ee57d833d",
+      "archiveInputHashesMatch": true,
+      "inputFiles": 53,
+      "changedSinceHistoricalRun": [
+        "api/peer-protocol.md",
+        "build/verify.ps1",
+        "build/verify.sh",
+        "internal/cli/cli.go",
+        "internal/controller/controller.go",
+        "internal/daemon/daemon.go",
+        "internal/daemon/shutdown_test.go",
+        "internal/lifecycle/broker.go",
+        "internal/lifecycle/broker_test.go",
+        "internal/lifecycle/persistence_cgo_test.go",
+        "internal/store/store.go",
+        "README.md"
+      ],
+      "currentTaskExecution": false
+    },
+    {
+      "group": "native-foundation",
+      "resultPath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\evidence\\result.json",
+      "resultSHA256": "3f69fa84ba9e2abde17993e93fa6d6bf91687e29fa53aca36737500941d76282",
+      "archivePath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-native\\source.tar.gz",
+      "archiveSHA256": "35c6612e4e68415bacf54bbac843483af56d0c0b4e8729e26e8bd8c8b8b7040f",
+      "archiveInputHashesMatch": true,
+      "inputFiles": 73,
+      "changedSinceHistoricalRun": [
+        "api/peer-protocol.md",
+        "build/verify.ps1",
+        "build/verify.sh",
+        "internal/cli/cli.go",
+        "internal/lifecycle/broker.go",
+        "internal/lifecycle/process.go",
+        "internal/lifecycle/process_linux.go",
+        "README.md",
+        "tests/integration/process_lifecycle_linux_cgo_test.go"
+      ],
+      "currentTaskExecution": false
+    },
+    {
+      "group": "race-fuzz-foundation",
+      "resultPath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-race\\evidence\\result.json",
+      "resultSHA256": "67d725dfecc1cc779abbbbbe4787858a69a4f81346de7fa8296c0f12b01237de",
+      "archivePath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\integrated-race\\source.tar.gz",
+      "archiveSHA256": "32cca5f2df2fdd301bc23902698c650ab1e51006c30d96757f152290c26431b4",
+      "archiveInputHashesMatch": true,
+      "inputFiles": 73,
+      "changedSinceHistoricalRun": [
+        "api/peer-protocol.md",
+        "build/verify.ps1",
+        "build/verify.sh",
+        "internal/cli/cli.go",
+        "internal/lifecycle/broker.go",
+        "internal/lifecycle/process.go",
+        "internal/lifecycle/process_linux.go",
+        "README.md",
+        "tests/integration/process_lifecycle_linux_cgo_test.go"
+      ],
+      "currentTaskExecution": false
+    },
+    {
+      "group": "journal-reader",
+      "resultPath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-jr-green\\evidence\\result.json",
+      "resultSHA256": "ee94f967e0a9ec3351cffc46c03c1aef3af3fe658d6950be5f999ea8c7fde2fb",
+      "archivePath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-jr-green\\source.tar.gz",
+      "archiveSHA256": "9bdc858bc9ddb8b9f491aee4dfd2f2de8f3bbb31f52fe3172671b3362ac75e27",
+      "archiveInputHashesMatch": true,
+      "inputFiles": 83,
+      "changedSinceHistoricalRun": [
+        "build/verify.ps1",
+        "build/verify.sh",
+        "internal/cli/cli.go",
+        "internal/lifecycle/broker.go",
+        "internal/lifecycle/process.go",
+        "internal/lifecycle/process_linux.go",
+        "README.md"
+      ],
+      "currentTaskExecution": false
+    },
+    {
+      "group": "journal-restore",
+      "resultPath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-journal-read-green\\evidence\\result.json",
+      "resultSHA256": "43e41838b9503b8401e3a93e950ae2b278bf264f8ec0945173e42165fab4f7fd",
+      "archivePath": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\final-journal-read-green\\source.tar.gz",
+      "archiveSHA256": "5be061eede6ba891d910c832daf9d694fa318930b80621469da6b51a12e25367",
+      "archiveInputHashesMatch": true,
+      "inputFiles": 82,
+      "changedSinceHistoricalRun": [
+        "build/verify.ps1",
+        "build/verify.sh",
+        "internal/cli/cli.go",
+        "internal/lifecycle/broker.go",
+        "internal/lifecycle/process.go",
+        "internal/lifecycle/process_linux.go",
+        "internal/store/journal_read_linux_cgo.go",
+        "internal/store/journal_read_linux_cgo_test.go",
+        "README.md"
+      ],
+      "currentTaskExecution": false
+    }
+  ],
+  "latestInputMaps": [
+    {
+      "record": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/input.json",
+      "entries": 112,
+      "executableInputsMatch": true,
+      "documentationOnlyDifferences": [
+        "build/ci-contract.md",
+        "README.md"
+      ]
+    },
+    {
+      "record": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/input.json",
+      "entries": 114,
+      "executableInputsMatch": true,
+      "documentationOnlyDifferences": [
+        "build/ci-contract.md",
+        "README.md"
+      ]
+    },
+    {
+      "record": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-02/input.json",
+      "entries": 115,
+      "executableInputsMatch": true,
+      "documentationOnlyDifferences": [
+        "build/ci-contract.md",
+        "README.md"
+      ]
+    }
+  ],
+  "productionGoFilesMatched": 41,
+  "productionGoSHA256": {
+    "cmd/smartdnsctl/main.go": "40bda15da65b9c15a70c841b2a87c64cc4fe8064e38056b0b739d288b8f852f0",
+    "cmd/smartdnsd/main.go": "2bb31a99305cc885e486a3f9d2f9eb78180e7609e38c5892cdf7e25c64b9d3db",
+    "internal/cli/cli.go": "f0f242c263183389a205af64c7ad4dec538890782edeb133cf5129e13b75ccca",
+    "internal/cli/host.go": "ab70d86cf052dad6e9c5ecc9cd37338894737c5b295d8bae5cf9f78bca38e5c7",
+    "internal/cli/journal.go": "013a49f0d51074c829384b0fdf6c41b3fcfd77af3812af9223784c5d24ed10b6",
+    "internal/cli/status.go": "ba7406b6276cdc131a0463980a3cd067a42e35956425ca7f875eaf2ef8af6526",
+    "internal/config/config.go": "c7ee1b19e31342ed0c53e81740a2412baa272780344ad779d694e6f06651f3fb",
+    "internal/contract/contract.go": "8a3ce0a605aa2c5b76c49c3109d07968635f9fabc9428aec41ee49d38ec5f194",
+    "internal/contract/json.go": "83e576cbad8e5f9c7f4e4a900363955150a7f01ed54ab466ab738974a184a39b",
+    "internal/controller/controller.go": "8a8508edf3295fccc04fddf6c361f170aa6131f2a79cb06c36ac99db4bb8f9df",
+    "internal/daemon/daemon.go": "7a84f101019f018f0fe6d12f05168fff64350312bcdd59b5c780c3018be27eb4",
+    "internal/enrollment/doc.go": "e3f5a88ccefa55497beed1e0774c96511139df9a53195368067fad74ba4d7367",
+    "internal/enrollment/enrollment.go": "470189caa840d755dac05d46124348bc2e2de3eee76025439e09cbd16fe045bf",
+    "internal/identity/client.go": "2989a8d3aa5b4091460a83767ba6832f9a9c7da85070aa1ac3856d59f1cf7b6b",
+    "internal/identity/doc.go": "aaa9d9d34e9f55bde9ace3c3b71a416398566c3b5e2ffa57f6f1e73a44024340",
+    "internal/identity/identity.go": "ddd3c3d061da7f197148ae23b1f7450f20e9862bf37cfaaafd4535e39ff8a849",
+    "internal/identity/pki.go": "c665ccb6b1aa410846bd5814e42745d606d46395ec7c272083afaa6e78124199",
+    "internal/identity/tls.go": "f04b47ea16f522da210c55353dcfcfa4a883dd69804a2b6139b0a3c5f0d8c076",
+    "internal/lifecycle/artifact.go": "5245b973685ef29e1bb78bfdc7ae89680a28a5c7180d3c7ab67daff38aee6e92",
+    "internal/lifecycle/artifact_database_linux_cgo.go": "8222b13af63a49f1413693baa38af1e50b4b8220347d8eb3cf42324fd80dceb8",
+    "internal/lifecycle/artifact_database_linux_nocgo.go": "688fb69cc3f0b979a057fee4616a704a5c899397c4a0ef564c4d46d3558bb60a",
+    "internal/lifecycle/artifact_linux.go": "ea02f2117dc47da6f0d6f56121f4dd67fcc1da441e1436a9bfacc01789aba65b",
+    "internal/lifecycle/artifact_unsupported.go": "089e5536cb299e7bbbd89cf67804b3542717cb6c1e67f7d52a2fdabeb32df969",
+    "internal/lifecycle/broker.go": "e9e7fd9488561acf80fd8112ce7d1128998e818491216878753048276c301b34",
+    "internal/lifecycle/host.go": "5771b876ddf04d49fd07a5ac84e810e142c5417a7144d0a4ef52f70e75363218",
+    "internal/lifecycle/host_linux.go": "e732f4a3dda9d45c30e72e520db6142a46038a18aca6a3fc0ee02d0d07c497e1",
+    "internal/lifecycle/host_unsupported.go": "02bfb69383f628cf88a190e36a1c8fc1d414ebd620fadacdf153acbad1ad66e8",
+    "internal/lifecycle/process.go": "7147c376dec3148c3d3049b45d2576f5e5746b52c87b37f5abc421835f2cc1df",
+    "internal/lifecycle/process_linux.go": "b59b5086508b4c540a057d00baffd309a15e9b6def4bada1044d4523f2b6968a",
+    "internal/lifecycle/process_unsupported.go": "07727515e17ccdb928e8f4160e1c891f2694bd3895cc25cdbd64933071084d8d",
+    "internal/store/credentials.go": "a8c3982a724911a6147d8b7909c2c90fa16e337e03c7e1212757ef803b0d435a",
+    "internal/store/enrollment.go": "40a1e8e788105c16b7d9a80947a19824c832bb08b16a10b441d56f72c4bb5d3d",
+    "internal/store/journal.go": "fe0e649327977ecff75eed5b585409eb448720d020ab421209c61ae819582418",
+    "internal/store/journal_lock_linux.go": "7ffee111e3c4ad4587e38865620cf2e9337be48aca2d63ed1228920c42e47d36",
+    "internal/store/journal_lock_unsupported.go": "2c932f5807b22606a51b4d6a267c52a2f80eb5eabcb7c00b36a07a9675521e09",
+    "internal/store/journal_read.go": "0eefb752d031f0f1df35a99d534ec9c09348c3a3ae5f8f0493de0c2ad6a4e94a",
+    "internal/store/journal_read_linux_cgo.go": "060f6ce16aa3f56d4eb0aac5405399ab3f4f230190164197ae8517c5fba54657",
+    "internal/store/journal_read_unsupported.go": "f30fc1dc7637662753fbd00293556d1d52d724239a09a159fedf89f8c533c70c",
+    "internal/store/sqlite_cgo.go": "b11ec69950f875f7a6cbaa8d6ee5d9d43c00d6fb94fdc77c654999cc62515a91",
+    "internal/store/sqlite_nocgo.go": "9be66b7716184ea74f6a8a58466aa2c1dbaa91b8d916fe209dc9846149407757",
+    "internal/store/store.go": "8b5491e6aabb43e1a22a4c3dd6cef6cc69d14d41abe7c516d787d0eac9560c95"
+  },
+  "systemdReceiptLines": [
+    {
+      "line": 9,
+      "text": "    systemd_user_linux_cgo_test.go:298: SYSTEMD_EXIT_CONFIRMED owner_pid=251385 owner_started=79363879 receipt=/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919/.smartdns-systemd-exit.json bytes=67 sha256=709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a SERVICE_RESULT=success EXIT_CODE=exited EXIT_STATUS=0"
+    },
+    {
+      "line": 13,
+      "text": "    systemd_user_linux_cgo_test.go:323: SYSTEMD_EXIT_CONFIRMED owner_pid=251441 owner_started=79364047 receipt=/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919/.smartdns-systemd-exit.json bytes=67 sha256=709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a SERVICE_RESULT=success EXIT_CODE=exited EXIT_STATUS=0"
+    }
+  ],
+  "independentCleanup": {
+    "record": "smartdns/tests/evidence/p0a-gaps-20261213/independent-final-readback.json",
+    "stdoutSHA256": "5442b63f947de4a5c07d28c7a373aa225d0ad7c9dc7e1ea9180342832e9ba472",
+    "returncode": 0,
+    "scope": "Retained historical read-only observation, not a fresh host inventory"
+  },
+  "scope": "The old full suite was not executed on the present source snapshot. Retain unchanged areas and the later targeted correction/host evidence chain; overlapping test counts are not summed.",
+  "verifierCorrection": {
+    "id": "RECONCILE-TESTKEY-01",
+    "owner": "parent",
+    "severity": "Minor evidence verifier",
+    "repair_round": 1,
+    "rootCause": "Initial checker expected package-qualified keys for PID result whose schema uses unqualified test names",
+    "correction": "Compare exact test names after explicit schema normalization; parse systemd verbose format separately",
+    "status": "RESOLVED",
+    "stopCondition": "All raw digests/outcomes match; no historical file or result is rewritten"
+  },
+  "cleanupVerifierCorrection": {
+    "id": "RECONCILE-CLEANUP-01",
+    "owner": "parent",
+    "severity": "Minor evidence verifier",
+    "repair_round": 1,
+    "rootCause": "Cleanup metadata uses rc whereas Go command records use returncode",
+    "correction": "Read the actual rc schema and independently assert retained cleanup observations",
+    "status": "RESOLVED",
+    "stopCondition": "Metadata, log hashes and fixture absence agree; no SSH or repeated cleanup"
+  },
+  "countVerifierCorrection": {
+    "id": "RECONCILE-FUZZ-COUNT-01",
+    "owner": "parent",
+    "severity": "Minor evidence verifier",
+    "repair_round": 1,
+    "rootCause": "First count classifier stripped package names for Test names only, counting the FuzzDecodeJSON top-level outcome as a subtest",
+    "correction": "Strip package prefix explicitly for Test/Fuzz/Example/Benchmark outcomes",
+    "status": "RESOLVED",
+    "stopCondition": "Historical native-full counts remain 106 top / 350 sub, 2 explicit skipped guards; no changed raw result"
+  }
+}

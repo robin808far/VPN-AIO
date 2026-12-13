@@ -1,0 +1,16 @@
+{
+  "current": {
+    "mnt": "mnt:[4026532631]",
+    "net": "net:[4026532632]",
+    "pid": "pid:[4026531836]"
+  },
+  "initial": {
+    "mnt": "mnt:[4026531841]",
+    "net": "net:[4026531840]",
+    "pid": "pid:[4026531836]"
+  },
+  "priorBinariesReadOnly": true,
+  "privateNetwork": true,
+  "sharedPIDNamespaceForSystemdObservation": true,
+  "sourceReadOnly": true
+}

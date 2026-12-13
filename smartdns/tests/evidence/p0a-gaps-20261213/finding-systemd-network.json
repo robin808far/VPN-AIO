@@ -1,0 +1,12 @@
+{
+  "id": "SYSTEMD-NET-GUARD-01",
+  "severity": "Minor fixture",
+  "owner": "backend",
+  "status": "REPAIR_IN_PROGRESS",
+  "repair_round": 1,
+  "evidence": "systemd-native-01/evidence/systemd-native.log rc1 line52 before fixture or unit",
+  "rootCause": "Fresh private Linux network namespaces contain inert kernel fallback gre0/gretap0/erspan0 in addition to lo; all fallback DOWN and unaddressed",
+  "correction": "Require UP loopback; permit only exact known fallback names with DOWN+noaddrs, reject every other interface; preserve kernel/host state",
+  "verification": "Compile revised new harness, run ONLY TestSystemdTemporaryUserUnitHostLifecycle, then independent unit/process/path cleanup",
+  "stopCondition": "No broad rerun; after max2 failed corrections stop and report BLOCKED; first attempt created no unit"
+}

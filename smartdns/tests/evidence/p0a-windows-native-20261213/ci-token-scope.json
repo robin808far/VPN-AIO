@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "C:\\Program Files\\GitHub CLI\\gh.EXE",
+    "api",
+    "--method",
+    "GET",
+    "--include",
+    "user",
+    "--jq",
+    "{login}"
+  ],
+  "startedUTC": "2026-12-12T22:51:02.814206+00:00",
+  "finishedUTC": "2026-12-12T22:51:04.065505+00:00",
+  "returncode": 0,
+  "account": {
+    "login": "robin808far"
+  },
+  "allowlistedScopeHeaders": {
+    "x-accepted-oauth-scopes": "",
+    "x-oauth-scopes": "delete_repo, gist, read:org, repo, workflow"
+  },
+  "stderr": "",
+  "purpose": "Distinguish credential workflow scope from repository admin permission; read-only GET, no write probe",
+  "limits": "OAuth scope is declared capability; no workflow create/update/dispatch was attempted or authorized",
+  "rawHeadersRetained": false,
+  "sourceSHA256": "47f6e47ec035cda98dd61f50d15dc5e5998dcfcacafe606ef79d07498057d8ac"
+}

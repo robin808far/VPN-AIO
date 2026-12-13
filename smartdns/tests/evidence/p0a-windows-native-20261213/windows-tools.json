@@ -1,0 +1,73 @@
+{
+  "observedUTC": "2026-12-12T22:49:54.104387+00:00",
+  "host": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "python": "3.15.0 (tags/v3.15.0:d220409, Oct  9 2026, 11:55:56) [MSC v.1951 64 bit (AMD64)]",
+  "goVersion": "go version go1.27.4 windows/amd64",
+  "goEnv": {
+    "CC": "gcc",
+    "CGO_ENABLED": "0",
+    "CXX": "g++",
+    "GOARCH": "amd64",
+    "GOENV": "C:\\Users\\mef\\AppData\\Roaming\\go\\env",
+    "GOHOSTARCH": "amd64",
+    "GOHOSTOS": "windows",
+    "GOMOD": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\go.mod",
+    "GOOS": "windows",
+    "GOPATH": "C:\\Users\\mef\\go",
+    "GOROOT": "C:\\Program Files\\Go",
+    "GOWORK": "off"
+  },
+  "commandEnvironmentOverrides": {
+    "GOTOOLCHAIN": "local",
+    "GOWORK": "off",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOVCS": "*:off"
+  },
+  "systemEnvironmentChanged": false,
+  "compilerPATH": {
+    "gcc": null,
+    "clang": null,
+    "clang-cl": null,
+    "cl": null,
+    "zig": null,
+    "cc": null,
+    "x86_64-w64-mingw32-gcc": null
+  },
+  "compilerCandidates": {
+    "C:\\msys64\\mingw64\\bin\\gcc.exe": false,
+    "C:\\msys64\\ucrt64\\bin\\gcc.exe": false,
+    "C:\\msys64\\clang64\\bin\\clang.exe": false,
+    "C:\\mingw64\\bin\\gcc.exe": false,
+    "C:\\Program Files\\LLVM\\bin\\clang.exe": false,
+    "C:\\Program Files\\LLVM\\bin\\clang-cl.exe": false,
+    "C:\\ProgramData\\chocolatey\\bin\\gcc.exe": false,
+    "C:\\Users\\mef\\scoop\\apps\\gcc\\current\\bin\\gcc.exe": false,
+    "C:\\Users\\mef\\scoop\\apps\\llvm\\current\\bin\\clang.exe": false
+  },
+  "vsNativeCInstalls": [],
+  "scannerPATH": {
+    "govulncheck": null,
+    "semgrep": null,
+    "gitleaks": null,
+    "gosec": null,
+    "osv-scanner": null,
+    "trufflehog": null,
+    "trivy": null
+  },
+  "knownBins": {
+    "C:\\Users\\mef\\go\\bin": [],
+    "C:\\Users\\mef\\.local\\bin": [],
+    "C:\\Users\\mef\\.cargo\\bin": [],
+    "C:\\ProgramData\\chocolatey\\bin": [],
+    "C:\\Users\\mef\\scoop\\shims": []
+  },
+  "semgrepPythonModule": false,
+  "toolInstallation": false,
+  "searchLimit": "PATH and named existing compiler/tool locations; no exhaustive disk scan",
+  "sqliteDependency": "github.com/mattn/go-sqlite3 v1.14.42",
+  "sqliteNativeTests": "BLOCKED / NOT RUN: CGO0, configured CC=gcc not found; native C toolchain unavailable",
+  "nativeHostTests": "BLOCKED / NOT RUN: !linux selects unsupported Store lock/Host/Process/Artifact backends; private-file/ACL port absent",
+  "scannerExecution": "NOT RUN: no scanner found in bounded existing-tool inventory"
+}

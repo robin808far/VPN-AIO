@@ -1,0 +1,10 @@
+C:\Users\mef\AppData\Local\Temp\opencode\smartdns-p0a-portability-20261213\integrated-qa\windows\smartdnsctl.exe: go1.27.4
+	path	github.com/robin808far/VPN-AIO/smartdns/cmd/smartdnsctl
+	mod	github.com/robin808far/VPN-AIO/smartdns	(devel)	
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=windows
+	build	GOAMD64=v1

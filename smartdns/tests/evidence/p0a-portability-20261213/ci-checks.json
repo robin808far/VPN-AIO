@@ -1,0 +1,76 @@
+{
+  "checks": [
+    {
+      "name": "ci-admission-green",
+      "argv": [
+        "python",
+        "-B",
+        "smartdns/build/test_verify.py"
+      ],
+      "utc": "2026-12-12T20:52:21.300417+00:00",
+      "returncode": 0,
+      "expectedReturncode": 0,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "efcee739609c77669bf4c675dbba5d64086e88a5640b4bf3370944823b073446",
+      "scope": "Verifier admission/syntax only; no real product tests/builds"
+    },
+    {
+      "name": "ci-shell-syntax",
+      "argv": [
+        "C:\\Users\\mef\\AppData\\Local\\hermes\\git\\bin\\sh.EXE",
+        "-n",
+        "smartdns/build/verify.sh"
+      ],
+      "utc": "2026-12-12T20:52:21.364926+00:00",
+      "returncode": 0,
+      "expectedReturncode": 0,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "Verifier admission/syntax only; no real product tests/builds"
+    },
+    {
+      "name": "ci-real-powershell-guard",
+      "argv": [
+        "C:\\Users\\mef\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.EXE",
+        "-NoProfile",
+        "-File",
+        "smartdns/build/verify.ps1",
+        "-RequireNative"
+      ],
+      "utc": "2026-12-12T20:52:21.942973+00:00",
+      "returncode": 1,
+      "expectedReturncode": 1,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "3ffc5065522702f2bd987304416e8e83f0b6877cb2e4ae233b3b3acaa0f95be6",
+      "scope": "Verifier admission/syntax only; no real product tests/builds"
+    },
+    {
+      "name": "ci-real-shell-guard",
+      "argv": [
+        "C:\\Users\\mef\\AppData\\Local\\hermes\\git\\bin\\sh.EXE",
+        "smartdns/build/verify.sh",
+        "--require-native"
+      ],
+      "utc": "2026-12-12T20:52:22.428207+00:00",
+      "returncode": 3,
+      "expectedReturncode": 3,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "8177fdada9cef8d84e2e5c710348bf38c238ba30d90c4316c2a8e34d5462dfe7",
+      "scope": "Verifier admission/syntax only; no real product tests/builds"
+    }
+  ],
+  "finding": {
+    "id": "CI-NATIVE-01",
+    "severity": "Important",
+    "classification": "VALID",
+    "resolution": "RESOLVED",
+    "review": "Independent specification review ses_d93ed04abffeJfJq7RdXJ1iXlC confirms correction; code-quality review ses_d93eb8de3ffe84jj3Sf0Y8MbyF PASS; executed correction checks pass",
+    "owner": "parent",
+    "repair_round": 1,
+    "rootCause": "RequireNative checked CGO_ENABLED alone; synthetic cross-OS, cross-architecture, Windows and unsupported Linux arch could return0 after fake checks",
+    "red": "ci-admission-red.stderr; 8 failing subcases",
+    "correction": "Require matching Linux host/target amd64 or arm64 and CGO1 before any project test/vet/build",
+    "verification": "python -B smartdns/build/test_verify.py; actual non-CGO Windows admission",
+    "stopCondition": "all14 synthetic admission scenarios pass and both actual Windows gates reject before tests/build; max2 rounds"
+  }
+}

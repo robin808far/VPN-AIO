@@ -1,0 +1,44 @@
+{
+  "baseSHA": "25de975e063b863f33630cfc13dec20d307d0106",
+  "headSHA": "25de975e063b863f33630cfc13dec20d307d0106",
+  "boundary": "Uncommitted SmartDNS-only implementation. Reviewers received exact inline production changes and relevant existing behavior; execution evidence supplied by parent. They did not execute tests or independently verify raw logs. Temp reads were denied and permissions were not changed.",
+  "reviews": [
+    {
+      "agent": "architect",
+      "session": "ses_d941891e8ffeeVUEMw5UNoQMSQ",
+      "result": "Important gap identified: active receipt/version not bound to ProcessManager starts. Minimal explicit generation handoff accepted for private Linux fixture."
+    },
+    {
+      "agent": "tester",
+      "session": "ses_d9418b833ffex569WhXfDj0jyz",
+      "result": "Prior artifact/native/race/vet/build logs and source/archive hashes reconciled. Two new crash/persistence tests correctly marked unexecuted at intake; subsequently executed by parent."
+    },
+    {
+      "agent": "reviewer",
+      "session": "ses_d940f75beffebPbBWTJNjaXwyC",
+      "stages": {"specification": "PASS", "codeQuality": "PASS", "finalReadiness": "PASS for private Linux/amd64 fixture; overall P0-A PARTIAL"},
+      "findings": [],
+      "limits": "Bounded inline source and parent execution evidence. Full 606-line interruption test was not independently read; exact context wrapper and parent description were reviewed."
+    },
+    {
+      "agent": "security-auditor",
+      "session": "ses_d940a052dffesGv3Tduenl7J8V",
+      "result": "Static CLEAR for supplied artifact/process trust-boundary code; no actionable finding",
+      "scanners": "govulncheck, Semgrep and Gitleaks NOT PERFORMED / BLOCKED",
+      "limits": "No full-product, dependency-advisory or production approval. Final execution completed after auditor review; production source unchanged."
+    }
+  ],
+  "finding": {
+    "id": "AP-01",
+    "severity": "Important",
+    "classification": "VALID",
+    "resolution": "RESOLVED",
+    "owner": "parent",
+    "repair_round": 1,
+    "cause": "Executable hash checking did not require active matching artifact receipt or actual runtime version",
+    "red": "red-confirmed/artifact-start-guard-red.log: healthy control PASS and five negative subtests FAIL",
+    "correction": "Copied active receipt revalidated before every artifact-backed start/restart; runtime version checked during readiness; process/artifact mutation share lifetime scope lock",
+    "green": "green/artifact-process-green.log and final/artifact-process-race-final.log: two top-level and six subtests PASS, zero FAIL/SKIP",
+    "stopCondition": "No remaining Important/Critical finding; keep host lifecycle/platform/scanner/CI limitations separate"
+  }
+}

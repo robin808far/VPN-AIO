@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "scp",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "-r",
+    "ubuntutest1:/tmp/smartdns-p0a-gaps-20261213-2155/systemd-native-02",
+    "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-gaps-20261213\\systemd-native-02\\evidence"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T22:25:33.102158+00:00",
+  "finishedUTC": "2026-12-12T22:25:33.514319+00:00",
+  "rc": 0,
+  "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

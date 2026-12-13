@@ -1,0 +1,12 @@
+{
+  "finding": "MANIFEST-BASE-01",
+  "severity": "Minor evidence verifier",
+  "owner": "parent",
+  "repair_round": 1,
+  "evidence": "Initial check treated four docs/smartdns/SHA256SUMS relative paths as worktree-root paths; zero actual hash mismatches",
+  "rootCause": "Historical design manifest base differs from newer full/delta manifests",
+  "correction": "Resolve only original design manifest relative to its directory",
+  "verification": "All layered paths exist, hash-match and cover 580 baseline files including manifests",
+  "status": "RESOLVED",
+  "stopCondition": "Do not rewrite historical manifest or any evidence to fit the checker"
+}

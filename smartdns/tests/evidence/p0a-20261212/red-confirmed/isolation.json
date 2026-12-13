@@ -1,0 +1,102 @@
+{
+  "dependenciesReadOnly": true,
+  "interfaces": [
+    {
+      "addr_info": [
+        {
+          "family": "inet",
+          "label": "lo",
+          "local": "127.0.0.1",
+          "preferred_life_time": 4294967295,
+          "prefixlen": 8,
+          "scope": "host",
+          "valid_life_time": 4294967295
+        },
+        {
+          "family": "inet6",
+          "local": "::1",
+          "preferred_life_time": 4294967295,
+          "prefixlen": 128,
+          "scope": "host",
+          "valid_life_time": 4294967295
+        }
+      ],
+      "address": "00:00:00:00:00:00",
+      "broadcast": "00:00:00:00:00:00",
+      "flags": [
+        "LOOPBACK",
+        "UP",
+        "LOWER_UP"
+      ],
+      "group": "default",
+      "ifindex": 1,
+      "ifname": "lo",
+      "link_type": "loopback",
+      "mtu": 65536,
+      "operstate": "UNKNOWN",
+      "qdisc": "noqueue",
+      "txqlen": 1000
+    },
+    {
+      "addr_info": [],
+      "address": "0.0.0.0",
+      "broadcast": "0.0.0.0",
+      "flags": [
+        "NOARP"
+      ],
+      "group": "default",
+      "ifindex": 2,
+      "ifname": "gre0",
+      "link": null,
+      "link_type": "gre",
+      "mtu": 1476,
+      "operstate": "DOWN",
+      "qdisc": "noop",
+      "txqlen": 1000
+    },
+    {
+      "addr_info": [],
+      "address": "00:00:00:00:00:00",
+      "broadcast": "ff:ff:ff:ff:ff:ff",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST"
+      ],
+      "group": "default",
+      "ifindex": 3,
+      "ifname": "gretap0",
+      "link": null,
+      "link_type": "ether",
+      "mtu": 1462,
+      "operstate": "DOWN",
+      "qdisc": "noop",
+      "txqlen": 1000
+    },
+    {
+      "addr_info": [],
+      "address": "00:00:00:00:00:00",
+      "broadcast": "ff:ff:ff:ff:ff:ff",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST"
+      ],
+      "group": "default",
+      "ifindex": 4,
+      "ifname": "erspan0",
+      "link": null,
+      "link_type": "ether",
+      "mtu": 1450,
+      "operstate": "DOWN",
+      "qdisc": "noop",
+      "txqlen": 1000
+    }
+  ],
+  "namespaces": {
+    "mnt": "mnt:[4026532631]",
+    "net": "net:[4026532633]",
+    "pid": "pid:[4026532632]"
+  },
+  "pid": 1,
+  "sourceReadOnly": true,
+  "toolsReadOnly": true
+}

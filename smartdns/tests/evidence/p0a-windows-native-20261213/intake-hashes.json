@@ -1,0 +1,12 @@
+{
+  "snapshotSHA256": "8049a7111d1ccf54269fa19aa9f03d18aeaafa25eee810706b6236554094cdb1",
+  "protectedFiles": 1530,
+  "gitlinks": [
+    "160000 e0a162b8eb10634e297afecedfc569308c490014 0\tthird_party/Xray-core",
+    "160000 1e6549df23136a676ef8ec36ef0f1d9af2a1083d 0\tthird_party/telemt"
+  ],
+  "previousSmartDNSFiles": 532,
+  "allPriorEntriesMatched": true,
+  "unlistedFilesAtIntake": [],
+  "trackedFileCount": 998
+}

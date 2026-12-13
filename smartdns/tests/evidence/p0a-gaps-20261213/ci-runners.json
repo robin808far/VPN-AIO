@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "gh",
+    "api",
+    "--method",
+    "GET",
+    "repos/robin808far/VPN-AIO/actions/runners",
+    "--jq",
+    "{total_count,runners:[.runners[]|{id,name,os,status,busy,labels:[.labels[].name]}]}"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T21:55:43.571330+00:00",
+  "finishedUTC": "2026-12-12T21:55:44.955297+00:00",
+  "rc": 0,
+  "stdoutSHA256": "7a4b58461012c781d3b71d5cba1875eedd2105935140da61c6f5f241c533c21b",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

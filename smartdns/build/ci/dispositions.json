@@ -1,0 +1,852 @@
+{
+  "policy": "No exclusions. Only exact original rule ID, path, start/end line and complete file SHA256 independently reviewed false positives. New or changed hits block. Original95 findings reviewed; anchored rule self-match removed.",
+  "reviewSession": "ses_d9336a73bffeLg89YWWj6HMqqK",
+  "semgrep": [
+    {
+      "reviewID": "S002",
+      "path": "smartdns/build/ci/native.py",
+      "line": 20,
+      "endLine": 20,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "4fb72aaebab467296f44d02960e17bd3270f90856277ff551bf1136c35e12aed",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S003",
+      "path": "smartdns/build/ci/native.py",
+      "line": 60,
+      "endLine": 60,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "4fb72aaebab467296f44d02960e17bd3270f90856277ff551bf1136c35e12aed",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S004",
+      "path": "smartdns/build/ci/scan.py",
+      "line": 20,
+      "endLine": 20,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "bfaa38354f93874aca4bcd13aea03dd41f5d40a23774b7b8a5aa7b5c671cc75b",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S005",
+      "path": "smartdns/build/ci/scan.py",
+      "line": 84,
+      "endLine": 84,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "bfaa38354f93874aca4bcd13aea03dd41f5d40a23774b7b8a5aa7b5c671cc75b",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S006",
+      "path": "smartdns/build/ci/scan.py",
+      "line": 165,
+      "endLine": 165,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "bfaa38354f93874aca4bcd13aea03dd41f5d40a23774b7b8a5aa7b5c671cc75b",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S007",
+      "path": "smartdns/build/ci/tools.py",
+      "line": 20,
+      "endLine": 20,
+      "rule": "dynamic-urllib-use-detected",
+      "fileSHA256": "723731e1ac52b459e33d2fba0e76d3ad022d0af6858f19f0e177712d27a475ad",
+      "reason": "HTTPS download originates from reviewed fixed tool pins or strict official Go advisory endpoint; expected artifact SHA256 or advisory JSON validation occurs before use. No product-controlled URL or file scheme. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S008",
+      "path": "smartdns/build/ci/tools.py",
+      "line": 37,
+      "endLine": 37,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "723731e1ac52b459e33d2fba0e76d3ad022d0af6858f19f0e177712d27a475ad",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S009",
+      "path": "smartdns/build/ci/vulndb.py",
+      "line": 23,
+      "endLine": 23,
+      "rule": "dynamic-urllib-use-detected",
+      "fileSHA256": "e7c2fb914e693f0c38ed976fcbc8431589f5bf3ba812f7614e0937bf4f140e49",
+      "reason": "HTTPS download originates from reviewed fixed tool pins or strict official Go advisory endpoint; expected artifact SHA256 or advisory JSON validation occurs before use. No product-controlled URL or file scheme. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S010",
+      "path": "smartdns/build/test_verify.py",
+      "line": 76,
+      "endLine": 76,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "728340043eb00bb2be6e6fed1f57b0280f2e85a2679fbe10bc7af5230d6b4608",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S011",
+      "path": "smartdns/internal/cli/status_test.go",
+      "line": 369,
+      "endLine": 369,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0",
+      "reason": "Deliberate0700 directory supplied instead of private key; test asserts rejection before HTTP."
+    },
+    {
+      "reviewID": "S012",
+      "path": "smartdns/internal/cli/status_test.go",
+      "line": 386,
+      "endLine": 386,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0",
+      "reason": "Deliberate0644 fixture key; test asserts rejection before HTTP."
+    },
+    {
+      "reviewID": "S013",
+      "path": "smartdns/internal/cli/status_test.go",
+      "line": 484,
+      "endLine": 484,
+      "rule": "no-io-writestring-to-responsewriter",
+      "fileSHA256": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0",
+      "reason": "httptest fixture sends deliberately malformed responses to the validating CLI. No browser HTML output or attacker-reachable rendering. Reviewed S013."
+    },
+    {
+      "reviewID": "S014",
+      "path": "smartdns/internal/cli/status_test.go",
+      "line": 507,
+      "endLine": 507,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S015",
+      "path": "smartdns/internal/identity/identity_test.go",
+      "line": 365,
+      "endLine": 371,
+      "rule": "missing-ssl-minversion",
+      "fileSHA256": "e95b7d1b94d871c56c5f9272d9142e517fd507175efadf60dd50a91cedb8f4d3",
+      "reason": "Negative-control TLS1.2 client on net.Pipe; real ServerTLS requires TLS1.3 and test asserts rejection. Reviewed S015."
+    },
+    {
+      "reviewID": "S016",
+      "path": "smartdns/internal/lifecycle/artifact_crash_linux_cgo_test.go",
+      "line": 109,
+      "endLine": 109,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "f3366ea13744ea986f9f4d5655706fcf03c261cc4aa410bb566983df5b346f42",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S017",
+      "path": "smartdns/internal/lifecycle/artifact_interruption_linux_cgo_test.go",
+      "line": 282,
+      "endLine": 282,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "783b987ea2f183bc3e74a55a614b84c804c4505e663179e3f527811e52ebfee9",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S018",
+      "path": "smartdns/internal/lifecycle/artifact_interruption_linux_cgo_test.go",
+      "line": 507,
+      "endLine": 507,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "783b987ea2f183bc3e74a55a614b84c804c4505e663179e3f527811e52ebfee9",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S019",
+      "path": "smartdns/internal/lifecycle/artifact_linux_test.go",
+      "line": 21,
+      "endLine": 21,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S020",
+      "path": "smartdns/internal/lifecycle/artifact_linux_test.go",
+      "line": 25,
+      "endLine": 25,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S021",
+      "path": "smartdns/internal/lifecycle/artifact_linux_test.go",
+      "line": 189,
+      "endLine": 189,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b",
+      "reason": "Fixture executable temporarily owner-writable to mutate its bytes; test asserts tampering rejected."
+    },
+    {
+      "reviewID": "S022",
+      "path": "smartdns/internal/lifecycle/artifact_linux_test.go",
+      "line": 234,
+      "endLine": 234,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b",
+      "reason": "Deliberate0755 public scope fixture; construction must reject it."
+    },
+    {
+      "reviewID": "S023",
+      "path": "smartdns/internal/lifecycle/artifact_persistence_linux_cgo_test.go",
+      "line": 244,
+      "endLine": 244,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "c935d5c9757185eedcb2ff1ca024a441362be5f1ff06d4f5310d3f6234d87d85",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S024",
+      "path": "smartdns/internal/lifecycle/host_linux_cgo_test.go",
+      "line": 38,
+      "endLine": 38,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "3ff3f4adb9d0725aaea071730a9a78c05e93a4c9954dae88ec55da7fcc4a5c77",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S025",
+      "path": "smartdns/internal/lifecycle/host_observation_linux_cgo_test.go",
+      "line": 157,
+      "endLine": 157,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "789454feefbc3283cdafb8a12276ed6451461473e0e0f38b27ca3f9459f48864",
+      "reason": "Deliberate0666 private fixture socket; CallHost must reject it."
+    },
+    {
+      "reviewID": "S026",
+      "path": "smartdns/internal/lifecycle/process_linux.go",
+      "line": 575,
+      "endLine": 575,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "b59b5086508b4c540a057d00baffd309a15e9b6def4bada1044d4523f2b6968a",
+      "reason": "openExecutable verifies O_NOFOLLOW inode, owner/mode and exact SHA256; cmd.Path fixed /proc/self/fd/3 and ExtraFiles[0] retains this inode. Fixed --config argv, private bootstrap, no shell and child env LANG=C. Original production false positive independently reviewed."
+    },
+    {
+      "reviewID": "S027",
+      "path": "smartdns/internal/lifecycle/process_linux_test.go",
+      "line": 31,
+      "endLine": 31,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S028",
+      "path": "smartdns/internal/lifecycle/process_linux_test.go",
+      "line": 69,
+      "endLine": 69,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S029",
+      "path": "smartdns/internal/lifecycle/process_linux_test.go",
+      "line": 142,
+      "endLine": 142,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb",
+      "reason": "Deliberately public process scope; construction must reject it."
+    },
+    {
+      "reviewID": "S030",
+      "path": "smartdns/internal/lifecycle/process_linux_test.go",
+      "line": 160,
+      "endLine": 160,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb",
+      "reason": "Deliberately shared key file; construction must reject it."
+    },
+    {
+      "reviewID": "S031",
+      "path": "smartdns/internal/store/journal_cgo_test.go",
+      "line": 84,
+      "endLine": 84,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "dad95f344ad62d38d25d2c11be0f33e6fae4cec3ee03295052598da77bb90dbe",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S032",
+      "path": "smartdns/internal/store/journal_cgo_test.go",
+      "line": 166,
+      "endLine": 166,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "dad95f344ad62d38d25d2c11be0f33e6fae4cec3ee03295052598da77bb90dbe",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S033",
+      "path": "smartdns/internal/store/journal_read_bounds_linux_cgo_test.go",
+      "line": 49,
+      "endLine": 49,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "15222b4e1b80b1513783dface24dc8a9dea0675eb0ebdac85ad06fbf1a58cd2e",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S034",
+      "path": "smartdns/internal/store/store.go",
+      "line": 81,
+      "endLine": 81,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "8b5491e6aabb43e1a22a4c3dd6cef6cc69d14d41abe7c516d787d0eac9560c95",
+      "reason": "0700 required for private directory traversal; group/other bits rejected. File-only0600 cannot traverse a directory. Original production false positive independently reviewed."
+    },
+    {
+      "reviewID": "S035",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/native-new.py",
+      "line": 64,
+      "endLine": 64,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S036",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/native-new.py",
+      "line": 89,
+      "endLine": 90,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S037",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/pid-native-01/native-new.py",
+      "line": 128,
+      "endLine": 128,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S038",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/independent-final-readback.py",
+      "line": 25,
+      "endLine": 25,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "e24584916c31b8aff1af378f228930c5155fd89659053b5729bb4201cd1ffc35",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S039",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/run-new.py",
+      "line": 56,
+      "endLine": 56,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "972196c3ed7b281de01d30c479414658a439b226a6dfac96bc1dc0e9f975776c",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S040",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/systemd-runner.py",
+      "line": 26,
+      "endLine": 26,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "dc17c00b8a605a889843a68111ce1cb9ea4c11357324848414a7871007d3e66d",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S041",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/systemd-runner.py",
+      "line": 61,
+      "endLine": 61,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "dc17c00b8a605a889843a68111ce1cb9ea4c11357324848414a7871007d3e66d",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S042",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/final/systemd-runner.py",
+      "line": 79,
+      "endLine": 79,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "dc17c00b8a605a889843a68111ce1cb9ea4c11357324848414a7871007d3e66d",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S043",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/native-new.py",
+      "line": 64,
+      "endLine": 64,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S044",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/native-new.py",
+      "line": 89,
+      "endLine": 90,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S045",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/native-new.py",
+      "line": 128,
+      "endLine": 128,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S046",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/run-new.py",
+      "line": 56,
+      "endLine": 56,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "a676c26d2afbd3c5da2086527a36dd2ac3528bf2a562b79424b2f3f609ccceb2",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S047",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/systemd-runner.py",
+      "line": 26,
+      "endLine": 26,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "5e9488ccd75949ca6f21055192857703bcb8e2bd3aac7ba96baee6971da041aa",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S048",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/systemd-runner.py",
+      "line": 61,
+      "endLine": 61,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "5e9488ccd75949ca6f21055192857703bcb8e2bd3aac7ba96baee6971da041aa",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S049",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/runner/systemd-runner.py",
+      "line": 78,
+      "endLine": 78,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "5e9488ccd75949ca6f21055192857703bcb8e2bd3aac7ba96baee6971da041aa",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S050",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-01/native-new.py",
+      "line": 64,
+      "endLine": 64,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S051",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-01/native-new.py",
+      "line": 89,
+      "endLine": 90,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S052",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-01/native-new.py",
+      "line": 128,
+      "endLine": 128,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S053",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-02/native-new.py",
+      "line": 64,
+      "endLine": 64,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S054",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-02/native-new.py",
+      "line": 89,
+      "endLine": 90,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S055",
+      "path": "smartdns/tests/evidence/p0a-gaps-20261213/systemd-compile-02/native-new.py",
+      "line": 128,
+      "endLine": 128,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "f6ce2821eb2202998375e8e53b32b6342878a89df51bd43fca06014ad3e9c954",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S056",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-adapter-red-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S057",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-adapter-red-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S058",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-behavior-red-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S059",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-behavior-red-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S060",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-conflict-red-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S061",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-conflict-red-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S062",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S063",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-final-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S064",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-green-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S065",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-green-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S066",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-input-green-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S067",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-input-green-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S068",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-input-red-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S069",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-input-red-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S070",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-observation-green-20261213/native.py",
+      "line": 96,
+      "endLine": 96,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S071",
+      "path": "smartdns/tests/evidence/p0a-host-20261213/host-observation-green-20261213/native.py",
+      "line": 123,
+      "endLine": 124,
+      "rule": "dangerous-subprocess-use-audit",
+      "fileSHA256": "34496a67162077d4dc6792ca42697a2e1458c5b92a65466c2381c8f04cf64f26",
+      "reason": "CI/qualification helper uses fixed operator-owned executables and argv arrays without shell; inputs are checked-in runner data, not remote product requests. Historical evidence helpers are not executed by current CI. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S072",
+      "path": "smartdns/tests/integration/artifact_lifecycle_linux_cgo_test.go",
+      "line": 32,
+      "endLine": 32,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "4329602f3f1e24b905962f3bf4ef9522a3c9adb60f5061f657353bfeeb779e79",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S073",
+      "path": "smartdns/tests/integration/artifact_start_guard_linux_cgo_test.go",
+      "line": 47,
+      "endLine": 47,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "4747ab5da0d5b7d3047b3e907229be67efc68f6be8d15761c10bfe355879b28e",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S074",
+      "path": "smartdns/tests/integration/host_lifecycle_linux_cgo_test.go",
+      "line": 37,
+      "endLine": 37,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "bbcc71dac69ba52ab24bed774186d996d9cdd4040ddc1c2f4d6c7630672f6512",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S075",
+      "path": "smartdns/tests/integration/host_lifecycle_linux_cgo_test.go",
+      "line": 103,
+      "endLine": 103,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "bbcc71dac69ba52ab24bed774186d996d9cdd4040ddc1c2f4d6c7630672f6512",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S076",
+      "path": "smartdns/tests/integration/host_lifecycle_linux_cgo_test.go",
+      "line": 215,
+      "endLine": 215,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "bbcc71dac69ba52ab24bed774186d996d9cdd4040ddc1c2f4d6c7630672f6512",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S077",
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 49,
+      "endLine": 49,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S078",
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 71,
+      "endLine": 71,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S079",
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 82,
+      "endLine": 82,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S080",
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 129,
+      "endLine": 129,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S081",
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 170,
+      "endLine": 170,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S082",
+      "path": "smartdns/tests/integration/host_signals_linux_cgo_test.go",
+      "line": 413,
+      "endLine": 413,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S083",
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 73,
+      "endLine": 73,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S084",
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 111,
+      "endLine": 111,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S085",
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 279,
+      "endLine": 279,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S086",
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 285,
+      "endLine": 285,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S087",
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 291,
+      "endLine": 291,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S088",
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 303,
+      "endLine": 303,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S089",
+      "path": "smartdns/tests/integration/process_lifecycle_linux_cgo_test.go",
+      "line": 595,
+      "endLine": 595,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "d6a2a06ac21bcefd6fcfd05e75eb6443839dfbca4bd1acf156af12060041a21b",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S090",
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 228,
+      "endLine": 228,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S091",
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 234,
+      "endLine": 234,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S092",
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 242,
+      "endLine": 242,
+      "rule": "incorrect-default-permission",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f",
+      "reason": "Owner-only0700 fixture directory/executable, or deliberately unsafe permission negative test whose admission must fail. This exact site was individually reviewed; it is not a production shared-secret permission. Reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S093",
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 254,
+      "endLine": 254,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S094",
+      "path": "smartdns/tests/integration/process_owner_crash_linux_cgo_test.go",
+      "line": 307,
+      "endLine": 307,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "d03c28f8796d3ab45a5a917a044b93cd5333ab8c631767cfbb91c58dceef172f",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    },
+    {
+      "reviewID": "S095",
+      "path": "smartdns/tests/integration/systemd_user_linux_cgo_test.go",
+      "line": 335,
+      "endLine": 335,
+      "rule": "dangerous-exec-command",
+      "fileSHA256": "a6911794d708f457c20b05d4566f409b84199d6ed4be70ec5589a254bdd40473",
+      "reason": "Fixture-only fixed test executable or locally built pinned daemon/Go toolchain; argv is an array with no shell, private temporary inputs and bounded execution. No product/API input controls the executable. Individually reviewed by security-auditor ses_d9336a73bffeLg89YWWj6HMqqK."
+    }
+  ]
+}

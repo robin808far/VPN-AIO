@@ -1,0 +1,128 @@
+{
+  "utc": "2026-12-12T20:49:33.839024+00:00",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "goEnv": {
+    "CC": "gcc",
+    "CGO_ENABLED": "0",
+    "GOARCH": "amd64",
+    "GOHOSTARCH": "amd64",
+    "GOHOSTOS": "windows",
+    "GOMODCACHE": "C:\\Users\\mef\\go\\pkg\\mod",
+    "GOOS": "windows",
+    "GOROOT": "C:\\Program Files\\Go"
+  },
+  "tools": {
+    "go": "C:\\Program Files\\Go\\bin\\go.EXE",
+    "gcc": null,
+    "clang": null,
+    "cc": null,
+    "cl": null,
+    "zig": null,
+    "govulncheck": null,
+    "semgrep": null,
+    "gitleaks": null,
+    "wsl": "C:\\WINDOWS\\system32\\wsl.EXE",
+    "docker": null,
+    "podman": null,
+    "qemu-system-aarch64": null,
+    "qemu-aarch64": null
+  },
+  "checkedLocations": {
+    "C:/msys64/ucrt64/bin/gcc.exe": false,
+    "C:/msys64/mingw64/bin/gcc.exe": false,
+    "C:/mingw64/bin/gcc.exe": false,
+    "C:/Program Files/LLVM/bin/clang.exe": false,
+    "C:/Program Files/Git/mingw64/bin/gcc.exe": false,
+    "C:/Program Files/Microsoft Visual Studio/Installer/vswhere.exe": false,
+    "C:/Users/mef/scoop/apps/gcc/current/bin/gcc.exe": false,
+    "C:/Users/mef/scoop/apps/llvm/current/bin/clang.exe": false,
+    "C:\\Users\\mef\\go\\bin\\govulncheck.exe": false,
+    "C:\\Users\\mef\\go\\bin\\semgrep.exe": false,
+    "C:\\Users\\mef\\go\\bin\\gitleaks.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Programs\\Python\\govulncheck.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Programs\\Python\\semgrep.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Programs\\Python\\gitleaks.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Python\\pythoncore-3.15-64\\Scripts\\govulncheck.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Python\\pythoncore-3.15-64\\Scripts\\semgrep.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Python\\pythoncore-3.15-64\\Scripts\\gitleaks.exe": false
+  },
+  "commands": [
+    {
+      "name": "go-version",
+      "argv": [
+        "go",
+        "version"
+      ],
+      "returncode": 0,
+      "stdoutSHA256": "bd74e61f96314b4c2e72e63319395345bc2817752bbdd3fc177a9edb2eb2ba14",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "go-env",
+      "argv": [
+        "go",
+        "env",
+        "-json",
+        "GOOS",
+        "GOARCH",
+        "GOHOSTOS",
+        "GOHOSTARCH",
+        "CGO_ENABLED",
+        "CC",
+        "GOROOT",
+        "GOMODCACHE"
+      ],
+      "returncode": 0,
+      "stdoutSHA256": "1eea1875367a5d9e61ba3d5cff055c1d77c25fe7982b703b35e26ff07dcdf5fb",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "wsl-list",
+      "argv": [
+        "wsl",
+        "--list",
+        "--quiet"
+      ],
+      "returncode": 0,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "windowsNative": {
+    "status": "PARTIAL",
+    "runtime": "NOT RUN: no compatible C compiler detected; CGO_ENABLED=0",
+    "sourceBlockers": [
+      "smartdns/internal/store/journal_lock_unsupported.go: lockState returns ErrUnsupportedPlatform on !linux",
+      "smartdns/internal/lifecycle/process_unsupported.go: no Windows backend",
+      "smartdns/internal/lifecycle/artifact_unsupported.go: no Windows backend",
+      "smartdns/internal/store/store.go and sqlite_cgo.go use Unix permission modes; Windows ACL and sharing/durability semantics require a verified port"
+    ],
+    "sqlite": "NOT RUN",
+    "lifecycle": "NOT RUN",
+    "crashCleanup": "NOT RUN"
+  },
+  "linuxARM64": {
+    "status": "BLOCKED",
+    "reason": "Local host is Windows/amd64; no installed WSL distribution or local ARM64 runtime; prior authorized native SmartDNS runner evidence is Linux/x86_64, not ARM64. No authorized native ARM64 runner is configured for this task. No cross-build repeated.",
+    "priorNativeEvidence": "p0a-20261212/runtime-inventory.stdout"
+  },
+  "scanners": {
+    "govulncheck": {
+      "status": "BLOCKED",
+      "execution": "NOT PERFORMED",
+      "reason": "Not found in local PATH/checked locations; prior native scanner inventory is preserved, not rerun."
+    },
+    "semgrep": {
+      "status": "BLOCKED",
+      "execution": "NOT PERFORMED",
+      "reason": "Not found in local PATH/checked locations; prior native scanner inventory is preserved, not rerun."
+    },
+    "gitleaks": {
+      "status": "BLOCKED",
+      "execution": "NOT PERFORMED",
+      "reason": "Not found in local PATH/checked locations; prior native scanner inventory is preserved, not rerun."
+    }
+  },
+  "scope": "No installations, remote connections, production actions or existing test reruns."
+}

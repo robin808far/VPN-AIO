@@ -1,0 +1,74 @@
+{
+  "processes": [
+    {
+      "argv": [
+        "timeout",
+        "-k",
+        "10s",
+        "140s",
+        "python3",
+        "-B",
+        "/tmp/smartdns-p0a-gaps-20261213-2155/systemd-runner.py",
+        "launch",
+        "systemd-native-02",
+        ""
+      ],
+      "pid": 251363
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "/tmp/smartdns-p0a-gaps-20261213-2155/systemd-runner.py",
+        "launch",
+        "systemd-native-02",
+        ""
+      ],
+      "pid": 251364
+    },
+    {
+      "argv": [
+        "unshare",
+        "--mount",
+        "--net",
+        "--fork",
+        "python3",
+        "-B",
+        "/tmp/smartdns-p0a-gaps-20261213-2155/systemd-runner.py",
+        "run",
+        "systemd-native-02",
+        "{\"pid\": \"pid:[4026531836]\", \"mnt\": \"mnt:[4026531841]\", \"net\": \"net:[4026531840]\"}",
+        ""
+      ],
+      "pid": 251365
+    }
+  ],
+  "runtimeFiles": [],
+  "unitFiles": {
+    "argv": [
+      "systemctl",
+      "--user",
+      "list-unit-files",
+      "--no-legend",
+      "smartdns-p0a-*"
+    ],
+    "rc": 1,
+    "stderr": "",
+    "stdout": ""
+  },
+  "units": {
+    "argv": [
+      "systemctl",
+      "--user",
+      "list-units",
+      "--all",
+      "--no-legend",
+      "--plain",
+      "smartdns-p0a-*"
+    ],
+    "rc": 0,
+    "stderr": "",
+    "stdout": ""
+  },
+  "utc": "2026-12-12T22:25:29Z"
+}

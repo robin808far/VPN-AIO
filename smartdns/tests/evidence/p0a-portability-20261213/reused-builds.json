@@ -1,0 +1,43 @@
+{
+  "previousResult": "../p0a-20261212/windows/result.json",
+  "checks": {
+    "windows/smartdnsctl.exe": {
+      "exists": true,
+      "expected": {
+        "bytes": 6119936,
+        "sha256": "434afc5a1de708d34191abfadd39b128e6590d3d7e3b509c58908947aa9b2303"
+      },
+      "sha256": "434afc5a1de708d34191abfadd39b128e6590d3d7e3b509c58908947aa9b2303",
+      "bytes": 6119936
+    },
+    "windows/smartdnsd.exe": {
+      "exists": true,
+      "expected": {
+        "bytes": 7228928,
+        "sha256": "e307370b7dde00eb66ec06295a0b6df186d60ca41d011eafef64ffa8b44e355e"
+      },
+      "sha256": "e307370b7dde00eb66ec06295a0b6df186d60ca41d011eafef64ffa8b44e355e",
+      "bytes": 7228928
+    },
+    "linux-arm64/smartdnsctl": {
+      "exists": true,
+      "expected": {
+        "bytes": 5570812,
+        "sha256": "7c2238442b707f520f2b17eb0e62aa020b84e2385512e4e81b2cc168840a18fc"
+      },
+      "sha256": "7c2238442b707f520f2b17eb0e62aa020b84e2385512e4e81b2cc168840a18fc",
+      "bytes": 5570812
+    },
+    "linux-arm64/smartdnsd": {
+      "exists": true,
+      "expected": {
+        "bytes": 6663165,
+        "sha256": "25fdef2ae1afbb7c9fd4861baf3e960d7b0efa52cc9b0e4fd15daea77cd32104"
+      },
+      "sha256": "25fdef2ae1afbb7c9fd4861baf3e960d7b0efa52cc9b0e4fd15daea77cd32104",
+      "bytes": 6663165
+    }
+  },
+  "newBuildAtIntake": "NOT RUN at this historical inventory point: existing four binary hashes checked before status CLI source was added",
+  "currentDeltaBuild": "integrated-qa/result.json records the later fresh Windows/amd64 CGO0 build; the four binaries above remain historical and do not contain the new status command"
+}

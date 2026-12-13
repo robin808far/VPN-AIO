@@ -1,0 +1,7 @@
+[31;1mException: [0mC:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\verify.ps1:16
+[36;1mLine |[0m
+[36;1m[36;1m  16 | [0m             [36;1mthrow 'BLOCKED: native acceptance requires Linux/amd64 or[0m ?
+[36;1m     | [31;1m             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[36;1m[31;1m[31;1m[36;1m     | [31;1mBLOCKED: native acceptance requires Linux/amd64 or Linux/arm64 on the matching host, CGO_ENABLED=1 and a C[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m     | [31;1mcompiler. Cross-build and Windows are not native lifecycle acceptance.[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m[31;1m[0m

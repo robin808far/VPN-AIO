@@ -1,0 +1,29 @@
+{
+  "overall": "PARTIAL",
+  "startingManifestSHA256": "993223d190a5372243b4584ec6fb6ef23e335aedc9765b38d0ba882878932500",
+  "matrix": [
+    {"area": "Linux/amd64", "status": "PASS_RETAINED", "evidence": "../p0a-20261212/verification.json; preserved-evidence.json", "limit": "Prior private native fixture only; new status CLI has no new Linux native runtime claim"},
+    {"area": "Windows/amd64", "status": "PARTIAL", "evidence": "status/verification.json; integrated-qa/result.json; environment.json", "limit": "Portable real TLS tests/build and actual binary guards only; native SQLite/lifecycle/crash NOT RUN: no compiler and Windows platform backends/ACL port absent"},
+    {"area": "Linux/arm64", "status": "BLOCKED", "evidence": "environment.json; reused-builds.json", "limit": "No authorized available native ARM64 runtime; old cross-build is historical compilation only"},
+    {"area": "Artifact lifecycle", "status": "PASS_RETAINED", "evidence": "../p0a-20261212/final/artifact-process-race-final.log; ../p0a-20261212/final/artifact-interruption.log", "limit": "Private Linux install/update/explicit rollback/uninstall retaining data, no host installer"},
+    {"area": "ProcessManager", "status": "PASS_RETAINED", "evidence": "../p0a-20261212/final/native-process-regression.log; ../p0a-20261212/final/artifact-process-race-final.log", "limit": "Owned private child fixture, receipt/pin/version/lifetime locks; no host adoption"},
+    {"area": "Host CLI", "status": "PARTIAL", "evidence": "status/verification.json; host-contract.json", "limit": "Authenticated status implemented; actual lifecycle BLOCKED: typed host adapter/inventory/install receipt/reconcile NOT IMPLEMENTED and no qualified disposable systemd fixture"},
+    {"area": "Independent CI", "status": "BLOCKED", "evidence": "ci-checks.json; ../../../build/ci-contract.md", "limit": "Module scripts/contract prepared; workflow outside scope and owner unassigned, no CI execution"},
+    {"area": "Security Scanners", "status": "BLOCKED", "evidence": "environment.json; reviews.json", "limit": "govulncheck/Semgrep/Gitleaks NOT PERFORMED: unavailable; static security review is separate"},
+    {"area": "Race", "status": "PASS_RETAINED", "evidence": "../p0a-20261212/final/lifecycle-race-final.log; ../p0a-20261212/final/artifact-process-race-final.log", "limit": "Unchanged journal/lifecycle/artifact/process native checks; new CLI race NOT RUN locally: CGO0/no C compiler"},
+    {"area": "Recovery", "status": "PASS_RETAINED", "evidence": "../p0a-20261212/final/artifact-interruption.log; ../p0a-20261212/reused/final-jr-green/jr-native.log", "limit": "Queued/running->unknown, no replay, target fence/closed snapshot, no automatic recovery of arbitrary rollback"}
+  ],
+  "alsoPreserved": ["SQLite/CGO", "Journal", "Executor", "Crash/Persistence"],
+  "newExecutedChecks": {
+    "cli": {"topPass": 14, "subPass": 81, "fail": 0, "subSkip": 1, "skipReason": "Unix key mode test on Windows; ACL validation not implemented; key symlink rejection actually passed"},
+    "ciAdmission": {"runners": 2, "scenarios": 14, "fail": 0, "scope": "Synthetic admission only; fake Go executables; no native acceptance claim"},
+    "realWindowsNativeGuard": {"powershell": 1, "shell": 3, "meaning": "Expected BLOCKED before product commands"},
+    "vet": "PASS; implementer scoped same final sources; not repeated by parent",
+    "format": "PASS; implementer gofmt empty output on same sources",
+    "integratedBuildAndBinaryChecks": {"commands": 8, "allActualExitsExpected": true, "scope": "Module-only Windows/amd64 CGO0"}
+  },
+  "reruns": "No unchanged successful native/foundation/artifact/process/race checks repeated; new CLI first failed GREEN and RED preserved",
+  "productionTunnelRelease": "No task writes or operations; final scope hash verification recorded separately",
+  "prohibitedContinuityFiles": "PROGRESS.md/HANDOFF.md NOT WRITTEN; no alternative continuity file",
+  "stop": "After final bounded delivery; P0-B not started; outside-scope changes require separate authorization"
+}

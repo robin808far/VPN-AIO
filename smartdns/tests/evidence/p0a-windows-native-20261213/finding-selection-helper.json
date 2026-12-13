@@ -1,0 +1,12 @@
+{
+  "id": "WINDOWS-SELECTION-HELPER-01",
+  "severity": "Minor evidence helper",
+  "owner": "parent",
+  "repair_round": 1,
+  "evidence": "First selected-backends.py invocation exited1 with TypeError: expected str, bytes or os.PathLike object, not tuple, before subprocess creation; no Go command or product test was executed",
+  "rootCause": "Double-quoted Python Go-template text containing unescaped comma string literals was parsed as a tuple",
+  "correction": "Use a single-quoted Python template string; keep exact Go list arguments and offline metadata-only scope",
+  "verificationCommand": "python -B C:/Users/mef/AppData/Local/Temp/opencode/smartdns-windows-native-20261213/selected-backends.py",
+  "stopCondition": "Stop on repeated helper/selection failure; no third speculative attempt or native acceptance inferred",
+  "status": "RESOLVED: corrected helper executed one Go list with rc0 and confirmed unavailable Windows backend selection; source/log hashes in selected-backends.json"
+}

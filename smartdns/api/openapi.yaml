@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: SmartDNS Core management foundation
+  version: 0.0.0-p0a
+  description: Management only. DNS, forwarding, remote lifecycle and enrollment are unavailable.
+servers:
+  - url: https://localhost:9443
+security:
+  - mutualTLS: []
+paths:
+  /healthz:
+    get:
+      summary: Minimal process liveness; never data-plane health
+      responses:
+        '200':
+          description: Control alive; data not_available. TLS client certificate still required by listener.
+  /api/v1/status:
+    get:
+      responses:
+        '200':
+          description: API major 1, schema 1, role, version, control readiness and data not_available
+  /api/v1/capabilities:
+    get:
+      responses:
+        '200':
+          description: Management and optional node inventory; forwarding and remoteLifecycle false
+  /api/v1/nodes:
+    get:
+      parameters:
+        - in: query
+          name: limit
+          schema: {type: integer, minimum: 1, maximum: 100, default: 100}
+      responses:
+        '200': {description: Up to 100 nodes; controller role only}
+        '503': {description: Inventory unavailable}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Node'}
+      responses:
+        '201': {description: Node committed with revision 1 and ETag}
+        '409': {description: Existing node identity}
+        '422': {description: Invalid node}
+  /api/v1/nodes/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      responses:
+        '200': {description: Node and ETag}
+        '404': {description: Missing node}
+    put:
+      parameters:
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Node'}
+      responses:
+        '200': {description: New revision committed}
+        '412': {description: Stale revision}
+        '428': {description: Missing If-Match}
+  /api/v1/config:
+    get:
+      responses:
+        '200': {description: Management maintenance config and ETag; not DNS config}
+    put:
+      parameters:
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [schemaVersion, revision, maintenance]
+              properties:
+                schemaVersion: {const: 1}
+                revision: {type: integer, minimum: 1, maximum: 9007199254740991}
+                maintenance: {type: boolean}
+      responses:
+        '200': {description: Config committed, no data-plane apply}
+        '412': {description: Stale revision}
+        '428': {description: Missing If-Match}
+  /api/v1/jobs/{id}:
+    get:
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200': {description: Persisted operation observation; no HTTP execution endpoint in P0-A}
+        '404': {description: Operation missing}
+        '503': {description: Journal unavailable}
+components:
+  securitySchemes:
+    mutualTLS: {type: mutualTLS, description: Verified controller role and bootstrap UUID allowlist}
+  parameters:
+    IfMatch:
+      in: header
+      name: If-Match
+      required: true
+      schema: {type: string, pattern: '^"[1-9][0-9]*"$'}
+  schemas:
+    Node:
+      type: object
+      additionalProperties: false
+      required: [id, role, name, endpoint, trustRef, revision]
+      properties:
+        id: {type: string, format: uuid}
+        role: {enum: [relay, exit]}
+        name: {type: string, minLength: 1, maxLength: 128}
+        endpoint: {type: string, format: uri, maxLength: 2048, description: HTTPS authority only; registration does not dial}
+        trustRef: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'}
+        revision: {type: integer, minimum: 1, maximum: 9007199254740991}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message, requestId]
+      properties:
+        code: {type: string}
+        message: {type: string}
+        requestId: {type: string}

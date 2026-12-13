@@ -1,0 +1,1 @@
+smartdnsctl: version; config validate --file FILE; health --file FILE; status --file FILE --client-cert CERT --client-key KEY; journal get --dir DIR --id UUID. Status verifies remote management only; host installation and DNS are not certified. Host lifecycle is unavailable in this foundation build.

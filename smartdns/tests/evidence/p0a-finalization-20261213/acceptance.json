@@ -1,0 +1,123 @@
+{
+  "taskLabelDate": "2026-12-13",
+  "kind": "P0-A finalization: acceptance classification, retained-evidence reconciliation and stop",
+  "overallP0A": "PARTIAL",
+  "PASS_SCOPEDProposed": false,
+  "blockingGates": ["independentCI", "requiredSecurityScanners"],
+  "owner": "Parent: sole integrator and document/evidence writer; architect and reviewer read-only",
+  "branch": "design/smartdns-unified-panel-20261212",
+  "head": "25de975e063b863f33630cfc13dec20d307d0106",
+  "stack": {
+    "evidence": "smartdns/go.mod, cmd/smartdnsd/main.go, native command input/environment records",
+    "declared": "Go 1.26.2; standard net/http/database/sql; github.com/mattn/go-sqlite3 v1.14.42",
+    "historicallyExecuted": "Go 1.27.5, GCC 13.3, Linux/amd64, CGO1, GOWORK=off in private namespaces",
+    "newNativeExecution": false,
+    "skills": ["project-stack-router", "go-backend-development", "writing-plans", "reviewing-security", "verification-before-completion"]
+  },
+  "criteria": {
+    "sources": [
+      "docs/smartdns/architecture.md: sections 2.3-2.5, 11, 13",
+      "docs/smartdns/p0-plan.md: A1-A4, exit A, P0-INDEP/DATA/LIFE/VERSION/REVIEW restricted to A ownership",
+      "smartdns/build/ci-contract.md: independent job contract Security row and ownership/handoff"
+    ],
+    "essential": [
+      "Module-only build/test with GOWORK=off, no mandatory parent/Tunnel imports/bundles",
+      "Versioned API/config/schema, UI/capability design contract and explicit management-only health",
+      "Native Linux/amd64 SQLite/migration/commit-failure/recovery fence",
+      "Role/UUID-bound PKI and enrollment/credential contracts",
+      "Typed owned-target/child lifecycle, journal/idempotency/receipt, durable unknown/no replay, cancellation/shutdown/cleanup",
+      "Pinned artifact stage/install/update/explicit compatible rollback/retain-data uninstall",
+      "Independent Linux/amd64 CI with exact source/results/provenance",
+      "Independent bounded code/security review and resolution of Important/Critical findings",
+      "Scanner results specified by the independent CI contract; missing executables/data/config explicitly BLOCKED, no approved exception found"
+    ],
+    "supplementalNonblocking": [
+      "Exact post-kernel-reap/pre-Wait-completion PID qualification; no separately named A3/P0-LIFE exit test",
+      "Existing post-Wait exact PID reuse and temporary systemd/two-receipt/independent-cleanup evidence beyond the required owned-child invariant"
+    ],
+    "laterOrExcluded": {
+      "P0B": "Actual panel policy/BFF/session/CSRF/Core Settings/UI/browser/coexistence and shared startup/installer wiring",
+      "P1": "Real DNS UDP/TCP, advertised/supported DoT/DoH, actual system resolvers and device compatibility without Core install; no execution now",
+      "P2Plus": "Quota/ledger/recovery, remote installation wizard and later protocol journeys according to their approved scope",
+      "linuxARM64": "NOT TESTED / DEFERRED; no runner/hardware acquisition or emulation/cross-build",
+      "windowsCore": "OUT OF SCOPE; Native SQLite/Host Lifecycle not current Server gates",
+      "hostInstallBootReleaseProduction": "Outside current private-fixture finalization"
+    }
+  },
+  "gates": {
+    "moduleAPIConfigPKI": {"status": "PASS", "required": true, "basis": "Retained bounded module-only native/source evidence; no new product run"},
+    "nativeSQLiteJournalRecovery": {"status": "PASS", "required": true, "basis": "Native historical full suite plus later focused correction chain; two explicit non-CGO guards skipped, not passed"},
+    "executorProcessArtifact": {"status": "PASS", "required": true, "basis": "Private owned-process/artifact/readiness/receipt/crash/retain-data evidence; no production install or purge"},
+    "hostLifecycleRace": {"status": "PASS", "required": true, "basis": "Host native 15 top/24 sub and Race 29 top/106 sub; zero FAIL/SKIP, retained logs and executable inputs match; instrumentation bounds unchanged"},
+    "systemdReceiptsCleanup": {"status": "PASS", "required": false, "basis": "One successful outer run02 with two owner invocations; positive exit receipts at original log lines9/13; separate historical readback"},
+    "postWaitPIDReuse": {"status": "PASS", "required": false, "basis": "Retained one top-level/three subtests; real exact numerical reuse after done/Wait; SIGTERM counter, liveness and IPC/reap scope only"},
+    "preWaitPIDRace": {"status": "NOT RUN", "required": false, "blocking": false, "basis": "Supplemental coverage. No reliable existing post-reap/pre-Wait boundary fixture; selected pidfd/PID backend unverified. No safety PASS or confirmed vulnerability inferred"},
+    "independentCI": {"status": "BLOCKED", "required": true, "execution": "NOT RUN", "basis": "Fresh read-only GET: local/remote dedicated workflow absent, exact branch404 and source uncommitted; no exact-source CI result"},
+    "staticCodeSecurity": {"status": "PASS", "required": true, "basis": "Retained bounded source reviews/CLEAR_STATIC and resolution records; no new runtime/scanner/dependency-advisory approval"},
+    "securityOverall": {"status": "PARTIAL", "required": true, "basis": "Static review retained; required scanners unavailable/unexecuted"},
+    "requiredSecurityScanners": {"status": "BLOCKED", "required": true, "execution": "NOT RUN", "availability": "NOT AVAILABLE in checked local locations; native absence inventory is historical, not a new host observation", "basis": "govulncheck/Semgrep/Gitleaks plus approved local rules/advisories required by CI contract; no approved exception and no installation"},
+    "linuxARM64": {"status": "DEFERRED", "required": false, "execution": "NOT TESTED", "procurement": false},
+    "windowsNative": {"status": "NOT RUN", "required": false, "scope": "OUT OF SCOPE", "newTestOrBuild": false},
+    "clientDNSResolvers": {"status": "DEFERRED", "required": false, "stage": "P1", "execution": "NOT RUN / NOT IMPLEMENTED", "clientRequirement": "Existing DNS settings; no VPN-AIO/Core/agent install"},
+    "P0BAndProduction": {"status": "DEFERRED", "required": false, "execution": "NOT RUN / no changes"}
+  },
+  "PIDDisposition": {
+    "owner": "Parent; architecture assessment read-only",
+    "references": ["smartdns/internal/lifecycle/process_linux.go: processStartOwned, stop, killAndWait, Shutdown", "smartdns/internal/lifecycle/process_pid_reuse_linux_test.go", "smartdns/tests/helpers/pid_reuse.py"],
+    "essentialInvariant": "Only manager-owned exec.Cmd/os.Process children/typed targets may receive effects; no numerical-PID adoption",
+    "existingWindow": "Wait executes then done closes. Existing test receives done before clone3 replacement. Zombie reserves PID until kernel reap",
+    "missingWindow": "Post-kernel-reap before actual Wait/handle release/done completion has no deterministic existing gate",
+    "currentAction": "NOT RUN: supplemental rather than a separately prescribed acceptance test; no random stress, forged process, external reap, tracer, runtime seam, toolchain change or RED/GREEN",
+    "limits": "No proof of actual selected pidfd backend or all-backend race safety; no untested pass or silent claim of fix"
+  },
+  "CIBarrier": {
+    "evidence": "ci-inspection.json and original stdout/stderr with hashes",
+    "confirmed": "robin808far/VPN-AIO repository admin/maintain/push; Actions enabled; five existing workflows, none SmartDNS",
+    "branchResponse": "HTTP404 Branch not found for design/smartdns-unified-panel-20261212",
+    "ownershipLimit": "No standard CODEOWNERS local/remote-main; absence alone is not permission denial. Inspected records do not establish named path/trigger/native namespace/compiler/cache assignment",
+    "executionLimit": "No registered workflow or exact published source/run. Publication needed for a GitHub run conflicts with explicit no Commit/Push. No other authorized independent CI service/job is established",
+    "actions": "Stop CI implementation/execution; necessary SmartDNS documents/evidence only; no .github file/setting/runner/write/dispatch",
+    "requiredFutureProof": "Exact-source Linux/amd64 CGO build/test from smartdns with GOWORK=off, private sandbox and retained argv/env/results/source/binary hashes; failures/skips explicit"
+  },
+  "securityEvidence": {
+    "retainedStaticRecords": ["../p0a-20261212/reviews.json", "../p0a-host-20261213/reviews.json", "../p0a-gaps-20261213/reviews-final.json"],
+    "covered": "Supplied foundation/artifact-process source, host IPC plus supporting owned-manager/store code, corrected temporary-systemd fixture. Each record retains its access/source limits",
+    "remaining": "Required govulncheck dependency advisory, Semgrep local rules and Gitleaks scanning results absent; generic complete-product security is not claimed",
+    "criterionReason": "P0-REVIEW names independent review; A4 and exit-A also require CI/security. The adopted CI contract Security row explicitly keeps missing tool/data/config BLOCKED; no approved exception found",
+    "riskClassification": "Missing required evidence, not a confirmed exploit path",
+    "availability": "security-availability.json; no install/download/native SSH",
+    "freshBroadStaticAudit": "NOT RUN: no practical value, unchanged source and retained bounded reviews; current independent review concerns gate classification only"
+  },
+  "freshVerification": {
+    "manifestIntake": "PASS: all580 baseline SmartDNS/design files covered by chronological manifest precedence; originals byte-preserved",
+    "executableSource": "PASS: 41 production Go files match final native host input; later PID/systemd inputs match except documentation",
+    "historicalRecords": "PASS reconciliation of32 command records and five actual source archives; hashes, exits and per-test outcomes checked without executing tests",
+    "sourceChainLimit": "Historical full suite was not run against the present source; later focused changes provide their own evidence. Overlapping counts are not summed",
+    "systemd": "Original log lines9/13 and historical cleanup stdout/metadata hashes checked; removed raw receipts are not recreated or claimed retained",
+    "productTestsBuildScannersSSH": "NOT RUN; unchanged inputs or unavailable required tools/execution",
+    "CIReadOnly": "GET only, seven command responses including expected404 records preserved",
+    "finalDocumentGitDeltaSeal": "Recorded separately in scope-final.json after final writes"
+  },
+  "blockers": [
+    {"id": "P0A-CI-FINAL-01", "owner": "Repository CI integrator/runner owner, not assigned in inspected evidence", "kind": "Required execution evidence", "evidence": "ci-inspection.json", "cause": "Dedicated workflow/exact remote source/run absent; native job handoff unestablished; publication forbidden", "repair_round": 0, "next": "Separate authorized assignment/source publication and native sandbox/cache, then exact-source CI run", "verification": "Traceable run ID/source digest, module-only GOWORK=off Linux/amd64 native build/test outputs and retained report", "stopCondition": "No publication/CI mutation under current task; no local-fixture-as-CI PASS"},
+    {"id": "P0A-SEC-FINAL-01", "owner": "Security/runner owner", "kind": "Required scanner evidence", "evidence": "security-availability.json; smartdns/build/ci-contract.md Security row", "cause": "Scanners/approved data/config unavailable; no approved exception", "repair_round": 0, "next": "Use separately supplied existing approved scanners/rules/advisories and record results, or explicit acceptance decision revising requirement", "verification": "Scanner version/argv/exit/output hashes and findings disposition for exact source", "stopCondition": "No install/download, scanner PASS or silent waiver"}
+  ],
+  "evidenceRecords": {
+    "manifest-intake.json": "965d7caba8b9721adfe9e01df546ad5b82f6d8d1086b15c54c432ea56ad9715d",
+    "evidence-reconciliation.json": "c0c9b065f37baa99b8deede2654541dfddc0cb950c27c7980d0fe0c6281d755e",
+    "ci-inspection.json": "674d84f686b6f7e2d31d3fc403df896501f089f14bd9c1c99e7957009d136159",
+    "security-availability.json": "31bd46341a36be3d0088f2399496ca3392dc6d19da2e487ca7a783bccf914cbf"
+  },
+  "retainedArtifactPins": {
+    "linuxAMD64smartdnsctl": "3f5c003a835f49819d63bdc67b7f62193dc0fc1ad8c1ca4a08e4c3b00c02682b",
+    "linuxAMD64smartdnsd": "11fe8f0b01c1fcdaa7691ade1bb44589a389e78d37c90d14f979632f65016741",
+    "PIDLog": "c521143cb8c33cfbdbfcfb1caafe50fa3670ef6effb0e2aa131f61270e1b037d",
+    "systemdLog": "2a37341d1f6d5d82fe0684ad81f3f93f5a174686bb6de70643a650113c519573",
+    "systemdReceiptBody": "709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a",
+    "limit": "Historical runtime records, not fresh binary readback on the native host"
+  },
+  "timestampPolicy": "Task label20261213 retained; observed records retain actual machine UTC2026-12-12, no clock change",
+  "scope": "Five existing SmartDNS documents plus dedicated finalization evidence/delta manifest only; parent Tunnel PROGRESS.md/HANDOFF.md unchanged, no substitute continuity file",
+  "forbiddenActionsPerformed": false,
+  "stop": "P0-A remains PARTIAL. No P0-B/panel/Tunnel/Release/Production, Windows/ARM test/build/provisioning, installation, commit/push/merge/tag/release/deploy"
+}

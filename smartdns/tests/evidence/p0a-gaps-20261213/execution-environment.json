@@ -1,0 +1,143 @@
+{
+  "actualHost": {
+    "machine": "x86_64",
+    "kernelPlatform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "nativeGo": "go version go1.27.5 linux/amd64",
+    "systemd": "systemd 255 (255.4-1ubuntu8.19)",
+    "euid": 0
+  },
+  "nativeCompiler": {
+    "argv": [
+      "/tmp/vpn-aio-v740-validation.X6T4PG/toolchain/usr/bin/x86_64-linux-gnu-gcc-13",
+      "--version"
+    ],
+    "rc": 0,
+    "stdout": "x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+    "stderr": ""
+  },
+  "pidIsolation": {
+    "dependenciesReadOnly": true,
+    "initial": {
+      "mnt": "mnt:[4026531841]",
+      "net": "net:[4026531840]",
+      "pid": "pid:[4026531836]"
+    },
+    "interfaces": [
+      {
+        "addr_info": [
+          {
+            "family": "inet",
+            "label": "lo",
+            "local": "127.0.0.1",
+            "preferred_life_time": 4294967295,
+            "prefixlen": 8,
+            "scope": "host",
+            "valid_life_time": 4294967295
+          },
+          {
+            "family": "inet6",
+            "local": "::1",
+            "preferred_life_time": 4294967295,
+            "prefixlen": 128,
+            "scope": "host",
+            "valid_life_time": 4294967295
+          }
+        ],
+        "address": "00:00:00:00:00:00",
+        "broadcast": "00:00:00:00:00:00",
+        "flags": [
+          "LOOPBACK",
+          "UP",
+          "LOWER_UP"
+        ],
+        "group": "default",
+        "ifindex": 1,
+        "ifname": "lo",
+        "link_type": "loopback",
+        "mtu": 65536,
+        "operstate": "UNKNOWN",
+        "qdisc": "noqueue",
+        "txqlen": 1000
+      },
+      {
+        "addr_info": [],
+        "address": "0.0.0.0",
+        "broadcast": "0.0.0.0",
+        "flags": [
+          "NOARP"
+        ],
+        "group": "default",
+        "ifindex": 2,
+        "ifname": "gre0",
+        "link": null,
+        "link_type": "gre",
+        "mtu": 1476,
+        "operstate": "DOWN",
+        "qdisc": "noop",
+        "txqlen": 1000
+      },
+      {
+        "addr_info": [],
+        "address": "00:00:00:00:00:00",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST"
+        ],
+        "group": "default",
+        "ifindex": 3,
+        "ifname": "gretap0",
+        "link": null,
+        "link_type": "ether",
+        "mtu": 1462,
+        "operstate": "DOWN",
+        "qdisc": "noop",
+        "txqlen": 1000
+      },
+      {
+        "addr_info": [],
+        "address": "00:00:00:00:00:00",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST"
+        ],
+        "group": "default",
+        "ifindex": 4,
+        "ifname": "erspan0",
+        "link": null,
+        "link_type": "ether",
+        "mtu": 1450,
+        "operstate": "DOWN",
+        "qdisc": "noop",
+        "txqlen": 1000
+      }
+    ],
+    "namespaces": {
+      "mnt": "mnt:[4026532631]",
+      "net": "net:[4026532633]",
+      "pid": "pid:[4026532632]"
+    },
+    "pid": 1,
+    "sourceReadOnly": true,
+    "toolsReadOnly": true
+  },
+  "newPIDCommand": [
+    "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+    "test",
+    "-mod=readonly",
+    "-vet=off",
+    "-count=1",
+    "-timeout=60s",
+    "-json",
+    "./internal/lifecycle",
+    "-run",
+    "^TestProcessManagerDeterministicPIDReuse$"
+  ],
+  "newPIDActualReturn": 0,
+  "priorChecksReused": "SQLite/Journal/Executor/ProcessManager/Artifact/Recovery/CLI/Adapter/Race/fuzz unchanged inputs; not rerun",
+  "newProductBuilds": [],
+  "historicalCrossBuild": "Linux/arm64 CGO0 only; no new build/runtime; nativeARM64BLOCKED",
+  "systemdTestCompileOnly": "systemd-compile-01 input/log/rc0 retained; revision pending guard/exit proof correction",
+  "clock": "Observed UTC timestamps2026-12-12 retained;20261213 is task label not corrected clock"
+}

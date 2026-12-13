@@ -1,0 +1,66 @@
+{
+  "scope": "Additive module-only Host Lifecycle Adapter; existing worktree/branch; uncommitted delta against starting manifest d15970ba9cb2e303340e01b58125136e9c87825e92dd1e7ee1c6942bb2a24a94",
+  "baseAndHead": "25de975e063b863f33630cfc13dec20d307d0106",
+  "architecture": {
+    "session": "ses_d93e0d611ffeYhiBU2TTq46ir3",
+    "result": "Explicit foreground host serve is an appropriate thin persistent owner for existing ProcessManager/Broker. Exactly one target per immutable inventory; no systemd installation, process adoption or boot-policy qualification inferred."
+  },
+  "codeReview": {
+    "session": "ses_d93d2d29effer5WEZD6tKoIBbN",
+    "initial": "No blocking finding; HOST-R1 Minor identified",
+    "rereview": "HOST-R1 VALID/RESOLVED after narrow source review and parent-supplied targeted native PASS4/zero FAIL/SKIP. No new actionable issue in that correction.",
+    "limits": "Read-only source/evidence review; reviewer executed no command/test and did not independently hash Git or raw logs. Signal tests were not part of the initial source review."
+  },
+  "security": {
+    "session": "ses_d93d29a0bffeCodz6d16BmhzLU",
+    "result": "CLEAR_STATIC",
+    "trustBoundary": "Private local Unix IPC and exact effective UID; hostile processes already running as that same UID are inside the declared trusted OS-account boundary",
+    "reviewed": "New host adapter/CLI and existing ProcessManager/Broker/store/strict-JSON support; no demonstrated cross-UID bypass, unrelated-process signal, command/SQL injection, secret disclosure or implicit status recovery/replay path",
+    "limits": "Static manual review only; no command/runtime/scanner was executed by the auditor. The later conflict fix only rejects a previously mismatched operation result."
+  },
+  "scanners": {
+    "govulncheck": "NOT PERFORMED / BLOCKED: absent in retained verified environment",
+    "Semgrep": "NOT PERFORMED / BLOCKED: absent; no approved installed rules/data",
+    "Gitleaks": "NOT PERFORMED / BLOCKED: absent",
+    "installation": "None; prohibited. Static review does not substitute for scanners."
+  },
+  "findings": [
+    {
+      "id": "HOST-INPUT-01",
+      "classification": "VALID",
+      "severity": "Important",
+      "owner": "parent",
+      "repair_round": 1,
+      "resolution": "RESOLVED",
+      "rootCause": "Adapter loaded bootstrap through config.Load before ProcessManager construction; FIFO could block before cancellation/native ownership validation",
+      "correction": "Use existing ProcessManager private validated immutable launch after construction; no change to existing manager source",
+      "evidence": "host-input-red-20261213 bootstrap FIFO failure; host-input-green-20261213 PASS8/zero FAIL/SKIP",
+      "stopCondition": "No further speculative repair after two failed correction rounds; this correction passed in round1"
+    },
+    {
+      "id": "HOST-R1",
+      "classification": "VALID",
+      "severity": "Minor",
+      "owner": "parent",
+      "repair_round": 1,
+      "resolution": "RESOLVED",
+      "rootCause": "Broker ErrConflict returned a prior operation; adapter copied that operation's succeeded state/ID into a response for a different action",
+      "correction": "On ErrConflict clear operationId and return rejected with a fixed error code; preserve failure exit and do not execute the new action",
+      "evidence": "host-conflict-red-20261213 expected behavioral failure; host-observation-green-20261213 PASS4/zero FAIL/SKIP",
+      "rereview": "Independent reviewer confirmed resolved",
+      "stopCondition": "Exact conflict response and no new effect; met"
+    },
+    {
+      "id": "HOST-FIXTURE-SOCKET-01",
+      "classification": "VALID",
+      "severity": "Minor fixture setup",
+      "owner": "parent",
+      "repair_round": 1,
+      "resolution": "RESOLVED",
+      "rootCause": "Go t.TempDir included long test names under runner temp, exceeding Linux sockaddr_un pathname bound; one initial RED setup also consumed its done channel twice",
+      "correction": "Use short private h-* test roots under runner temp and retain completion for cleanup; production107-byte path bound unchanged",
+      "evidence": "Original host-behavior-red output retained; subsequent host-green PASS21 includes genuine owner/socket/three-role journeys"
+    }
+  ],
+  "scopeRestrictions": "Parent is sole continuity/report writer. Root PROGRESS.md/HANDOFF.md, shared workflows, Tunnel/Release/Production remain untouched; no P0-B or Git publication."
+}

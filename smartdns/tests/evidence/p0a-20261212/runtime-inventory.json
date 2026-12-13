@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "ubuntutest1",
+    "python3 -B -"
+  ],
+  "utc": "2026-12-12T20:34:42.073463+00:00",
+  "returncode": 0,
+  "scriptSHA256": "07b91ebae7f00c950972bc6245846d136056472caca45d7891eb5255a1a1b434",
+  "stdoutSHA256": "e576320c7e702aebad62f28a93a422be84f481a2ee3a3a4f2a7d03a3599489c5",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

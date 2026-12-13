@@ -1,0 +1,48 @@
+{
+  "overallP0A": "PARTIAL",
+  "ownership": "parent is sole integrator and report/evidence/manifest writer; backend owns new systemd test only",
+  "startingManifestSHA256": "4ce9ab2e3751c10e6cfbe97abcfc3ad8bdd51a64c26904a2df654d22d0f505cf",
+  "intake": {"status": "PASS", "entries": 349, "differences": []},
+  "nativeWindows": {
+    "status": "BLOCKED",
+    "newRuntimeTests": "NOT RUN",
+    "reason": "Existing Go1.27.4 windows/amd64 CGO0; no detected GCC/Clang/CL/Zig in PATH or named common locations; vswhere native-C component query empty. Windows Store lock, ProcessManager, Host and Artifact backend/ACL port absent.",
+    "next": "Provide an already installed authorized native Windows C toolchain AND verified Windows ownership/ACL/lock/process/activation implementation; then run native SQLite/host checks. No installation or port attempted."
+  },
+  "nativeLinuxARM64": {
+    "status": "BLOCKED",
+    "newBuildOrRuntime": "NOT RUN",
+    "reason": "Existing authorized native SmartDNS host is x86_64; Windows host AMD64, no WSL distribution; zero registered self-hosted repository runners. Release hosted ARM label is configuration only, without an authorized SmartDNS job.",
+    "next": "Provide an existing authorized native Linux/arm64 sandbox with matching native Go/C compiler, cached sqlite pin and namespace permissions. No new host or infrastructure was configured."
+  },
+  "pidReuse": {
+    "status": "PASS",
+    "scope": "Real exact numerical PID reuse after completed Wait; stop, killAndWait, shutdown protect fixture-only replacements",
+    "evidence": "pid-native-01/pid-reuse-native.result.json",
+    "topPass": 1, "subPass": 3, "fail": 0, "skip": 0,
+    "logSHA256": "c521143cb8c33cfbdbfcfb1caafe50fa3670ef6effb0e2aa131f61270e1b037d",
+    "preWaitConcurrency": "NOT RUN: not covered by this deterministic post-Wait scenario",
+    "limits": "Python signal counter tracks SIGTERM only; liveness/challenge identity and reap also checked. Does not independently prove pidfd behavior or all signal types."
+  },
+  "systemd": {"status": "PARTIAL", "preflight": "PASS: systemd255 active user manager, temporary isolated true unit succeeded and collected", "smartdnsRuntime": "NOT RUN: new test in preparation"},
+  "independentCI": {
+    "status": "BLOCKED",
+    "inspection": "PASS read-only; repository credential has admin/maintain/push/pull; Actions enabled allowed_actions all; main protection404 Branch not protected, branch rules empty; local and remote-main CODEOWNERS absent in standard locations; dedicated workflow absent; registered self-hosted runners0",
+    "next": "Explicit assignment of .github/workflows/smartdns-check.yml to a named CI owner, approved scope/triggers and native runners/isolation; separate publication/dispatch authorization. Existing admin capability does not establish task ownership or permission to write workflow.",
+    "workflowWrites": false, "secretPermissionSettingChanges": false, "jobDispatch": false
+  },
+  "securityScanners": {
+    "status": "BLOCKED",
+    "scan": "NOT RUN",
+    "tools": "govulncheck, Semgrep, Gitleaks, gosec, osv-scanner, trufflehog absent in inspected PATH/known bins; semgrep Python module absent locally/native",
+    "static": "CLEAR_STATIC bounded fixture review; never equivalent to complete scanner coverage",
+    "next": "Provide existing approved scanner binaries and local advisory/rule/config data; installation not authorized."
+  },
+  "priorEvidence": {"status": "PASS", "scope": "Retained actual prior bounded Linux/amd64 evidence; 41 production Go files and232 old evidence files hash match", "rerun": "NOT RUN: unchanged inputs and user prohibition on duplicate tests"},
+  "historicalCrossCompile": "PARTIAL: old CGO0 Linux/arm64 compilation retained only; no cross-build in this task",
+  "findings": [
+    {"id": "PREFLIGHT-BINARY-PATH-01", "owner": "parent", "severity": "Minor fixture", "evidence": "pretest-binaries-units.json: pin mismatch on older bin/smartdnsctl", "rootCause": "Final previous artifacts reside in bin/host-final, as native-binaries.json states", "repair_round": 1, "correction": "Use exact prior reported bin/host-final paths and pins", "verification": "verified-prior-binaries.json/stdout", "status": "RESOLVED", "stopCondition": "No execution if either final pin mismatches"},
+    {"id": "PREFLIGHT-EMPTY-UNIT-LIST-01", "owner": "parent", "severity": "Minor fixture", "evidence": "pretest-binaries-units-round1 stderr CalledProcessError list-unit-files returned1", "rootCause": "systemctl list-unit-files wildcard no matches returns1 empty output; check_output treated absence as error", "repair_round": 1, "correction": "Preserve rc/stdout/stderr with run; absent unit independently show not-found/inactive", "verification": "verified-prior-binaries.json; systemd-preflight-cleanup-readback.json; pid-independent-cleanup.json", "status": "RESOLVED", "stopCondition": "Do not classify command-specific no-match exit as runtime failure or PASS"}
+  ],
+  "forbidden": "No root PROGRESS.md/HANDOFF.md or substitute, P0B/panel/Tunnel/Release/Production/shared workflow writes, install/dependency/commit/push/merge/tag/publish/release."
+}

@@ -1,0 +1,1 @@
+status requires --file FILE --client-cert ABSOLUTE_CERT --client-key ABSOLUTE_KEY

@@ -1,0 +1,10 @@
+{
+	"CC": "gcc",
+	"CGO_ENABLED": "0",
+	"GOARCH": "amd64",
+	"GOHOSTARCH": "amd64",
+	"GOHOSTOS": "windows",
+	"GOMODCACHE": "C:\\Users\\mef\\go\\pkg\\mod",
+	"GOOS": "windows",
+	"GOROOT": "C:\\Program Files\\Go"
+}

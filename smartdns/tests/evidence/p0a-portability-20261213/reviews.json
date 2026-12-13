@@ -1,0 +1,48 @@
+{
+  "scope": "Current uncommitted P0-A portability/status/CI admission delta; no host installation, DNS, scanner or native acceptance implied",
+  "baseSHA": "25de975e063b863f33630cfc13dec20d307d0106",
+  "headSHA": "25de975e063b863f33630cfc13dec20d307d0106",
+  "startingManifestSHA256": "993223d190a5372243b4584ec6fb6ef23e335aedc9765b38d0ba882878932500",
+  "sourcePackage": "review-material.txt",
+  "sourcePackageSHA256": "eef0d4e58c1467f09648f23271f55d507d360eb12a7f25ebb3b8d67c28ec57b1",
+  "architecture": {
+    "session": "ses_d93fdf0a5ffen5APktkDDBUTgV",
+    "status": "REVIEWED",
+    "conclusion": "One-shot CLI cannot preserve ProcessManager child ownership; typed systemd host adapter is an independent module gap, not inherently shared-panel blocked; status is independently implementable",
+    "execution": "NONE; read-only analysis"
+  },
+  "specification": {
+    "session": "ses_d93ed04abffeJfJq7RdXJ1iXlC",
+    "status": "PASS",
+    "findings": [],
+    "resolvedFinding": "CI-NATIVE-01 VALID/RESOLVED; native script admission before product checks confirmed",
+    "execution": "NONE; read-only supplied source/diff/evidence assessment"
+  },
+  "quality": {
+    "session": "ses_d93eb8de3ffe84jj3Sf0Y8MbyF",
+    "status": "PASS",
+    "findings": [],
+    "execution": "NONE; supplied source/diff and executed evidence only; no actionable regression found"
+  },
+  "security": {
+    "session": "ses_d93e8fa41ffeWRccaJSIWtLwhZ",
+    "status": "CLEAR_STATIC",
+    "findings": [],
+    "execution": "NONE; traced supplied local config/credential and network-response paths; scanner/runtime evidence remains blocked"
+  },
+  "qa": {
+    "session": "ses_d93ef775dffe3k5xqZ3S3c6Exk",
+    "status": "PASS_RECONCILIATION",
+    "evidence": "qa-reconciliation.json",
+    "scope": "77 foundation files,80 prior evidence files,4 prior and2 current binaries,13 old Go log counts, final CLI80 inputs/logs/vet and8 parent commands matched; no tests/builds repeated"
+  },
+  "readiness": {
+    "session": "ses_d93e65f8effe00A4ZOz0z36FEK",
+    "status": "PASS_FOR_PARTIAL_DELIVERY",
+    "findings": [],
+    "execution": "NONE; bounded final claims/evidence gate only; product reviews not repeated",
+    "parentFinalActions": "Record this review, then generate/verify final manifest and protected branch/HEAD/refs/index/tracked/root-document hashes. Actual execution recorded separately in scope-final.json and final delivery digest. These actions were PENDING when reviewer issued its gate."
+  },
+  "scannerStatus": "govulncheck, Semgrep, Gitleaks NOT PERFORMED / BLOCKED: unavailable; static security review is separate",
+  "remainingAcceptance": "P0-A PARTIAL: Windows native, ARM64 native, host lifecycle, independent CI execution and scanners remain blocked"
+}

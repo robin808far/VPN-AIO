@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "ubuntutest1",
+    "python3 -B -c 'import pathlib,hashlib,json; r=pathlib.Path(\"/tmp/smartdns-p0a-acceptance-20261212-1855/bin/host-final\"); print(json.dumps({p.name:{\"bytes\":p.stat().st_size,\"sha256\":hashlib.sha256(p.read_bytes()).hexdigest()} for p in r.iterdir() if p.is_file()}))'"
+  ],
+  "returncode": 0,
+  "binaries": {
+    "smartdnsd": {
+      "bytes": 14806208,
+      "sha256": "11fe8f0b01c1fcdaa7691ade1bb44589a389e78d37c90d14f979632f65016741"
+    },
+    "smartdnsctl": {
+      "bytes": 15627896,
+      "sha256": "3f5c003a835f49819d63bdc67b7f62193dc0fc1ad8c1ca4a08e4c3b00c02682b"
+    }
+  }
+}

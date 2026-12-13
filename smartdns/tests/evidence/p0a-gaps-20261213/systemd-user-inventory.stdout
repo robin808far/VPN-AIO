@@ -1,0 +1,1 @@
+{"utc": "2026-12-12T21:56:03Z", "userManager": {"args": ["systemctl", "--user", "is-system-running"], "returncode": 0, "stdout": "running\n", "stderr": ""}}

@@ -1,0 +1,91 @@
+{
+  "feature": "smartdnsctl status --file TARGET_BOOTSTRAP --client-cert CERT --client-key KEY",
+  "scope": "Bounded independent P0-A management-status CLI; exact supplied worktree/branch and HEAD25de975e063b863f33630cfc13dec20d307d0106. No API/database schema change.",
+  "stack": {
+    "declaredGo": "1.26.2",
+    "executedGo": "go1.27.4 windows/amd64",
+    "http": "stdlib net/http",
+    "existingSQLiteDependency": "github.com/mattn/go-sqlite3 v1.14.42, not opened by status",
+    "CGO_ENABLED": "0",
+    "skills": ["project-stack-router", "go-backend-development", "test-driven-development", "reviewing-security", "systematic-debugging", "verification-before-completion"]
+  },
+  "changedProductAndTestFiles": {
+    "internal/cli/cli.go": "4bd6f457e019f156adb0b52ec663e7e1b845be044dc179ab8fa0c54fed3bda49",
+    "internal/cli/status.go": "ba7406b6276cdc131a0463980a3cd067a42e35956425ca7f875eaf2ef8af6526",
+    "internal/cli/status_test.go": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0"
+  },
+  "decisions": [
+    "Keep Version, existing command behavior and local diagnostic health unchanged; extend help with status and its management-only scope. Lifecycle stays exit3/lifecycle_unavailable.",
+    "Read validated target bootstrap for loopback address, exact UUID/role, CA and allowedPeers. Do not load the target's own cert/key or access StateDir.",
+    "Require explicit absolute clean client cert/key paths; Lstat rejects nonregular/symlink key. Enforce existing Unix mode &0077==0 only off Windows; do not claim Windows ACL protection.",
+    "Verify the explicit local client chain/time/dual usage and Controller identity present in allowedPeers before dialing. identity.ClientTLS keeps normal chain/DNS and full server UUID/role verification with TLS1.3 minimum.",
+    "One fixed GET https://<cfg.Listen>/api/v1/status, fresh dedicated Transport with Proxy=nil, no redirect following, no retry loop, no cookie jar, five-second context/client deadline and 16KiB header bound.",
+    "Read at most contract.MaxJSONBytes+1 (1MiB plus detection byte); strict contract.DecodeJSON rejects unknown/duplicate/case-alias/trailing/invalid fields. Require every v1 field nonnull/present and validate API/schema1, target role, nonempty bounded printable version, observation, installed/running/ready remote state and management-only capabilities. Controller NodeInventory may be true or false as advertised; Relay/Exit cannot advertise it.",
+    "No stdout before complete validation; successful JSON preserves the remote Status and actual version. Invalid invocation exit2; invalid config/credentials/TLS/HTTP/status/unavailable/deadline exit1 with static generic diagnostic. No local fallback or host/DNS certification."
+  ],
+  "commands": [
+    {
+      "record": "red.json",
+      "recordSHA256": "3a9aeb7fba9a7b2762616aad4c77e84f5dc4cbc257c2bdf415a87a3e94df2d11",
+      "argv": ["go", "test", "./internal/cli", "-run", "^TestCLIStatus", "-count=1", "-json", "-mod=readonly", "-timeout=45s"],
+      "result": "EXPECTED RED, rc1: original Run lacks status dispatch. Healthy real-TLS controls returned exit2. No build/setup error.",
+      "counts": {"topPass": 1, "topFail": 8, "topSkip": 0, "subPass": 11, "subFail": 68, "subSkip": 1},
+      "stdoutSHA256": "4e0997fecab872a8b053f3f41e94b0f719581548b777a5b64e07fc7dfe3f26d6"
+    },
+    {
+      "record": "green.json",
+      "recordSHA256": "80bc3b07f10bf3fbdba0d48780dddc6e1620fc3e00bcf1f09ab29453341d34a7",
+      "result": "FAILED first post-implementation run, rc1: two Controller controls exposed an incorrect assumption that every Controller has an inventory repository. Preserved; finding-round2.json records cause before repair.",
+      "counts": {"topPass": 11, "topFail": 2, "topSkip": 0, "subPass": 77, "subFail": 2, "subSkip": 1},
+      "stdoutSHA256": "d3c295d5aa929412cbf752183047233c33389b16f58cccf1fe59dc96be2f38c1"
+    },
+    {
+      "record": "green-round2.json",
+      "recordSHA256": "106e03e4db6158079805a87a84f116d9e6d9cb4b06bea0ce3a21903441a3ed04",
+      "argv": ["go", "test", "./internal/cli", "-run", "^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)", "-count=1", "-json", "-mod=readonly", "-timeout=45s"],
+      "result": "PASS rc0: ten new top-level status tests and four existing CLI regressions. No timed-out runner, failures, or stderr.",
+      "counts": {"topPass": 14, "topFail": 0, "topSkip": 0, "subPass": 81, "subFail": 0, "subSkip": 1},
+      "stdoutSHA256": "f833f8eaf5a70ae2b0cb1226200a8207914a7b4892da064ba3f4e07cc74e7470"
+    },
+    {
+      "record": "vet.json",
+      "recordSHA256": "64cf16d6694c55659a992cddda104266a7c201935b5d664ad5c7eaf7f715513f",
+      "argv": ["go", "vet", "-mod=readonly", "./internal/cli"],
+      "result": "PASS rc0, empty stdout/stderr. Same source hashes as final targeted GREEN."
+    },
+    {
+      "argv": ["gofmt", "-l", "./internal/cli/cli.go", "./internal/cli/status.go", "./internal/cli/status_test.go"],
+      "result": "PASS rc0, empty stdout/stderr. Formatting only; no further source edit after GREEN."
+    }
+  ],
+  "environment": "Exact Go argv, executable path, cwd, build/network restrictions, dedicated cache/tmp paths, start/end/rc, stdout/stderr hashes and source hashes are recorded independently for every Go command. GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOVCS=*:off GOENV=off GOFLAGS='' CGO_ENABLED=0 GOOS=windows GOARCH=amd64. Existing GOMODCACHE only; no downloads.",
+  "emptyStreamSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "inputReconciliation": {
+    "comparedInputs": 80,
+    "greenVsVetVsDiskMismatches": [],
+    "changedSinceRED": ["internal/cli/cli.go", "internal/cli/status.go", "internal/cli/status_test.go"],
+    "method": "Compare final GREEN sourceSHA256 with scoped vet and on-disk go.mod/go.sum/internal Go files. Only three assigned sources differ from RED; parent-owned build/ and README are deliberately outside this comparison."
+  },
+  "coverage": [
+    "Real TLS1.3 httptest loopback and existing controller handler for Controller/Relay/Exit, remote actual version, explicit client rather than target private key, Controller inventory true/false preservation.",
+    "Server CA, expected UUID/role, signed URI UUID/role despite matching DNS, wrong DNS, TLS1.2 refusal; non-Controller/unlisted/untrusted/expired/missing/malformed/mismatching client key/certificate, directory and symlink key refusal.",
+    "Missing/invalid/relative/unclean invocation; malformed/duplicate/unknown/incompatible/nonloopback bootstrap. Generic stderr excludes sensitive paths, key/cert delimiters and response-body sentinel.",
+    "301/302/307/308 targets receive zero calls; proxy fixture receives zero calls while proxy environment variables are set. Source explicitly sets Proxy=nil (stdlib proxy also special-cases loopback).",
+    "Oversized, malformed, unknown, duplicate, alias, nested invalid, omitted/null capability, trailing, incompatible version/schema, mismatched role, invalid version/time/runtime/control/data/capabilities all refused with empty stdout.",
+    "Closed Controller, HTTP503, truncated body, cancelled context, caller header/body deadline and five-second hard timeout. Request cancellation observed server-side; full fixture file hash/mode/entry snapshots unchanged, including fake local DB/WAL/lock/journal; absent runtime/DB stays absent."
+  ],
+  "findings": {
+    "CLI-STATUS-01": "Implemented in repair_round1, confirmed by final GREEN; original RED preserved.",
+    "CLI-STATUS-02": "Corrected in repair_round2, confirmed by both healthy Controller controls and explicit true/false status preservation; initial failed GREEN preserved.",
+    "repairRoundsUsed": 2,
+    "furtherCorrection": "Stop and report if parent review finds another issue; no third correction round performed."
+  },
+  "limitationsAndParentNextStep": [
+    "Actual native daemon execution was NOT RUN: Windows native Store/lifecycle/C compiler gates remain blocked. This feature is verified against a real loopback TLS API fixture, not an installed daemon or DNS/data-plane service.",
+    "One subtest explicitly SKIP: Unix permission bits cannot validate Windows ACLs. Windows ACL support is not implemented or advertised. Key symlink and directory refusal did execute and PASS.",
+    "Local bootstrap/certificate/CA files are trusted operator inputs. Read-only filesystem access uses existing project conventions; no new cross-platform ACL or hostile local path-race guarantee is claimed.",
+    "No scanner or independent reviewer was run by this subagent; parent owns independent review/integration. No race/full suite, prior passing native tests, external/SSH/production call, install, dependency, worktree, Git mutation or publication occurred.",
+    "Final binary build is left to the parent-owned scoped build gate; not claimed here. Parent also owns README, SHA256SUMS and shared evidence reconciliation.",
+    "Only the three assigned source/test paths and this dedicated evidence directory were written. Root PROGRESS.md/HANDOFF.md and alternative state/handoff files were not created or modified."
+  ]
+}

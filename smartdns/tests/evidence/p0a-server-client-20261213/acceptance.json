@@ -1,0 +1,60 @@
+{
+  "decision": "SD-ADR-001",
+  "revision": 2,
+  "approvedUserTaskDate": "2026-12-13",
+  "kind": "Approved Server/Client architecture and acceptance-scope correction; documentation only",
+  "overallP0A": "PARTIAL",
+  "precedence": "Current platform requirements supersede historical Windows/ARM blocker/next-input statements. Original execution results and evidence are immutable history, not changed to PASS.",
+  "owner": "Parent is sole document/evidence/manifest writer and integrator; architect/reviewer have no writable paths",
+  "skills": ["writing-plans", "verification-before-completion"],
+  "stackEvidence": "smartdns/go.mod: standalone module, Go1.26.2 directive, stdlib HTTP/SQL, github.com/mattn/go-sqlite3 v1.14.42; no source/dependency change",
+  "serverPlatform": {
+    "targets": ["Linux/amd64", "Linux/arm64"],
+    "roles": ["Controller", "Relay", "Exit", "host lifecycle"],
+    "currentNativeFocus": "Linux/amd64",
+    "linuxARM64": {"status": "NOT TESTED / DEFERRED", "currentDeliveryCriterion": false, "runnerHardwareProvisioning": false},
+    "windowsServerOrNativeCore": {"status": "OUT OF SCOPE / NOT TARGETED", "nativeSQLiteAcceptanceRequired": false, "hostLifecycleAcceptanceRequired": false, "compilerOrPlatformPortRequired": false, "pastRuntimeTests": "NOT RUN; preserved"}
+  },
+  "clientPlatform": {
+    "intendedFamilies": ["Windows", "Linux", "macOS", "Android", "iOS/iPadOS", "Smart TV", "other DNS-configurable devices"],
+    "use": "Configure the DNS service address in existing device/network DNS settings; hostname/URL/trust for supported encrypted DNS as appropriate",
+    "requiredClientInstall": [],
+    "VPN_AIO_SmartDNSCore_VPNClient_AgentRequired": false,
+    "currentCompatibility": "NOT RUN / NOT IMPLEMENTED: P0A has no DNS data plane or operational client resolver evidence",
+    "futureStage": "P1/P2 data-plane acceptance, with actual device/system resolver plus protocol evidence; no Core installed on client",
+    "requiredEvidence": ["OS/version/firmware and device", "network Wi-Fi/mobile/router and DNS configuration scope", "resolver/endpoint/transport and advertised server capability", "auth/source binding/policy", "raw expected/actual query/response and application observations"],
+    "protocolChecks": ["DNS UDP and TCP framing", "TC to TCP fallback", "A/AAAA/CNAME/TTL/cache/NXDOMAIN/SERVFAIL", "IPv4/IPv6 where present", "DoT/DoH only if implemented/advertised and supported by device configuration", "TLS identity/bootstrap/timeout/fallback", "DoH protocol GET/POST separate from OS resolver method", "authorization/source binding and later implemented expiry/revoke", "actual resolver selection and bypass behavior"],
+    "documentedLimits": ["OS/version/OEM/firmware-specific DNS settings", "adapter/network precedence", "DHCP/router/split DNS", "Wi-Fi vs mobile configuration", "browser Secure DNS and application-fixed resolver/IP", "NAT/CGNAT shared identity", "multiple resolver order and cache", "DNSSEC rewritten-answer limitations", "DNS alone does not qualify all applications/QUIC/ECH/games"],
+    "authenticationBoundary": "Management/peer mTLS is not consumer DNS auth. Ordinary DNS has no product username/password field; source binding/policy uses observed source, NAT is not per-device identity, DoH token is not authorization for a later origin TCP connection.",
+    "archivedUDPAgent": "Not adopted as current product requirement; no mandatory client agent; UDP games remain separately unverified future scope"
+  },
+  "architecturePreserved": {
+    "management": "Single integrated VPN-AIO panel; existing P0B assignment/handoff/authorization remains required",
+    "core": "Independent module/API/DB/migration/config/process/service/build",
+    "mandatoryVPN_Tunnel_FRP_GOSTDependency": false,
+    "P0B": "NOT STARTED by this task",
+    "productionOrOtherModulesChanged": false
+  },
+  "acceptanceGates": {
+    "windowsNativeSQLite": {"status": "OUT OF SCOPE / NOT TARGETED", "P0AServerBlocker": false},
+    "windowsHostLifecycle": {"status": "OUT OF SCOPE / NOT TARGETED", "P0AServerBlocker": false},
+    "linuxAMD64Foundation": {"status": "PASS_BOUNDED_RETAINED", "evidence": "../p0a-20261212/verification.json; ../p0a-host-20261213/acceptance.json", "limits": "Private Native fixture only; no new execution or production install acceptance"},
+    "linuxHostLifecycle": {"status": "PASS_BOUNDED_RETAINED", "evidence": "../p0a-host-20261213/commands.json", "limits": "Foreground owner, actual children, IPC, cancellation/drain/cleanup and race; general install/boot, host kernel/power loss not inferred"},
+    "preWaitPIDRace": {"status": "NOT RUN", "owner": "Parent/Linux lifecycle qualification", "evidence": "../p0a-windows-native-20261213/pid-feasibility.json", "remaining": "No deterministic existing post-reap/pre-Wait-completion gate; actual selected wait/signal backend unverified; clarification does not resolve or waive it"},
+    "systemdReceiptsCleanup": {"status": "PASS_BOUNDED_RETAINED", "evidence": "../p0a-gaps-20261213/acceptance-final.json", "limits": "Previous temporary run02, two owner receipts, independent cleanup only; no repeated runtime/SSH/cleanup"},
+    "postWaitPIDReuse": {"status": "PASS_BOUNDED_RETAINED", "evidence": "../p0a-gaps-20261213/pid-native-01/pid-reuse-native.result.json", "topPass": 1, "subPass": 3, "rerun": false},
+    "independentCI": {"status": "BLOCKED / NOT RUN execution", "owner": "Future assigned CI integrator", "evidence": "../p0a-windows-native-20261213/ci-inspection.json; ../p0a-windows-native-20261213/ci-token-scope.json", "remaining": "Actual repo/admin/Actions and OAuth workflow access inspected; dedicated workflow absent, current scope does not create/dispatch it; ARM and Windows Core are not current mandatory jobs"},
+    "securityScanner": {"status": "NOT RUN / NOT AVAILABLE in inspected locations", "owner": "Security/runner owner for existing approved tools/data", "evidence": "../p0a-windows-native-20261213/windows-tools.json", "remaining": "Absent scanner/rules not installed; previous bounded static CLEAR is distinct from scanner/native security acceptance"},
+    "linuxARM64": {"status": "NOT TESTED / DEFERRED", "P0ACurrentDeliveryCriterion": false, "procurementOrRunnerWork": false},
+    "DNSClientCompatibility": {"status": "NOT RUN / NOT IMPLEMENTED", "owner": "Future data-plane implementer and client QA", "P0AManagementRuntimeGate": false, "scope": "Real DNS protocol/OS resolver and client policy checks, no Core/agent install"}
+  },
+  "verification": {
+    "selection": "UTF-8/Markdown fences/local links, limited architecture/acceptance review, baseline/delta SHA256 and Git integrity after final document writes",
+    "productTestsBuildsScanners": "NOT RUN: documentation-only changed input, no practical value in repeating unchanged product evidence",
+    "DNSClientRuntimeTests": "NOT RUN: DNS data plane unimplemented; no new client configuration or listener",
+    "newCI_SSH_Systemd_PID_ARMExecution": false,
+    "history": "Original manifests, archive and prior evidence files preserved; new manifest includes only this correction's changed/added files"
+  },
+  "prohibitedRootDocuments": "PROGRESS.md and HANDOFF.md NOT WRITTEN by preserved user prohibition; no substitute progress/handoff created",
+  "publicationInstallation": "No commit/push/merge/tag/publish/release, production operation, package/tool installation or system-setting change"
+}

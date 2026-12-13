@@ -1,0 +1,3 @@
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+AssertionError: ('/tmp/smartdns-p0a-acceptance-20261212-1855/bin/smartdnsctl', '6a10cd6951c12b168e0511c73e3df6432573904ef704eb0530bb8878a81455ff')

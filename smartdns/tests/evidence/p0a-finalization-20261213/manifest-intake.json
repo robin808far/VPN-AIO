@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "method": "Historical manifests layered in chronological order; docs manifest paths relative docs/smartdns, later manifests relative worktree root",
+  "layers": [
+    {
+      "path": "docs/smartdns/SHA256SUMS",
+      "SHA256": "137cffad741c2dd3a42f375a49d492ad7441c44ae1030264b0da2dbed814eb38",
+      "entries": 4
+    },
+    {
+      "path": "smartdns/SHA256SUMS",
+      "SHA256": "4ce9ab2e3751c10e6cfbe97abcfc3ad8bdd51a64c26904a2df654d22d0f505cf",
+      "entries": 349
+    },
+    {
+      "path": "smartdns/SHA256SUMS.final",
+      "SHA256": "ebab9c95067988ff3801c586811e8d366674dee5f8f94c17779e138821d4a8bb",
+      "entries": 531
+    },
+    {
+      "path": "smartdns/SHA256SUMS.windows-native-20261213",
+      "SHA256": "e7fda96c1edc6d36309888cf302a1cad1f7f1f02b5ac90f19d5eb03d43a134ae",
+      "entries": 43
+    },
+    {
+      "path": "smartdns/SHA256SUMS.server-client-20261213",
+      "SHA256": "5621d9c1ddf053022526fd0389876b04b85f5d1237a52118933ac7d890d3b983",
+      "entries": 9
+    }
+  ],
+  "latestCoveredEntries": 577,
+  "missing": [],
+  "mismatched": [],
+  "unlistedExceptManifestFiles": []
+}

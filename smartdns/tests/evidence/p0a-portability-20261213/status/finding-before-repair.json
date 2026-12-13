@@ -1,0 +1,14 @@
+{
+  "id": "CLI-STATUS-01",
+  "owner": "bounded status CLI backend subagent",
+  "state": "confirmed before implementation",
+  "rootCause": "Run has no status dispatch; explicit status invocations return unknown command / exit2 without requesting the target.",
+  "evidence": "red.stdout and red.json: real loopback TLS fixtures compile; healthy controller/relay/exit return exit2 instead of exit0; 8 top-level and 68 subtest failures, 1 top-level and 11 subtest passes, 1 explicit Unix-mode skip.",
+  "evidenceSHA256": "4e0997fecab872a8b053f3f41e94b0f719581548b777a5b64e07fc7dfe3f26d6",
+  "repair_round": 1,
+  "maxRepairRounds": 2,
+  "correction": "Add only status dispatch and a read-only, explicit-Controller mTLS client; fixed loopback URL, no proxy/redirect/retry, five-second deadline, bounded strict complete Status decoding, fail closed, generic errors and no local state access.",
+  "verificationCommand": "go test ./internal/cli -run '^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)' -count=1 -json -mod=readonly -timeout=45s",
+  "stopCondition": "One targeted GREEN run plus scoped vet pass, allowing only explicitly reported platform skips; otherwise inspect the concrete failure and allow at most one further correction round. Stop/report after two rounds; no full suite or speculative changes.",
+  "scope": "API fixture only; host lifecycle exit3 and local health remain unchanged. Native daemon, SQLite, ACL, ARM64 and scanner acceptance are not claimed."
+}

@@ -1,0 +1,206 @@
+{
+  "observedUTC": "2026-12-12T23:17:27.893769+00:00",
+  "method": "gh api --method GET only; no runner provisioning or dispatch",
+  "localWorkflowExists": false,
+  "localCODEOWNERS": {
+    ".github/CODEOWNERS": false,
+    "CODEOWNERS": false,
+    "docs/CODEOWNERS": false
+  },
+  "responses": [
+    {
+      "name": "repository",
+      "argv": [
+        "C:\\Program Files\\GitHub CLI\\gh.EXE",
+        "api",
+        "--method",
+        "GET",
+        "repos/robin808far/VPN-AIO",
+        "--jq",
+        "{full_name,default_branch,permissions,owner:.owner.login}"
+      ],
+      "startedUTC": "2026-12-12T23:17:25.440147+00:00",
+      "finishedUTC": "2026-12-12T23:17:26.762659+00:00",
+      "returncode": 0,
+      "stdout": "ci-repository.stdout",
+      "stdoutSHA256": "ca909f8c9f3351989d8d34aefc1d983f483db01c37afbeadca945baab4d78294",
+      "stderr": "ci-repository.stderr",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response": {
+        "default_branch": "main",
+        "full_name": "robin808far/VPN-AIO",
+        "owner": "robin808far",
+        "permissions": {
+          "admin": true,
+          "maintain": true,
+          "pull": true,
+          "push": true,
+          "triage": true
+        }
+      }
+    },
+    {
+      "name": "actions",
+      "argv": [
+        "C:\\Program Files\\GitHub CLI\\gh.EXE",
+        "api",
+        "--method",
+        "GET",
+        "repos/robin808far/VPN-AIO/actions/permissions"
+      ],
+      "startedUTC": "2026-12-12T23:17:25.440371+00:00",
+      "finishedUTC": "2026-12-12T23:17:26.670883+00:00",
+      "returncode": 0,
+      "stdout": "ci-actions.stdout",
+      "stdoutSHA256": "0bffee97e4ad52676c0127aacb5b4b304a2675f5c524de641acf1326e0b0e857",
+      "stderr": "ci-actions.stderr",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response": {
+        "enabled": true,
+        "allowed_actions": "all",
+        "sha_pinning_required": false
+      }
+    },
+    {
+      "name": "workflows",
+      "argv": [
+        "C:\\Program Files\\GitHub CLI\\gh.EXE",
+        "api",
+        "--method",
+        "GET",
+        "repos/robin808far/VPN-AIO/actions/workflows",
+        "--jq",
+        "{total_count,workflows:[.workflows[]|{id,path,state}]}"
+      ],
+      "startedUTC": "2026-12-12T23:17:25.440592+00:00",
+      "finishedUTC": "2026-12-12T23:17:26.657256+00:00",
+      "returncode": 0,
+      "stdout": "ci-workflows.stdout",
+      "stdoutSHA256": "86d016f9c475ea7153a725ee4813eef8c28980785fddd2e49b257f3d8f1faed9",
+      "stderr": "ci-workflows.stderr",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "response": {
+        "total_count": 5,
+        "workflows": [
+          {
+            "id": 425699298,
+            "path": ".github/workflows/cleanup_caches.yml",
+            "state": "active"
+          },
+          {
+            "id": 425699301,
+            "path": ".github/workflows/codeql.yml",
+            "state": "active"
+          },
+          {
+            "id": 429832364,
+            "path": ".github/workflows/vpn-aio-cache.yml",
+            "state": "active"
+          },
+          {
+            "id": 425699302,
+            "path": ".github/workflows/vpn-aio-check.yml",
+            "state": "active"
+          },
+          {
+            "id": 428068384,
+            "path": ".github/workflows/vpn-aio-release.yml",
+            "state": "active"
+          }
+        ]
+      }
+    },
+    {
+      "name": "branch",
+      "argv": [
+        "C:\\Program Files\\GitHub CLI\\gh.EXE",
+        "api",
+        "--method",
+        "GET",
+        "repos/robin808far/VPN-AIO/branches/design%2Fsmartdns-unified-panel-20261212",
+        "--jq",
+        "{name,commit:.commit.sha,protected}"
+      ],
+      "startedUTC": "2026-12-12T23:17:25.440986+00:00",
+      "finishedUTC": "2026-12-12T23:17:26.672740+00:00",
+      "returncode": 1,
+      "stdout": "ci-branch.stdout",
+      "stdoutSHA256": "35a8e0403a6493e9dfa44e29a817364187590ba2fc33c970e82b038b568d4256",
+      "stderr": "ci-branch.stderr",
+      "stderrSHA256": "ab805aaf03e24b234a15d0c2af0770edf18cf3c8322e2e5c76cd4a8e3f2f48db",
+      "response": {
+        "message": "Branch not found",
+        "documentation_url": "https://docs.github.com/rest/branches/branches#get-a-branch",
+        "status": "404"
+      }
+    },
+    {
+      "name": "codeowners-github",
+      "argv": [
+        "C:\\Program Files\\GitHub CLI\\gh.EXE",
+        "api",
+        "--method",
+        "GET",
+        "repos/robin808far/VPN-AIO/contents/.github/CODEOWNERS?ref=main"
+      ],
+      "startedUTC": "2026-12-12T23:17:26.657321+00:00",
+      "finishedUTC": "2026-12-12T23:17:27.893468+00:00",
+      "returncode": 1,
+      "stdout": "ci-codeowners-github.stdout",
+      "stdoutSHA256": "e45906ce02e79f16fb87a838d86bb4e497e37a9591f97608fa013bbcd8b9cbc2",
+      "stderr": "ci-codeowners-github.stderr",
+      "stderrSHA256": "d2c8985c89b29a842ac4946d13bdbc297709f44f20bb968faf9682664b211db6",
+      "response": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",
+        "status": "404"
+      }
+    },
+    {
+      "name": "codeowners-root",
+      "argv": [
+        "C:\\Program Files\\GitHub CLI\\gh.EXE",
+        "api",
+        "--method",
+        "GET",
+        "repos/robin808far/VPN-AIO/contents/CODEOWNERS?ref=main"
+      ],
+      "startedUTC": "2026-12-12T23:17:26.670933+00:00",
+      "finishedUTC": "2026-12-12T23:17:27.841028+00:00",
+      "returncode": 1,
+      "stdout": "ci-codeowners-root.stdout",
+      "stdoutSHA256": "e45906ce02e79f16fb87a838d86bb4e497e37a9591f97608fa013bbcd8b9cbc2",
+      "stderr": "ci-codeowners-root.stderr",
+      "stderrSHA256": "d2c8985c89b29a842ac4946d13bdbc297709f44f20bb968faf9682664b211db6",
+      "response": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",
+        "status": "404"
+      }
+    },
+    {
+      "name": "codeowners-docs",
+      "argv": [
+        "C:\\Program Files\\GitHub CLI\\gh.EXE",
+        "api",
+        "--method",
+        "GET",
+        "repos/robin808far/VPN-AIO/contents/docs/CODEOWNERS?ref=main"
+      ],
+      "startedUTC": "2026-12-12T23:17:26.672787+00:00",
+      "finishedUTC": "2026-12-12T23:17:27.878046+00:00",
+      "returncode": 1,
+      "stdout": "ci-codeowners-docs.stdout",
+      "stdoutSHA256": "e45906ce02e79f16fb87a838d86bb4e497e37a9591f97608fa013bbcd8b9cbc2",
+      "stderr": "ci-codeowners-docs.stderr",
+      "stderrSHA256": "d2c8985c89b29a842ac4946d13bdbc297709f44f20bb968faf9682664b211db6",
+      "response": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/repos/contents#get-repository-content",
+        "status": "404"
+      }
+    }
+  ],
+  "newWorkflowWrites": false,
+  "CIExecution": false
+}

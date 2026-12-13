@@ -1,0 +1,49 @@
+{
+  "argv": [
+    "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+    "test",
+    "-mod=readonly",
+    "-count=1",
+    "-timeout=15s",
+    "-json",
+    "./internal/lifecycle",
+    "-run",
+    "^TestHostConflictingRequestID"
+  ],
+  "cwd": "/tmp/smartdns-p0a-acceptance-20261212-1855/host-conflict-red-20261213/source",
+  "elapsedSeconds": 4.797858880017884,
+  "environment": {
+    "CC": "/tmp/vpn-aio-v740-validation.X6T4PG/toolchain/usr/bin/x86_64-linux-gnu-gcc-13",
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOCACHE": "/tmp/smartdns-p0a-acceptance-20261212-1855/gocache",
+    "GOENV": "off",
+    "GOFLAGS": "",
+    "GOMAXPROCS": "2",
+    "GOMODCACHE": "/tmp/smartdns-p0a-acceptance-20261212-1855/modcache",
+    "GOOS": "linux",
+    "GOPATH": "/tmp/smartdns-p0a-acceptance-20261212-1855/gopath",
+    "GOPROXY": "off",
+    "GOROOT": "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go",
+    "GOSUMDB": "off",
+    "GOTMPDIR": "/tmp/smartdns-p0a-acceptance-20261212-1855/gotmp",
+    "GOTOOLCHAIN": "local",
+    "GOVCS": "*:off",
+    "GOWORK": "off",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "LD_LIBRARY_PATH": "/tmp/vpn-aio-v740-validation.X6T4PG/toolchain/usr/lib/x86_64-linux-gnu",
+    "PATH": "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin:/tmp/vpn-aio-v740-validation.X6T4PG/bin:/tmp/vpn-aio-v740-validation.X6T4PG/toolchain/usr/bin:/usr/sbin:/usr/bin:/bin",
+    "TMPDIR": "/tmp/smartdns-p0a-acceptance-20261212-1855/tmp",
+    "TZ": "UTC"
+  },
+  "logSHA256": "0f33bdecd4b9ea7d80eb68d6fed9bdf62d5cebad9a655cecd9d75d00be5d24f5",
+  "name": "host-conflict-red",
+  "returncode": 1,
+  "sourceMatchesInput": true,
+  "startedUTC": "2026-12-12T21:37:32Z",
+  "tests": {
+    "github.com/robin808far/VPN-AIO/smartdns/internal/lifecycle/TestHostConflictingRequestIDCannotReportAnotherSuccess": "fail"
+  },
+  "timedOut": false
+}

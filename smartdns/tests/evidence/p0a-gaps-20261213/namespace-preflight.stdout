@@ -1,0 +1,5 @@
+{
+  "rc": 0,
+  "stdout": "{\n  \"pid\": 1,\n  \"hostNamespaces\": {\n    \"pid\": \"pid:[4026531836]\",\n    \"mnt\": \"mnt:[4026531841]\",\n    \"net\": \"net:[4026531840]\"\n  },\n  \"privateNamespaces\": {\n    \"pid\": \"pid:[4026532632]\",\n    \"mnt\": \"mnt:[4026532631]\",\n    \"net\": \"net:[4026532633]\"\n  },\n  \"forcedHelperPID\": 12000,\n  \"helperExit\": 0,\n  \"scope\": \"private PID namespace only\",\n  \"initialPIDNamespaceUnchanged\": true\n}\n",
+  "stderr": ""
+}

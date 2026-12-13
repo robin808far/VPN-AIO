@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "go",
+    "version"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T22:04:56.029775+00:00",
+  "finishedUTC": "2026-12-12T22:04:56.091888+00:00",
+  "rc": 0,
+  "stdoutSHA256": "bd74e61f96314b4c2e72e63319395345bc2817752bbdd3fc177a9edb2eb2ba14",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,39 @@
+{
+  "utc": "2026-12-12T21:50:02.023955+00:00",
+  "finalGoInputsMatched": true,
+  "nativeTopPass": 15,
+  "nativeSubPass": 24,
+  "newRaceTopPass": 29,
+  "newRaceSubPass": 106,
+  "testFail": 0,
+  "testSkip": 0,
+  "actualOwnerAndDaemonRaceInstrumented": true,
+  "priorEvidenceFilesMatched": 144,
+  "protectedTrackedFilesMatched": 998,
+  "indexRefsUnchanged": true,
+  "formatting": "PASS",
+  "utf8AndWhitespace": "PASS",
+  "unchangedPriorProductChecks": "NOT RUN: reuse valid retained evidence",
+  "stoppedScope": "P0-B/Tunnel/Release/Production untouched; no publication or root progress/handoff writes",
+  "sourceSHA256": {
+    "tests/integration/host_lifecycle_linux_cgo_test.go": "bbcc71dac69ba52ab24bed774186d996d9cdd4040ddc1c2f4d6c7630672f6512",
+    "tests/integration/host_signals_linux_cgo_test.go": "97563bbfe97b14871208ca8ce73088d12d2aca770b338e98d0c87fef4823f895",
+    "internal/cli/cli.go": "f0f242c263183389a205af64c7ad4dec538890782edeb133cf5129e13b75ccca",
+    "internal/cli/host.go": "ab70d86cf052dad6e9c5ecc9cd37338894737c5b295d8bae5cf9f78bca38e5c7",
+    "internal/cli/host_test.go": "068f0eeb10452a2ec76ff4add605d75af734e508c99f466fd7c5f57d60fa8938",
+    "internal/lifecycle/host.go": "5771b876ddf04d49fd07a5ac84e810e142c5417a7144d0a4ef52f70e75363218",
+    "internal/lifecycle/host_inventory_test.go": "f4854bb458512e19da19e43ef99727f89ea06af2a55c769d66e7360159d7dc1e",
+    "internal/lifecycle/host_linux.go": "e732f4a3dda9d45c30e72e520db6142a46038a18aca6a3fc0ee02d0d07c497e1",
+    "internal/lifecycle/host_linux_cgo_test.go": "3ff3f4adb9d0725aaea071730a9a78c05e93a4c9954dae88ec55da7fcc4a5c77",
+    "internal/lifecycle/host_observation_linux_cgo_test.go": "789454feefbc3283cdafb8a12276ed6451461473e0e0f38b27ca3f9459f48864",
+    "internal/lifecycle/host_unsupported.go": "02bfb69383f628cf88a190e36a1c8fc1d414ebd620fadacdf153acbad1ad66e8"
+  },
+  "commands": [
+    "host-final-native",
+    "host-cli-race-new",
+    "host-final-vet",
+    "host-final-build",
+    "host-final-ctl-version",
+    "host-final-daemon-version"
+  ]
+}

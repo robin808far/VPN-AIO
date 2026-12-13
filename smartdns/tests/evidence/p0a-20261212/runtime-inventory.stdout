@@ -1,0 +1,53 @@
+{
+  "utc": "2026-12-12T20:34:41.878682+00:00",
+  "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "uid": 0,
+  "go": "go version go1.27.5 linux/amd64",
+  "binaries": {
+    "smartdnsctl": {
+      "sha256": "d03bebe0ada2fd88db540408cd7afd70772c21852588e251fc4bc1df647220b0",
+      "bytes": 9965544,
+      "argv": [
+        "/tmp/smartdns-p0a-acceptance-20261212-1855/p0a-final-native-20261212/smartdnsctl",
+        "version"
+      ],
+      "returncode": 0,
+      "stdout": "smartdns 0.0.0-p0a\n",
+      "stderr": "",
+      "buildInfo": "/tmp/smartdns-p0a-acceptance-20261212-1855/p0a-final-native-20261212/smartdnsctl: go1.27.5\n\tpath\tgithub.com/robin808far/VPN-AIO/smartdns/cmd/smartdnsctl\n\tmod\tgithub.com/robin808far/VPN-AIO/smartdns\t(devel)\t\n\tdep\tgithub.com/mattn/go-sqlite3\tv1.14.42\th1:MigqEP4ZmHw3aIdIT7T+9TLa90Z6smwcthx+Azv4Cgo=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tDefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+      "file": "/tmp/smartdns-p0a-acceptance-20261212-1855/p0a-final-native-20261212/smartdnsctl: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=38e216295562600dd7dedeb8588e25a9f7d72382, for GNU/Linux 3.2.0, with debug_info, not stripped"
+    },
+    "smartdnsd": {
+      "sha256": "97b4ebbd25e5fcb9ca8c72d94cb8a8ef6ca214b0acfae3b5ecf80251f6ae9e20",
+      "bytes": 14808664,
+      "argv": [
+        "/tmp/smartdns-p0a-acceptance-20261212-1855/p0a-final-native-20261212/smartdnsd",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "smartdns 0.0.0-p0a\n",
+      "stderr": "",
+      "buildInfo": "/tmp/smartdns-p0a-acceptance-20261212-1855/p0a-final-native-20261212/smartdnsd: go1.27.5\n\tpath\tgithub.com/robin808far/VPN-AIO/smartdns/cmd/smartdnsd\n\tmod\tgithub.com/robin808far/VPN-AIO/smartdns\t(devel)\t\n\tdep\tgithub.com/mattn/go-sqlite3\tv1.14.42\th1:MigqEP4ZmHw3aIdIT7T+9TLa90Z6smwcthx+Azv4Cgo=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tDefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+      "file": "/tmp/smartdns-p0a-acceptance-20261212-1855/p0a-final-native-20261212/smartdnsd: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=a93fd5184d2a42c7057e2c523f4c69139edcd960, for GNU/Linux 3.2.0, with debug_info, not stripped"
+    }
+  },
+  "matchingProcesses": [],
+  "scanners": {
+    "govulncheck": {
+      "path": null,
+      "portable": [],
+      "status": "BLOCKED"
+    },
+    "semgrep": {
+      "path": null,
+      "portable": [],
+      "status": "BLOCKED"
+    },
+    "gitleaks": {
+      "path": null,
+      "portable": [],
+      "status": "BLOCKED"
+    }
+  }
+}

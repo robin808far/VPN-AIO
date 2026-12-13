@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-12T21:15:07.369477+00:00",
+  "startingManifestSHA256": "993223d190a5372243b4584ec6fb6ef23e335aedc9765b38d0ba882878932500",
+  "branch": "design/smartdns-unified-panel-20261212",
+  "head": "25de975e063b863f33630cfc13dec20d307d0106",
+  "trackedFilesMatched": 998,
+  "rootProgressSHA256": "4c7940435129bbae39411fe3307cf74ec35b34d77793a39dc9d3f20899412cd4",
+  "rootHandoffSHA256": "6a979ed7d28c7cb59fa44ff9d91e0b81010b0f9ad24612fb644784c076ccc226",
+  "rootDocumentsWritten": false,
+  "priorEvidenceFilesMatched": 80,
+  "modifiedStartingFiles": [
+    "smartdns/build/verify.ps1",
+    "smartdns/build/verify.sh",
+    "smartdns/internal/cli/cli.go",
+    "smartdns/README.md"
+  ],
+  "indexUnchanged": true,
+  "refsUnchanged": true,
+  "staged": 0,
+  "statusEntries": 225,
+  "remainingAcceptance": "PARTIAL: Windows native/ARM64 native/host adapter/independent CI/scanners BLOCKED",
+  "productionActions": "NONE; no SSH, host service, network, deployment or external workflow operation",
+  "tunnelReleaseScope": "No writes or tests; tracked files match; other worktrees not entered or mutated",
+  "manifestRule": "smartdns/SHA256SUMS covers all current smartdns/ and preserved docs/smartdns/ files except itself; final digest is printed, avoiding a self-referential hash"
+}

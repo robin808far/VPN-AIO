@@ -1,0 +1,116 @@
+{
+  "utc": "2026-12-12T20:56:56.090166+00:00",
+  "purpose": "Remaining Host CLI contract and path ownership; read-only architecture analysis, not a host adapter acceptance result",
+  "architectureReview": {
+    "session": "ses_d93fdf0a5ffen5APktkDDBUTgV",
+    "execution": "NOT RUN; read-only analysis",
+    "conclusion": "One-shot CLI cannot own detached ProcessManager children; existing systemd supervisor contract can support a separate typed host adapter. No new supervisor is required."
+  },
+  "capabilities": [
+    {
+      "component": "Core management API",
+      "paths": [
+        "smartdns/internal/controller/controller.go",
+        "smartdns/internal/daemon/daemon.go"
+      ],
+      "exists": "API1 status/capabilities, role-bound loopback mTLS, Controller inventory/config/jobs; no operational DNS/forwarding",
+      "hostDependency": "No panel dependency; requires native Store runtime for daemon"
+    },
+    {
+      "component": "Lifecycle Broker",
+      "paths": [
+        "smartdns/internal/lifecycle/broker.go",
+        "smartdns/internal/store/journal.go"
+      ],
+      "exists": "Exclusive canonical journal, typed owned targets, durable intent/unknown and no replay",
+      "hostDependency": "Manager implementation controls effects; journal is not a supervisor"
+    },
+    {
+      "component": "ProcessManager",
+      "paths": [
+        "smartdns/internal/lifecycle/process_linux.go",
+        "smartdns/internal/lifecycle/process.go"
+      ],
+      "exists": "Linux owned child handles/readiness/pins; manager lifetime locks; Pdeathsig SIGKILL; no adoption",
+      "hostDependency": "Does not implement durable one-shot start/stop; host unit adapter needed"
+    },
+    {
+      "component": "ArtifactManager",
+      "paths": [
+        "smartdns/internal/lifecycle/artifact_linux.go",
+        "smartdns/internal/lifecycle/artifact.go"
+      ],
+      "exists": "Private fixture stage/hash/receipt/update/explicit rollback/retained-data uninstall",
+      "hostDependency": "Private root/UID/inode/fsync semantics do not qualify /opt system installation or current symlink"
+    },
+    {
+      "component": "CLI",
+      "paths": [
+        "smartdns/internal/cli/cli.go",
+        "smartdns/internal/cli/journal.go"
+      ],
+      "exists": "version, config validate, local diagnostic health, idle journal read; host mutations exit3",
+      "newIndependentWork": "Bounded authenticated status command; implementation/QA recorded separately"
+    },
+    {
+      "component": "Deployment templates",
+      "paths": [
+        "smartdns/deploy/systemd/vpn-aio-smartdns-controller.service",
+        "smartdns/deploy/systemd/vpn-aio-smartdns-relay@.service",
+        "smartdns/deploy/systemd/vpn-aio-smartdns-exit@.service"
+      ],
+      "exists": "Uninstalled templates reference /opt/vpn-aio-smartdns/current and independent users",
+      "hostDependency": "Ownership/install-unit/receipt contract and disposable systemd gate remain absent"
+    }
+  ],
+  "ownership": [
+    {
+      "scope": "Independent SmartDNS host adapter",
+      "paths": [
+        "smartdns/internal/lifecycle/",
+        "smartdns/internal/cli/",
+        "smartdns/deploy/"
+      ],
+      "requiredOwner": "SmartDNS runtime/platform owner; parent for this continuation",
+      "current": "Can be implemented in module; not blocked by shared panel ownership",
+      "blocker": "No implemented target->unit/UID/config/artifact inventory or host install receipt/reconcile; no available explicitly isolated systemd fixture. No host operations authorized."
+    },
+    {
+      "scope": "Panel lifecycle/BFF",
+      "paths": [
+        "web/service/smartdns_lifecycle.go (proposed)",
+        "web/controller/smartdns_module.go (proposed)",
+        "web/web.go",
+        "main.go",
+        "web/controller/api.go"
+      ],
+      "requiredOwner": "Panel integrator with current shared-file owners and explicit handoff/hash",
+      "current": "BLOCKED; P0-B excluded; no writes"
+    },
+    {
+      "scope": "Shared installer/startup",
+      "paths": [
+        "install.sh",
+        "deploy.sh",
+        "vpn-aio.sh",
+        "main.go",
+        "web/web.go"
+      ],
+      "requiredOwner": "Panel/installer integrator + relevant Core owners",
+      "current": "BLOCKED; outside independent scope; no writes"
+    },
+    {
+      "scope": "Host resources",
+      "paths": [
+        "/etc/systemd/system/vpn-aio-smartdns-*",
+        "/etc/vpn-aio-smartdns/",
+        "/opt/vpn-aio-smartdns/",
+        "system users/groups and service manager"
+      ],
+      "requiredOwner": "Authorized disposable host/runtime owner",
+      "current": "NOT RUN; no host install/user/unit/process/firewall/network changes"
+    }
+  ],
+  "hostLifecycleStatus": "BLOCKED: explicit independent implementation and runtime qualification gap; not represented as a shared-file-only blocker",
+  "constraints": "No P0-B, systemd execution, production, new tools/dependencies, commits/publication, root progress/handoff writes. Parent owns report."
+}

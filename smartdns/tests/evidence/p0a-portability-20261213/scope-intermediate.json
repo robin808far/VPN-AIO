@@ -1,0 +1,23 @@
+{
+  "utc": "2026-12-12T21:01:25.779282+00:00",
+  "currentBranch": "design/smartdns-unified-panel-20261212",
+  "head": "25de975e063b863f33630cfc13dec20d307d0106",
+  "inheritedTrackedFiles": 998,
+  "allInheritedTrackedFilesMatch": true,
+  "refsMatch": true,
+  "indexMatches": true,
+  "protectedRootDocuments": {
+    "PROGRESS.md": "4c7940435129bbae39411fe3307cf74ec35b34d77793a39dc9d3f20899412cd4",
+    "HANDOFF.md": "6a979ed7d28c7cb59fa44ff9d91e0b81010b0f9ad24612fb644784c076ccc226"
+  },
+  "dedicatedWorkflowExists": false,
+  "existingWorkflowHashes": {
+    ".github/workflows/cleanup_caches.yml": "2847b99cd3b7ec803a871aec2040506291f0551a275830627acd0a4ba6415ec4",
+    ".github/workflows/codeql.yml": "a352c823a607ae1130a67e0cf9f6e2e455a2c29b92f6fea08b04227c2b49345a",
+    ".github/workflows/vpn-aio-cache.yml": "8a7253b213cb88f40f4e8781cddeb5d7db39df2553d627b3c9ac1f273f7e6461",
+    ".github/workflows/vpn-aio-check.yml": "fd12129d1a572b6721eb4f4e76759a2422ad58cd861b6a68ab761deb2ade0e90",
+    ".github/workflows/vpn-aio-release.yml": "8700c169121c7294dda3d93c24d4dee7bd8183cf1064d1b31092089bf9dfebf1"
+  },
+  "scope": "Working tree snapshot only; no claim other concurrent worktrees stopped; this task performs no server/Release/Production action",
+  "progressUpdate": "NOT WRITTEN by explicit user prohibition; no replacement continuity file"
+}

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "pwsh",
+    "-NoProfile",
+    "-Command",
+    "$env:GOTOOLCHAIN='local'; go version; go env -json GOHOSTOS GOHOSTARCH GOOS GOARCH CGO_ENABLED CC GOROOT GOPATH GOMODCACHE; Get-Command gcc,clang,clang-cl,cl,zig,govulncheck,semgrep,gitleaks,gosec,osv-scanner -ErrorAction SilentlyContinue | Select-Object Name,Source | ConvertTo-Json; & 'C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe' -all -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath; wsl --list --quiet"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T21:57:01.270949+00:00",
+  "finishedUTC": "2026-12-12T21:57:03.634386+00:00",
+  "rc": 0,
+  "stdoutSHA256": "f64832d34e2b92ba5c5d5279e54c90ea4b5e7443bd3816a96a72c6084f291730",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

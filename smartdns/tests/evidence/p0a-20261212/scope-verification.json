@@ -1,0 +1,45 @@
+{
+  "utc": "2026-12-12T20:40:09.292545+00:00",
+  "branch": "design/smartdns-unified-panel-20261212",
+  "head": "25de975e063b863f33630cfc13dec20d307d0106",
+  "staged": 0,
+  "inheritedTrackedFilesUnchanged": 998,
+  "indexSHA256": "112c44382a74ccb058438194fed3de53b7fdc112b78b3743a722aeae3dd4d046",
+  "testedSourceUnchanged": true,
+  "outsideScopeChanges": [],
+  "progressAndHandoffUnchanged": true,
+  "changedGoFiles": [
+    "smartdns/tests/integration/artifact_lifecycle_linux_cgo_test.go",
+    "smartdns/tests/integration/artifact_start_guard_linux_cgo_test.go",
+    "smartdns/internal/cli/cli.go",
+    "smartdns/internal/lifecycle/artifact_interruption_linux_cgo_test.go",
+    "smartdns/internal/lifecycle/artifact_linux.go",
+    "smartdns/internal/lifecycle/process.go",
+    "smartdns/internal/lifecycle/process_linux.go"
+  ],
+  "gofmt": {
+    "argv": [
+      "gofmt",
+      "-l",
+      "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\tests\\integration\\artifact_lifecycle_linux_cgo_test.go",
+      "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\tests\\integration\\artifact_start_guard_linux_cgo_test.go",
+      "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\internal\\cli\\cli.go",
+      "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\internal\\lifecycle\\artifact_interruption_linux_cgo_test.go",
+      "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\internal\\lifecycle\\artifact_linux.go",
+      "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\internal\\lifecycle\\process.go",
+      "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\internal\\lifecycle\\process_linux.go"
+    ],
+    "rc": 0,
+    "stdout": ""
+  },
+  "binarySHA256": {
+    "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\p0a-final-acceptance-20261212\\p0a-final-native-20261212\\evidence\\smartdnsctl": "d03bebe0ada2fd88db540408cd7afd70772c21852588e251fc4bc1df647220b0",
+    "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\p0a-final-acceptance-20261212\\p0a-final-native-20261212\\evidence\\smartdnsd": "97b4ebbd25e5fcb9ca8c72d94cb8a8ef6ca214b0acfae3b5ecf80251f6ae9e20",
+    "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\p0a-final-acceptance-20261212\\windows-final\\windows\\smartdnsctl.exe": "434afc5a1de708d34191abfadd39b128e6590d3d7e3b509c58908947aa9b2303",
+    "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\p0a-final-acceptance-20261212\\windows-final\\windows\\smartdnsd.exe": "e307370b7dde00eb66ec06295a0b6df186d60ca41d011eafef64ffa8b44e355e",
+    "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\p0a-final-acceptance-20261212\\windows-final\\linux-arm64\\smartdnsctl": "7c2238442b707f520f2b17eb0e62aa020b84e2385512e4e81b2cc168840a18fc",
+    "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-acceptance-20261212\\p0a-final-acceptance-20261212\\windows-final\\linux-arm64\\smartdnsd": "25fdef2ae1afbb7c9fd4861baf3e960d7b0efa52cc9b0e4fd15daea77cd32104"
+  },
+  "nativeMatchingProcesses": [],
+  "note": "No operations on Tunnel/Release worktrees or Production; unrelated concurrent development is not claimed frozen."
+}

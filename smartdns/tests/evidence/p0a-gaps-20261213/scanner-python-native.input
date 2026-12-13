@@ -1,0 +1,1 @@
+import importlib.util,json; print(json.dumps({'semgrepModule':importlib.util.find_spec('semgrep') is not None}))

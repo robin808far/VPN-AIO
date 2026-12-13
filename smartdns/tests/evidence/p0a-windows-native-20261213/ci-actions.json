@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "C:\\Program Files\\GitHub CLI\\gh.EXE",
+    "api",
+    "--method",
+    "GET",
+    "repos/robin808far/VPN-AIO/actions/permissions"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T22:49:54.377460+00:00",
+  "finishedUTC": "2026-12-12T22:49:55.731405+00:00",
+  "returncode": 0,
+  "timedOut": false,
+  "stdout": "ci-actions.stdout",
+  "stdoutSHA256": "0bffee97e4ad52676c0127aacb5b4b304a2675f5c524de641acf1326e0b0e857",
+  "stderr": "ci-actions.stderr",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

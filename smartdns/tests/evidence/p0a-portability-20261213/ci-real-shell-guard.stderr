@@ -1,0 +1,1 @@
+BLOCKED: native acceptance requires matching Linux host/target, CGO_ENABLED=1 and a C compiler. Cross-build and Windows are not native lifecycle acceptance.

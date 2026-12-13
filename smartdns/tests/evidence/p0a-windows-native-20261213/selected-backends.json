@@ -1,0 +1,113 @@
+{
+  "argv": [
+    "C:\\Program Files\\Go\\bin\\go.EXE",
+    "list",
+    "-mod=readonly",
+    "-f",
+    "{{.ImportPath}}|{{join .GoFiles \",\"}}|{{join .CgoFiles \",\"}}|{{join .TestGoFiles \",\"}}|{{join .XTestGoFiles \",\"}}|{{join .IgnoredGoFiles \",\"}}",
+    "./internal/store",
+    "./internal/lifecycle",
+    "./tests/integration"
+  ],
+  "startedUTC": "2026-12-12T22:55:10.624760+00:00",
+  "finishedUTC": "2026-12-12T22:55:10.767681+00:00",
+  "returncode": 0,
+  "packages": [
+    {
+      "importPath": "github.com/robin808far/VPN-AIO/smartdns/internal/store",
+      "GoFiles": [
+        "credentials.go",
+        "enrollment.go",
+        "journal.go",
+        "journal_lock_unsupported.go",
+        "journal_read.go",
+        "journal_read_unsupported.go",
+        "sqlite_nocgo.go",
+        "store.go"
+      ],
+      "CgoFiles": [],
+      "TestGoFiles": [
+        "store_test.go"
+      ],
+      "XTestGoFiles": [],
+      "IgnoredGoFiles": [
+        "credentials_cgo_test.go",
+        "enrollment_cgo_test.go",
+        "journal_cgo_test.go",
+        "journal_lock_linux.go",
+        "journal_read_bounds_linux_cgo_test.go",
+        "journal_read_linux_cgo.go",
+        "journal_read_linux_cgo_test.go",
+        "native_acceptance_cgo_test.go",
+        "ownership_linux_cgo_test.go",
+        "sqlite_cgo.go",
+        "store_cgo_test.go"
+      ]
+    },
+    {
+      "importPath": "github.com/robin808far/VPN-AIO/smartdns/internal/lifecycle",
+      "GoFiles": [
+        "artifact.go",
+        "artifact_unsupported.go",
+        "broker.go",
+        "host.go",
+        "host_unsupported.go",
+        "process.go",
+        "process_unsupported.go"
+      ],
+      "CgoFiles": [],
+      "TestGoFiles": [
+        "artifact_request_test.go",
+        "artifact_test.go",
+        "bootstrap_test.go",
+        "broker_test.go",
+        "host_inventory_test.go"
+      ],
+      "XTestGoFiles": [],
+      "IgnoredGoFiles": [
+        "artifact_crash_linux_cgo_test.go",
+        "artifact_database_linux_cgo.go",
+        "artifact_database_linux_nocgo.go",
+        "artifact_interruption_linux_cgo_test.go",
+        "artifact_linux.go",
+        "artifact_linux_cgo_test.go",
+        "artifact_linux_test.go",
+        "artifact_persistence_linux_cgo_test.go",
+        "broker_acceptance_linux_cgo_test.go",
+        "host_linux.go",
+        "host_linux_cgo_test.go",
+        "host_observation_linux_cgo_test.go",
+        "persistence_cgo_test.go",
+        "process_linux.go",
+        "process_linux_test.go",
+        "process_pid_reuse_linux_test.go"
+      ]
+    },
+    {
+      "importPath": "github.com/robin808far/VPN-AIO/smartdns/tests/integration",
+      "GoFiles": [],
+      "CgoFiles": [],
+      "TestGoFiles": [
+        "independence_test.go"
+      ],
+      "XTestGoFiles": [],
+      "IgnoredGoFiles": [
+        "artifact_lifecycle_linux_cgo_test.go",
+        "artifact_start_guard_linux_cgo_test.go",
+        "host_lifecycle_linux_cgo_test.go",
+        "host_signals_linux_cgo_test.go",
+        "process_lifecycle_linux_cgo_test.go",
+        "process_owner_crash_linux_cgo_test.go",
+        "restore_linux_cgo_test.go",
+        "sqlite_mtls_cgo_test.go",
+        "systemd_user_linux_cgo_test.go"
+      ]
+    }
+  ],
+  "stdout": "selected-backends.stdout",
+  "stdoutSHA256": "36fdb6d9c153571f485599c9ad764b8fa37d64306ee407331d904a0216d1ded9",
+  "stderr": "selected-backends.stderr",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "Actual Windows/CGO0 Go build selection metadata only; no compilation/test, no cross-target override",
+  "sourceSHA256": "1c930b31d269b4ecaefd1d3c8d1a3ae2c68a69a4fafd4222f364fd742c672bd5"
+}

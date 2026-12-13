@@ -1,0 +1,22 @@
+rules:
+  - id: smartdns-private-key-material
+    languages: [generic]
+    message: A private key header requires secret triage before publication.
+    severity: ERROR
+    patterns:
+      - pattern-regex: '-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'
+  - id: smartdns-world-writable-service-state
+    languages: [generic]
+    message: Service state must not be world writable.
+    severity: ERROR
+    pattern-regex: '(?m)^\s*(?:UMask=0{0,2}0\b|(?:DirectoryMode|RuntimeDirectoryMode|StateDirectoryMode)=0?777\b)'
+  - id: smartdns-workflow-write-all
+    languages: [yaml]
+    message: SmartDNS CI token must keep read-only permissions.
+    severity: ERROR
+    pattern: 'permissions: write-all'
+  - id: smartdns-shell-download-execute
+    languages: [generic]
+    message: Downloaded shell input must be verified before execution.
+    severity: ERROR
+    pattern-regex: '(?:curl|wget)[^\n|]*\|\s*(?:sudo\s+)?(?:ba)?sh\b'

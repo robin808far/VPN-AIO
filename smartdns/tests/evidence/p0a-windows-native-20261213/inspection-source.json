@@ -1,0 +1,5 @@
+{
+  "source": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-windows-native-20261213\\inspect.py",
+  "SHA256": "793fdd36fcd5ee3f343469b1d7dfe09a9b7d9d767a843bfa08ebc57071f93850",
+  "changes": "Only new acceptance evidence; no product test/build/CGO compile, SSH, scanner or signal executed"
+}

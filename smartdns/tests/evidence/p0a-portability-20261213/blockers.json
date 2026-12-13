@@ -1,0 +1,30 @@
+{
+  "baseline": "993223d190a5372243b4584ec6fb6ef23e335aedc9765b38d0ba882878932500",
+  "timestampUTC": "2026-12-12T20:59:51.486744+00:00",
+  "nativeWindows": {
+    "implementation": "PARTIAL",
+    "verification": "BLOCKED",
+    "reason": "Go1.27.4 windows/amd64 available, CGO0 and no C compiler; existing owner lock/ProcessManager/ArtifactManager compile to !linux unavailable implementations. Native SQLite, lifecycle and crash cleanup NOT RUN; no installation attempted."
+  },
+  "nativeLinuxARM64": {
+    "implementation": "Linux source path exists",
+    "verification": "BLOCKED",
+    "reason": "No authorized available native ARM64 runtime; local Windows x64 and no WSL distribution; prior native environment Linux x86_64. Existing CGO0 cross-build retained only as compilation."
+  },
+  "hostLifecycle": {
+    "implementation": "NOT IMPLEMENTED",
+    "verification": "BLOCKED",
+    "reason": "Requires typed systemd host adapter, exact trusted target-unit-UID-config-artifact inventory, installation receipt and crash/reconciliation contract. Can be independent smartdns code; no available authorized disposable systemd host qualifies it. Do not equate ProcessManager fixture with host lifecycle."
+  },
+  "independentCI": {
+    "implementation": "MODULE COMPONENTS PREPARED",
+    "verification": "BLOCKED",
+    "reason": "smartdns/build/verify.* native admission corrected, ci-contract.md defines inputs/evidence/ownership; .github/workflows/smartdns-check.yml absent and writable ownership unassigned. No workflow dispatch/publish or release workflow changes."
+  },
+  "scanners": {
+    "implementation": "NOT APPLICABLE: tooling",
+    "verification": "BLOCKED",
+    "reason": "govulncheck, Semgrep, Gitleaks unavailable in PATH/checked local locations; historical native inventory absent; none installed or executed. Static review recorded separately."
+  },
+  "openDecision": "P0-A remains PARTIAL until missing implementation, native platforms, CI ownership/runtime and scanner evidence are provided. No P0-B or outside-scope work automatically authorized."
+}

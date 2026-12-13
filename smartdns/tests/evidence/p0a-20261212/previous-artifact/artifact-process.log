@@ -1,0 +1,8 @@
+{"Time":"2026-12-12T20:00:12.426940858Z","Action":"start","Package":"github.com/robin808far/VPN-AIO/smartdns/tests/integration"}
+{"Time":"2026-12-12T20:00:12.439727699Z","Action":"run","Package":"github.com/robin808far/VPN-AIO/smartdns/tests/integration","Test":"TestNativeArtifactProcessRoundTrip"}
+{"Time":"2026-12-12T20:00:12.439825211Z","Action":"output","Package":"github.com/robin808far/VPN-AIO/smartdns/tests/integration","Test":"TestNativeArtifactProcessRoundTrip","Output":"=== RUN   TestNativeArtifactProcessRoundTrip\n","OutputType":"frame"}
+{"Time":"2026-12-12T20:00:29.32613193Z","Action":"output","Package":"github.com/robin808far/VPN-AIO/smartdns/tests/integration","Test":"TestNativeArtifactProcessRoundTrip","Output":"--- PASS: TestNativeArtifactProcessRoundTrip (16.89s)\n","OutputType":"frame"}
+{"Time":"2026-12-12T20:00:29.326289755Z","Action":"pass","Package":"github.com/robin808far/VPN-AIO/smartdns/tests/integration","Test":"TestNativeArtifactProcessRoundTrip","Elapsed":16.89}
+{"Time":"2026-12-12T20:00:29.326382109Z","Action":"output","Package":"github.com/robin808far/VPN-AIO/smartdns/tests/integration","Output":"PASS\n","OutputType":"frame"}
+{"Time":"2026-12-12T20:00:29.330535462Z","Action":"output","Package":"github.com/robin808far/VPN-AIO/smartdns/tests/integration","Output":"ok  \tgithub.com/robin808far/VPN-AIO/smartdns/tests/integration\t16.903s\n"}
+{"Time":"2026-12-12T20:00:29.330592547Z","Action":"pass","Package":"github.com/robin808far/VPN-AIO/smartdns/tests/integration","Elapsed":16.904}

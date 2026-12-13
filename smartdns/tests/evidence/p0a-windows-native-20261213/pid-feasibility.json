@@ -1,0 +1,17 @@
+{
+  "status": "NOT RUN",
+  "assessment": "Read-only feasibility only; current fixture cannot deterministically control the requested boundary",
+  "architectSession": "ses_d938f3cf8ffeP3ng358O0WrZF6",
+  "writablePaths": [],
+  "productionBoundary": "internal/lifecycle/process_linux.go:611-630: locked OS thread starts the actual owned child, immediately cmd.Wait(), then close(child.done); no pre-Wait-completion gate",
+  "existingTestBoundary": "internal/lifecycle/process_pid_reuse_linux_test.go:46-59 explicitly receives child.done and verifies completed reap before replacement creation",
+  "requiredBoundary": "Actual successful reaping syscall exit on the owned waiter TID, after kernel reap and before return to userspace/Wait completion, with done still open",
+  "backendLimit": "Actual pidfd-vs-PID wait/signal selection and internal os.Process invalidation/release/locking order are NOT VERIFIED. Some paths may mark ProcessDone before reap, eliminating the proposed sub-window.",
+  "possibleFutureFixture": "Separate Linux test-only syscall-exit controller inside verified private PID/mount/net namespaces; preserve original os.Process; existing clone3(set_tid) helper creates replacement owned by fixture; bounded action, identity/liveness and cleanup evidence",
+  "lockingLimit": "Initiate only after Start releases the manager gate; concurrent Stop/Shutdown gate and Go internal signal/Wait locks could otherwise prevent the intended schedule or block a signal before manager timers start",
+  "invalidSubstitutes": ["zombie before reap", "pause after Wait", "sleep/stress timing", "external reaping", "forged os.Process"],
+  "externalSourceRead": "Architect read of C:/Program Files/Go/src/os denied by external_directory; no permission change or alternative read route used; assessment retains unverified backend",
+  "execution": {"test": false, "tracer": false, "seam": false, "signal": false, "SSH": false, "runtimeOrToolchainChange": false},
+  "postWaitPass": "Retained previous1 top-level/3 subtests only; not repeated or generalized",
+  "decision": "Leave pre-Wait PID race NOT RUN; no safe valid existing deterministic fixture is ready within this task"
+}

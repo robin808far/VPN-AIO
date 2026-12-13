@@ -1,0 +1,4057 @@
+Exact orchestrator-supplied source package; reviewers must not execute code.
+
+Prepared UTC: 2026-12-12T21:04:35.038482+00:00
+
+BASE_SHA = HEAD_SHA = 25de975e063b863f33630cfc13dec20d307d0106.
+
+Uncommitted SmartDNS task snapshot starting manifest: 993223d190a5372243b4584ec6fb6ef23e335aedc9765b38d0ba882878932500.
+
+No staged/committed changes. Existing files are untracked; diffs below are against byte backups at task intake, not git HEAD. No deletions/renames.
+
+Review only new status behavior and native-admission scripts/consumer contract.
+
+User scope: existing SmartDNS branch/worktree only; smartdns/ plus evidence. No dependency/tool install, P0-B/shared files, Tunnel, Release, Production or Git publication. Root PROGRESS.md/HANDOFF.md expressly prohibited; parent owns existing module README acceptance report. No alternate continuity file.
+
+Requirements: typed status --file TARGET --client-cert CERT --client-key KEY; single bounded TLS1.3 mTLS GET /api/v1/status using bootstrap loopback target and exact UUID/role; allowed Controller credential; explicit roots; no proxy, redirect, DB/lock/manager/host mutation or local fallback; response bounded strict and API/schema1 + matching role/management-only capabilities; generic errors, exit2 usage/exit1 failure/exit0 valid observation. Existing diagnostic health and host lifecycle exit3 unchanged. Native verifier requires CGO1 and matching Linux host+target amd64/arm64; reject before commands otherwise. CI workflow integration remains BLOCKED; no existing workflow changed.
+
+Installed Go1.27.4 Windows amd64 CGO0; new CLI TLS fixtures are portable management evidence, not Windows SQLite/lifecycle or native Linux acceptance. Unchanged prior SQLite/journal/recovery/process/artifact/race evidence reused. govulncheck/Semgrep/Gitleaks NOT PERFORMED/BLOCKED: executables unavailable; no installation. Manual security review cannot replace scans.
+
+
+DIFF smartdns/internal/cli/cli.go
+
+--- before/smartdns/internal/cli/cli.go
++++ current/smartdns/internal/cli/cli.go
+@@ -26,8 +26,11 @@
+ 		return 0
+ 	}
+ 	if len(args) == 1 && (args[0] == "--help" || args[0] == "help") {
+-		fmt.Fprintln(stdout, "smartdnsctl: version; config validate --file FILE; health --file FILE; journal get --dir DIR --id UUID. Host lifecycle is unavailable in this foundation build.")
++		fmt.Fprintln(stdout, "smartdnsctl: version; config validate --file FILE; health --file FILE; status --file FILE --client-cert CERT --client-key KEY; journal get --dir DIR --id UUID. Status verifies remote management only; host installation and DNS are not certified. Host lifecycle is unavailable in this foundation build.")
+ 		return 0
++	}
++	if args[0] == "status" {
++		return remoteStatus(ctx, args[1:], stdout, stderr)
+ 	}
+ 	if len(args) >= 2 && args[0] == "journal" && args[1] == "get" {
+ 		return journalGet(ctx, args[2:], stdout, stderr)
+
+
+
+FULL SOURCE smartdns/internal/cli/cli.go SHA256=4bd6f457e019f156adb0b52ec663e7e1b845be044dc179ab8fa0c54fed3bda49
+
+1: // Package cli implements commands without process exits or host mutation.
+2: package cli
+3: 
+4: import (
+5: 	"context"
+6: 	"encoding/json"
+7: 	"flag"
+8: 	"fmt"
+9: 	"io"
+10: 
+11: 	"github.com/robin808far/VPN-AIO/smartdns/internal/config"
+12: 	"github.com/robin808far/VPN-AIO/smartdns/internal/contract"
+13: 	"github.com/robin808far/VPN-AIO/smartdns/internal/store"
+14: )
+15: 
+16: // Version may be set by the standalone artifact build with -ldflags -X.
+17: var Version = "0.0.0-p0a"
+18: 
+19: func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+20: 	if len(args) == 0 {
+21: 		fmt.Fprintln(stderr, "usage: smartdnsctl version | config validate --file FILE | health --file FILE")
+22: 		return 2
+23: 	}
+24: 	if len(args) == 1 && args[0] == "version" {
+25: 		fmt.Fprintln(stdout, "smartdns", Version)
+26: 		return 0
+27: 	}
+28: 	if len(args) == 1 && (args[0] == "--help" || args[0] == "help") {
+29: 		fmt.Fprintln(stdout, "smartdnsctl: version; config validate --file FILE; health --file FILE; status --file FILE --client-cert CERT --client-key KEY; journal get --dir DIR --id UUID. Status verifies remote management only; host installation and DNS are not certified. Host lifecycle is unavailable in this foundation build.")
+30: 		return 0
+31: 	}
+32: 	if args[0] == "status" {
+33: 		return remoteStatus(ctx, args[1:], stdout, stderr)
+34: 	}
+35: 	if len(args) >= 2 && args[0] == "journal" && args[1] == "get" {
+36: 		return journalGet(ctx, args[2:], stdout, stderr)
+37: 	}
+38: 	if action := args[0]; action == "install" || action == "start" || action == "stop" || action == "restart" || action == "update" || action == "uninstall" {
+39: 		fmt.Fprintln(stderr, "lifecycle_unavailable: host executor requires separate native qualification")
+40: 		return 3
+41: 	}
+42: 	command := ""
+43: 	if len(args) >= 2 && args[0] == "config" && args[1] == "validate" {
+44: 		command = "validate"
+45: 		args = args[2:]
+46: 	} else if args[0] == "health" {
+47: 		command = "health"
+48: 		args = args[1:]
+49: 	} else {
+50: 		fmt.Fprintln(stderr, "unknown command")
+51: 		return 2
+52: 	}
+53: 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
+54: 	flags.SetOutput(stderr)
+55: 	file := flags.String("file", "", "bootstrap configuration path")
+56: 	if err := flags.Parse(args); err != nil || *file == "" || flags.NArg() != 0 {
+57: 		fmt.Fprintln(stderr, "--file and no positional arguments required")
+58: 		return 2
+59: 	}
+60: 	cfg, err := config.Load(*file)
+61: 	if err != nil {
+62: 		fmt.Fprintln(stderr, "invalid bootstrap configuration")
+63: 		return 1
+64: 	}
+65: 	if err = ctx.Err(); err != nil {
+66: 		fmt.Fprintln(stderr, "operation cancelled")
+67: 		return 1
+68: 	}
+69: 	if command == "validate" {
+70: 		fmt.Fprintln(stdout, "bootstrap schema v1 valid")
+71: 		return 0
+72: 	}
+73: 	// Local diagnostic does not open/migrate a DB or claim a running daemon.
+74: 	result := map[string]any{"nodeId": cfg.NodeID, "role": cfg.Role, "version": Version, "nativeSQLite": store.NativeAvailable(), "runtime": "unknown", "health": contract.Health{Control: "not_probed", Data: "not_available"}}
+75: 	if err = json.NewEncoder(stdout).Encode(result); err != nil {
+76: 		return 1
+77: 	}
+78: 	if !store.NativeAvailable() {
+79: 		return 3
+80: 	}
+81: 	return 0
+82: }
+
+
+DIFF smartdns/internal/cli/status.go
+
+--- before/smartdns/internal/cli/status.go
++++ current/smartdns/internal/cli/status.go
+@@ -0,0 +1,170 @@
++package cli
++
++import (
++	"bytes"
++	"context"
++	"crypto/tls"
++	"crypto/x509"
++	"encoding/json"
++	"flag"
++	"fmt"
++	"io"
++	"net"
++	"net/http"
++	"os"
++	"path/filepath"
++	"runtime"
++	"time"
++
++	"github.com/robin808far/VPN-AIO/smartdns/internal/config"
++	"github.com/robin808far/VPN-AIO/smartdns/internal/contract"
++	"github.com/robin808far/VPN-AIO/smartdns/internal/identity"
++)
++
++const statusTimeout = 5 * time.Second
++
++func remoteStatus(ctx context.Context, args []string, stdout, stderr io.Writer) int {
++	flags := flag.NewFlagSet("status", flag.ContinueOnError)
++	// Flag errors can contain operator-supplied paths or values.
++	flags.SetOutput(io.Discard)
++	file := flags.String("file", "", "target bootstrap configuration")
++	certFile := flags.String("client-cert", "", "Controller client certificate")
++	keyFile := flags.String("client-key", "", "Controller client private key")
++	if err := flags.Parse(args); err != nil || flags.NArg() != 0 || *file == "" ||
++		!statusAbsolutePath(*certFile) || !statusAbsolutePath(*keyFile) {
++		fmt.Fprintln(stderr, "status requires --file FILE --client-cert ABSOLUTE_CERT --client-key ABSOLUTE_KEY")
++		return 2
++	}
++	ctx, cancel := context.WithTimeout(ctx, statusTimeout)
++	defer cancel()
++	fail := func() int {
++		fmt.Fprintln(stderr, "status_unavailable: verified remote management status could not be obtained")
++		return 1
++	}
++	if ctx.Err() != nil {
++		return fail()
++	}
++	cfg, err := config.Load(*file)
++	if err != nil {
++		return fail()
++	}
++	info, err := os.Lstat(*keyFile)
++	if err != nil || !info.Mode().IsRegular() {
++		return fail()
++	}
++	// Windows FileMode permission bits do not describe ACL protection. Preserve
++	// the existing Unix private-key convention where those bits are meaningful.
++	if runtime.GOOS != "windows" && info.Mode().Perm()&0077 != 0 {
++		return fail()
++	}
++	cert, err := tls.LoadX509KeyPair(*certFile, *keyFile)
++	if err != nil || len(cert.Certificate) == 0 {
++		return fail()
++	}
++	roots := x509.NewCertPool()
++	ca, err := os.ReadFile(cfg.CAFile)
++	if err != nil || !roots.AppendCertsFromPEM(ca) {
++		return fail()
++	}
++	leaf, err := x509.ParseCertificate(cert.Certificate[0])
++	if err != nil {
++		return fail()
++	}
++	clientID, err := identity.FromCertificate(leaf)
++	if err != nil || clientID.Role != contract.RoleController {
++		return fail()
++	}
++	allowed := false
++	for _, peer := range cfg.AllowedPeers {
++		if peer == clientID.NodeID {
++			allowed = true
++			break
++		}
++	}
++	if !allowed || identity.Verify(leaf, roots, clientID, time.Now()) != nil {
++		return fail()
++	}
++	tlsConfig, err := identity.ClientTLS(cert, roots, identity.Identity{NodeID: cfg.NodeID, Role: cfg.Role})
++	if err != nil || ctx.Err() != nil {
++		return fail()
++	}
++	transport := &http.Transport{
++		Proxy: nil, TLSClientConfig: tlsConfig, DisableKeepAlives: true,
++		TLSHandshakeTimeout: statusTimeout, ResponseHeaderTimeout: statusTimeout,
++		MaxResponseHeaderBytes: 16 << 10,
++		DialContext:            (&net.Dialer{Timeout: statusTimeout}).DialContext,
++	}
++	defer transport.CloseIdleConnections()
++	client := &http.Client{Transport: transport, Timeout: statusTimeout,
++		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
++	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://"+cfg.Listen+"/api/v1/status", nil)
++	if err != nil {
++		return fail()
++	}
++	response, err := client.Do(request)
++	if err != nil {
++		return fail()
++	}
++	defer response.Body.Close()
++	if response.StatusCode != http.StatusOK {
++		return fail()
++	}
++	body, err := io.ReadAll(io.LimitReader(response.Body, contract.MaxJSONBytes+1))
++	if err != nil || len(body) > contract.MaxJSONBytes {
++		return fail()
++	}
++	var status contract.Status
++	if contract.DecodeJSON(bytes.NewReader(body), &status) != nil || !statusComplete(body) ||
++		status.APIMajor != 1 || status.SchemaVersion != 1 || status.Role != cfg.Role ||
++		!statusVersionValid(status.Version) || status.ObservedAt.IsZero() ||
++		status.Installation != "installed" || status.Runtime != "running" ||
++		status.Health.Control != "ready" || status.Health.Data != "not_available" ||
++		!status.Capabilities.Management || (status.Capabilities.NodeInventory && cfg.Role != contract.RoleController) ||
++		status.Capabilities.Forwarding || status.Capabilities.RemoteLifecycle || ctx.Err() != nil {
++		return fail()
++	}
++	// Nothing reaches stdout until TLS, the complete body and every field have
++	// passed validation. These are remote claims, not host-installation or DNS tests.
++	if err := json.NewEncoder(stdout).Encode(status); err != nil {
++		return fail()
++	}
++	return 0
++}
++
++func statusAbsolutePath(path string) bool {
++	return filepath.IsAbs(path) && filepath.Clean(path) == path
++}
++
++func statusVersionValid(version string) bool {
++	if len(version) == 0 || len(version) > 128 {
++		return false
++	}
++	for _, char := range version {
++		if char < '!' || char > '~' {
++			return false
++		}
++	}
++	return true
++}
++
++func statusComplete(body []byte) bool {
++	// DecodeJSON rejects unknown/duplicate/aliased keys and incorrect values, but
++	// Go's scalar zero values alone cannot distinguish omitted/null false fields.
++	fields := statusFields(body, "apiMajor", "schemaVersion", "role", "version", "installation", "runtime", "observedAt", "health", "capabilities")
++	return fields != nil && statusFields(fields["health"], "control", "data") != nil &&
++		statusFields(fields["capabilities"], "management", "nodeInventory", "forwarding", "remoteLifecycle") != nil
++}
++
++func statusFields(body []byte, names ...string) map[string]json.RawMessage {
++	var fields map[string]json.RawMessage
++	if json.Unmarshal(body, &fields) != nil || len(fields) != len(names) {
++		return nil
++	}
++	for _, name := range names {
++		value := bytes.TrimSpace(fields[name])
++		if len(value) == 0 || bytes.Equal(value, []byte("null")) {
++			return nil
++		}
++	}
++	return fields
++}
+
+
+
+FULL SOURCE smartdns/internal/cli/status.go SHA256=ba7406b6276cdc131a0463980a3cd067a42e35956425ca7f875eaf2ef8af6526
+
+1: package cli
+2: 
+3: import (
+4: 	"bytes"
+5: 	"context"
+6: 	"crypto/tls"
+7: 	"crypto/x509"
+8: 	"encoding/json"
+9: 	"flag"
+10: 	"fmt"
+11: 	"io"
+12: 	"net"
+13: 	"net/http"
+14: 	"os"
+15: 	"path/filepath"
+16: 	"runtime"
+17: 	"time"
+18: 
+19: 	"github.com/robin808far/VPN-AIO/smartdns/internal/config"
+20: 	"github.com/robin808far/VPN-AIO/smartdns/internal/contract"
+21: 	"github.com/robin808far/VPN-AIO/smartdns/internal/identity"
+22: )
+23: 
+24: const statusTimeout = 5 * time.Second
+25: 
+26: func remoteStatus(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+27: 	flags := flag.NewFlagSet("status", flag.ContinueOnError)
+28: 	// Flag errors can contain operator-supplied paths or values.
+29: 	flags.SetOutput(io.Discard)
+30: 	file := flags.String("file", "", "target bootstrap configuration")
+31: 	certFile := flags.String("client-cert", "", "Controller client certificate")
+32: 	keyFile := flags.String("client-key", "", "Controller client private key")
+33: 	if err := flags.Parse(args); err != nil || flags.NArg() != 0 || *file == "" ||
+34: 		!statusAbsolutePath(*certFile) || !statusAbsolutePath(*keyFile) {
+35: 		fmt.Fprintln(stderr, "status requires --file FILE --client-cert ABSOLUTE_CERT --client-key ABSOLUTE_KEY")
+36: 		return 2
+37: 	}
+38: 	ctx, cancel := context.WithTimeout(ctx, statusTimeout)
+39: 	defer cancel()
+40: 	fail := func() int {
+41: 		fmt.Fprintln(stderr, "status_unavailable: verified remote management status could not be obtained")
+42: 		return 1
+43: 	}
+44: 	if ctx.Err() != nil {
+45: 		return fail()
+46: 	}
+47: 	cfg, err := config.Load(*file)
+48: 	if err != nil {
+49: 		return fail()
+50: 	}
+51: 	info, err := os.Lstat(*keyFile)
+52: 	if err != nil || !info.Mode().IsRegular() {
+53: 		return fail()
+54: 	}
+55: 	// Windows FileMode permission bits do not describe ACL protection. Preserve
+56: 	// the existing Unix private-key convention where those bits are meaningful.
+57: 	if runtime.GOOS != "windows" && info.Mode().Perm()&0077 != 0 {
+58: 		return fail()
+59: 	}
+60: 	cert, err := tls.LoadX509KeyPair(*certFile, *keyFile)
+61: 	if err != nil || len(cert.Certificate) == 0 {
+62: 		return fail()
+63: 	}
+64: 	roots := x509.NewCertPool()
+65: 	ca, err := os.ReadFile(cfg.CAFile)
+66: 	if err != nil || !roots.AppendCertsFromPEM(ca) {
+67: 		return fail()
+68: 	}
+69: 	leaf, err := x509.ParseCertificate(cert.Certificate[0])
+70: 	if err != nil {
+71: 		return fail()
+72: 	}
+73: 	clientID, err := identity.FromCertificate(leaf)
+74: 	if err != nil || clientID.Role != contract.RoleController {
+75: 		return fail()
+76: 	}
+77: 	allowed := false
+78: 	for _, peer := range cfg.AllowedPeers {
+79: 		if peer == clientID.NodeID {
+80: 			allowed = true
+81: 			break
+82: 		}
+83: 	}
+84: 	if !allowed || identity.Verify(leaf, roots, clientID, time.Now()) != nil {
+85: 		return fail()
+86: 	}
+87: 	tlsConfig, err := identity.ClientTLS(cert, roots, identity.Identity{NodeID: cfg.NodeID, Role: cfg.Role})
+88: 	if err != nil || ctx.Err() != nil {
+89: 		return fail()
+90: 	}
+91: 	transport := &http.Transport{
+92: 		Proxy: nil, TLSClientConfig: tlsConfig, DisableKeepAlives: true,
+93: 		TLSHandshakeTimeout: statusTimeout, ResponseHeaderTimeout: statusTimeout,
+94: 		MaxResponseHeaderBytes: 16 << 10,
+95: 		DialContext:            (&net.Dialer{Timeout: statusTimeout}).DialContext,
+96: 	}
+97: 	defer transport.CloseIdleConnections()
+98: 	client := &http.Client{Transport: transport, Timeout: statusTimeout,
+99: 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+100: 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://"+cfg.Listen+"/api/v1/status", nil)
+101: 	if err != nil {
+102: 		return fail()
+103: 	}
+104: 	response, err := client.Do(request)
+105: 	if err != nil {
+106: 		return fail()
+107: 	}
+108: 	defer response.Body.Close()
+109: 	if response.StatusCode != http.StatusOK {
+110: 		return fail()
+111: 	}
+112: 	body, err := io.ReadAll(io.LimitReader(response.Body, contract.MaxJSONBytes+1))
+113: 	if err != nil || len(body) > contract.MaxJSONBytes {
+114: 		return fail()
+115: 	}
+116: 	var status contract.Status
+117: 	if contract.DecodeJSON(bytes.NewReader(body), &status) != nil || !statusComplete(body) ||
+118: 		status.APIMajor != 1 || status.SchemaVersion != 1 || status.Role != cfg.Role ||
+119: 		!statusVersionValid(status.Version) || status.ObservedAt.IsZero() ||
+120: 		status.Installation != "installed" || status.Runtime != "running" ||
+121: 		status.Health.Control != "ready" || status.Health.Data != "not_available" ||
+122: 		!status.Capabilities.Management || (status.Capabilities.NodeInventory && cfg.Role != contract.RoleController) ||
+123: 		status.Capabilities.Forwarding || status.Capabilities.RemoteLifecycle || ctx.Err() != nil {
+124: 		return fail()
+125: 	}
+126: 	// Nothing reaches stdout until TLS, the complete body and every field have
+127: 	// passed validation. These are remote claims, not host-installation or DNS tests.
+128: 	if err := json.NewEncoder(stdout).Encode(status); err != nil {
+129: 		return fail()
+130: 	}
+131: 	return 0
+132: }
+133: 
+134: func statusAbsolutePath(path string) bool {
+135: 	return filepath.IsAbs(path) && filepath.Clean(path) == path
+136: }
+137: 
+138: func statusVersionValid(version string) bool {
+139: 	if len(version) == 0 || len(version) > 128 {
+140: 		return false
+141: 	}
+142: 	for _, char := range version {
+143: 		if char < '!' || char > '~' {
+144: 			return false
+145: 		}
+146: 	}
+147: 	return true
+148: }
+149: 
+150: func statusComplete(body []byte) bool {
+151: 	// DecodeJSON rejects unknown/duplicate/aliased keys and incorrect values, but
+152: 	// Go's scalar zero values alone cannot distinguish omitted/null false fields.
+153: 	fields := statusFields(body, "apiMajor", "schemaVersion", "role", "version", "installation", "runtime", "observedAt", "health", "capabilities")
+154: 	return fields != nil && statusFields(fields["health"], "control", "data") != nil &&
+155: 		statusFields(fields["capabilities"], "management", "nodeInventory", "forwarding", "remoteLifecycle") != nil
+156: }
+157: 
+158: func statusFields(body []byte, names ...string) map[string]json.RawMessage {
+159: 	var fields map[string]json.RawMessage
+160: 	if json.Unmarshal(body, &fields) != nil || len(fields) != len(names) {
+161: 		return nil
+162: 	}
+163: 	for _, name := range names {
+164: 		value := bytes.TrimSpace(fields[name])
+165: 		if len(value) == 0 || bytes.Equal(value, []byte("null")) {
+166: 			return nil
+167: 		}
+168: 	}
+169: 	return fields
+170: }
+
+
+DIFF smartdns/internal/cli/status_test.go
+
+--- before/smartdns/internal/cli/status_test.go
++++ current/smartdns/internal/cli/status_test.go
+@@ -0,0 +1,617 @@
++package cli
++
++import (
++	"bytes"
++	"context"
++	"crypto/ed25519"
++	"crypto/rand"
++	"crypto/sha256"
++	"crypto/tls"
++	"crypto/x509"
++	"encoding/json"
++	"encoding/pem"
++	"io"
++	"log"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"reflect"
++	"runtime"
++	"strings"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/robin808far/VPN-AIO/smartdns/internal/config"
++	"github.com/robin808far/VPN-AIO/smartdns/internal/contract"
++	"github.com/robin808far/VPN-AIO/smartdns/internal/controller"
++	"github.com/robin808far/VPN-AIO/smartdns/internal/identity"
++)
++
++const (
++	statusTargetID = "a8229940-1234-4234-9234-123456789abc"
++	statusClientID = "b8229940-1234-4234-9234-123456789abc"
++	statusOtherID  = "c8229940-1234-4234-9234-123456789abc"
++	statusSecret   = "PRIVATE-STATUS-RESPONSE-MUST-NOT-LEAK"
++)
++
++type statusFixture struct {
++	dir, file, certFile, keyFile string
++	cfg                          config.Bootstrap
++	ca, caKey                    []byte
++	server                       *httptest.Server
++	calls                        atomic.Int32
++	tlsVersion                   atomic.Uint32
++}
++
++func newStatusFixture(t *testing.T, role contract.Role, handler http.Handler) *statusFixture {
++	t.Helper()
++	f := &statusFixture{dir: t.TempDir()}
++	var err error
++	f.ca, f.caKey, err = identity.NewCA(time.Now().Add(-time.Hour))
++	if err != nil {
++		t.Fatal("create fixture CA")
++	}
++	serverPEM, serverKey, serverCert := statusCertificate(t, f.ca, f.caKey, identity.Identity{NodeID: statusTargetID, Role: role}, nil)
++	clientPEM, clientKey, _ := statusCertificate(t, f.ca, f.caKey, identity.Identity{NodeID: statusClientID, Role: contract.RoleController}, nil)
++	f.certFile = filepath.Join(f.dir, "client.pem")
++	f.keyFile = filepath.Join(f.dir, "client.key")
++	f.file = filepath.Join(f.dir, "bootstrap.json")
++	f.cfg = config.Bootstrap{SchemaVersion: 1, NodeID: statusTargetID, Role: role,
++		StateDir: filepath.Join(f.dir, "absent-state"), CertFile: filepath.Join(f.dir, "server.pem"),
++		KeyFile: filepath.Join(f.dir, "server.key"), CAFile: filepath.Join(f.dir, "ca.pem"), AllowedPeers: []string{statusClientID}}
++	for path, body := range map[string][]byte{f.certFile: clientPEM, f.keyFile: clientKey, f.cfg.CertFile: serverPEM, f.cfg.KeyFile: serverKey, f.cfg.CAFile: f.ca} {
++		statusWrite(t, path, body)
++	}
++	if handler == nil {
++		handler = controller.New(controller.Options{Role: role, Version: "fixture-remote-7.8.9", AllowedPeers: f.cfg.AllowedPeers})
++	}
++	roots := x509.NewCertPool()
++	if !roots.AppendCertsFromPEM(f.ca) {
++		t.Fatal("fixture trust roots")
++	}
++	serverTLS, err := identity.ServerTLS(serverCert, roots, contract.RoleController)
++	if err != nil {
++		t.Fatal("fixture server TLS")
++	}
++	f.server = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++		f.calls.Add(1)
++		if r.TLS != nil {
++			f.tlsVersion.Store(uint32(r.TLS.Version))
++		}
++		if r.Method != http.MethodGet || r.URL.RequestURI() != "/api/v1/status" || r.ContentLength > 0 || r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
++			t.Error("request exceeded the fixed read-only status route")
++		}
++		handler.ServeHTTP(w, r)
++	}))
++	f.server.TLS = serverTLS
++	f.server.Config.ErrorLog = log.New(io.Discard, "", 0)
++	f.server.StartTLS()
++	t.Cleanup(f.server.Close)
++	f.cfg.Listen = f.server.Listener.Addr().String()
++	f.writeConfig(t)
++	return f
++}
++
++func statusCertificate(t *testing.T, ca, caKey []byte, id identity.Identity, mutate func(*x509.Certificate)) ([]byte, []byte, tls.Certificate) {
++	t.Helper()
++	public, private, err := ed25519.GenerateKey(rand.Reader)
++	if err != nil {
++		t.Fatal("fixture key generation")
++	}
++	certPEM, err := identity.Issue(ca, caKey, id, public, time.Now().Add(-time.Minute), time.Hour)
++	if err != nil {
++		t.Fatal("fixture certificate issuance")
++	}
++	if mutate != nil {
++		block, _ := pem.Decode(certPEM)
++		leaf, err := x509.ParseCertificate(block.Bytes)
++		if err != nil {
++			t.Fatal("fixture leaf")
++		}
++		mutate(leaf)
++		caBlock, _ := pem.Decode(ca)
++		parent, err := x509.ParseCertificate(caBlock.Bytes)
++		if err != nil {
++			t.Fatal("fixture parent")
++		}
++		keyBlock, _ := pem.Decode(caKey)
++		signer, err := x509.ParsePKCS8PrivateKey(keyBlock.Bytes)
++		if err != nil {
++			t.Fatal("fixture signer")
++		}
++		der, err := x509.CreateCertificate(rand.Reader, leaf, parent, public, signer)
++		if err != nil {
++			t.Fatal("fixture certificate mutation")
++		}
++		certPEM = pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
++	}
++	der, err := x509.MarshalPKCS8PrivateKey(private)
++	if err != nil {
++		t.Fatal("fixture key encoding")
++	}
++	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})
++	pair, err := tls.X509KeyPair(certPEM, keyPEM)
++	if err != nil {
++		t.Fatal("fixture key pair")
++	}
++	return certPEM, keyPEM, pair
++}
++
++func statusWrite(t *testing.T, path string, body []byte) {
++	t.Helper()
++	if err := os.WriteFile(path, body, 0600); err != nil {
++		t.Fatal("write fixture input")
++	}
++}
++
++func (f *statusFixture) writeConfig(t *testing.T) {
++	t.Helper()
++	body, err := json.Marshal(f.cfg)
++	if err != nil {
++		t.Fatal("encode fixture bootstrap")
++	}
++	statusWrite(t, f.file, body)
++}
++
++func (f *statusFixture) args() []string {
++	return []string{"status", "--file", f.file, "--client-cert", f.certFile, "--client-key", f.keyFile}
++}
++
++func statusRun(t *testing.T, ctx context.Context, args []string, wantCode int, forbidden ...string) []byte {
++	t.Helper()
++	var out, stderr bytes.Buffer
++	code := Run(ctx, args, &out, &stderr)
++	if code != wantCode {
++		t.Errorf("status exit=%d; want=%d (stdout bytes=%d stderr bytes=%d)", code, wantCode, out.Len(), stderr.Len())
++	}
++	if wantCode != 0 {
++		if out.Len() != 0 || stderr.Len() == 0 || stderr.Len() > 200 {
++			t.Error("failure must have empty stdout and a small explicit diagnostic")
++		}
++		for _, value := range append(forbidden, statusSecret, "-----BEGIN", "PRIVATE KEY") {
++			if value != "" && (strings.Contains(stderr.String(), value) || strings.Contains(out.String(), value)) {
++				t.Error("status leaked a path, credential, or response body")
++			}
++		}
++	} else if stderr.Len() != 0 {
++		t.Error("successful status wrote stderr")
++	}
++	return out.Bytes()
++}
++
++func TestCLIStatusVerifiedRemoteForEveryRole(t *testing.T) {
++	for _, role := range []contract.Role{contract.RoleController, contract.RoleRelay, contract.RoleExit} {
++		t.Run(string(role), func(t *testing.T) {
++			f := newStatusFixture(t, role, nil)
++			// Only the explicit Controller credentials may be used, even when the
++			// target's own certificate and private key do not exist locally.
++			if os.Remove(f.cfg.CertFile) != nil || os.Remove(f.cfg.KeyFile) != nil {
++				t.Fatal("remove target-only credential files")
++			}
++			before := statusSnapshot(t, f.dir)
++			body := statusRun(t, t.Context(), f.args(), 0)
++			var got contract.Status
++			if err := contract.DecodeJSON(bytes.NewReader(body), &got); err != nil || got.Version != "fixture-remote-7.8.9" || got.Version == Version || got.Role != role || got.APIMajor != 1 || got.SchemaVersion != 1 || got.ObservedAt.IsZero() || got.Runtime != "running" || got.Installation != "installed" || got.Health.Control != "ready" || got.Health.Data != "not_available" || !got.Capabilities.Management || got.Capabilities.NodeInventory || got.Capabilities.Forwarding || got.Capabilities.RemoteLifecycle {
++				t.Error("status did not preserve the verified management-only remote response")
++			}
++			if f.calls.Load() != 1 || f.tlsVersion.Load() != tls.VersionTLS13 {
++				t.Error("status must make one TLS 1.3 request")
++			}
++			statusUnchanged(t, f, before)
++		})
++	}
++}
++
++func TestCLIStatusControllerInventoryIsRemoteCapability(t *testing.T) {
++	for _, available := range []bool{false, true} {
++		name := "without repository"
++		if available {
++			name = "with repository"
++		}
++		t.Run(name, func(t *testing.T) {
++			remote := contract.FoundationStatus(contract.RoleController, "fixture-remote-7.8.9")
++			remote.Capabilities.NodeInventory = available
++			f := newStatusFixture(t, contract.RoleController, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++				_ = json.NewEncoder(w).Encode(remote)
++			}))
++			body := statusRun(t, t.Context(), f.args(), 0)
++			var got contract.Status
++			if contract.DecodeJSON(bytes.NewReader(body), &got) != nil || got != remote || f.calls.Load() != 1 {
++				t.Error("status did not preserve the Controller's advertised inventory capability")
++			}
++		})
++	}
++}
++
++func TestCLIStatusRequiresExplicitArguments(t *testing.T) {
++	f := newStatusFixture(t, contract.RoleRelay, nil)
++	for _, tc := range []struct {
++		name string
++		args []string
++	}{
++		{"missing all", []string{"status"}},
++		{"missing bootstrap", []string{"status", "--client-cert", f.certFile, "--client-key", f.keyFile}},
++		{"missing cert", []string{"status", "--file", f.file, "--client-key", f.keyFile}},
++		{"missing key", []string{"status", "--file", f.file, "--client-cert", f.certFile}},
++		{"missing flag value", []string{"status", "--file"}},
++		{"unknown flag", append(f.args(), "--"+statusSecret)},
++		{"positional", append(f.args(), statusSecret)},
++		{"relative cert", []string{"status", "--file", f.file, "--client-cert", "relative.pem", "--client-key", f.keyFile}},
++		{"relative key", []string{"status", "--file", f.file, "--client-cert", f.certFile, "--client-key", "relative.key"}},
++		{"unclean cert", []string{"status", "--file", f.file, "--client-cert", f.dir + string(os.PathSeparator) + "." + string(os.PathSeparator) + "client.pem", "--client-key", f.keyFile}},
++		{"unclean key", []string{"status", "--file", f.file, "--client-cert", f.certFile, "--client-key", f.dir + string(os.PathSeparator) + "." + string(os.PathSeparator) + "client.key"}},
++	} {
++		t.Run(tc.name, func(t *testing.T) { statusRun(t, t.Context(), tc.args, 2, f.dir) })
++	}
++	if f.calls.Load() != 0 {
++		t.Error("invalid invocation contacted the server")
++	}
++}
++
++func TestCLIStatusInvalidBootstrap(t *testing.T) {
++	for _, name := range []string{"missing", "malformed", "unknown", "duplicate", "schema", "nonloopback", "identity"} {
++		t.Run(name, func(t *testing.T) {
++			f := newStatusFixture(t, contract.RoleRelay, nil)
++			switch name {
++			case "missing":
++				if err := os.Remove(f.file); err != nil {
++					t.Fatal("remove bootstrap")
++				}
++			case "malformed":
++				statusWrite(t, f.file, []byte(statusSecret))
++			case "unknown":
++				statusWrite(t, f.file, []byte(`{"secret":"`+statusSecret+`"}`))
++			case "duplicate":
++				statusWrite(t, f.file, []byte(`{"schemaVersion":1,"schemaVersion":1}`))
++			case "schema":
++				f.cfg.SchemaVersion = 2
++				f.writeConfig(t)
++			case "nonloopback":
++				f.cfg.Listen = "192.0.2.1:9443"
++				f.writeConfig(t)
++			case "identity":
++				f.cfg.NodeID = "invalid"
++				f.writeConfig(t)
++			}
++			before := statusSnapshot(t, f.dir)
++			statusRun(t, t.Context(), f.args(), 1, f.dir)
++			if f.calls.Load() != 0 {
++				t.Error("invalid bootstrap contacted the server")
++			}
++			statusUnchanged(t, f, before)
++		})
++	}
++}
++
++func TestCLIStatusRejectsUntrustedServer(t *testing.T) {
++	for _, name := range []string{"CA", "UUID", "role", "URI UUID with correct DNS", "URI role with correct DNS", "wrong DNS", "TLS 1.2"} {
++		t.Run(name, func(t *testing.T) {
++			f := newStatusFixture(t, contract.RoleRelay, nil)
++			switch name {
++			case "CA":
++				ca, key, err := identity.NewCA(time.Now().Add(-time.Hour))
++				if err != nil {
++					t.Fatal("untrusted CA")
++				}
++				// Client validation and server client-auth still trust the original
++				// CA; only the presented server certificate uses an unknown signer.
++				_, _, pair := statusCertificate(t, ca, key, identity.Identity{NodeID: statusTargetID, Role: contract.RoleRelay}, nil)
++				f.server.TLS.Certificates = []tls.Certificate{pair}
++			case "UUID":
++				f.cfg.NodeID = statusOtherID
++				f.writeConfig(t)
++			case "role":
++				f.cfg.Role = contract.RoleExit
++				f.writeConfig(t)
++			case "URI UUID with correct DNS", "URI role with correct DNS", "wrong DNS":
++				id := identity.Identity{NodeID: statusTargetID, Role: contract.RoleRelay}
++				if name == "URI UUID with correct DNS" {
++					id.NodeID = statusOtherID
++				} else if name == "URI role with correct DNS" {
++					id.Role = contract.RoleExit
++				}
++				_, _, pair := statusCertificate(t, f.ca, f.caKey, id, func(c *x509.Certificate) {
++					c.DNSNames = []string{statusTargetID + ".smartdns.internal"}
++					if name == "wrong DNS" {
++						c.DNSNames = []string{"wrong.smartdns.internal"}
++					}
++				})
++				f.server.TLS.Certificates = []tls.Certificate{pair}
++			case "TLS 1.2":
++				f.server.TLS.MinVersion = tls.VersionTLS12
++				f.server.TLS.MaxVersion = tls.VersionTLS12
++			}
++			statusRun(t, t.Context(), f.args(), 1, f.dir, f.cfg.Listen)
++			if f.calls.Load() != 0 {
++				t.Error("untrusted TLS peer reached the HTTP route")
++			}
++		})
++	}
++}
++
++func TestCLIStatusRequiresAllowedControllerCredentials(t *testing.T) {
++	for _, name := range []string{"non-controller", "unlisted", "wrong CA", "expired", "missing cert", "missing key", "malformed cert", "mismatched key", "key directory", "key symlink", "public key permissions"} {
++		t.Run(name, func(t *testing.T) {
++			f := newStatusFixture(t, contract.RoleRelay, nil)
++			switch name {
++			case "non-controller", "unlisted", "wrong CA", "expired":
++				id := identity.Identity{NodeID: statusClientID, Role: contract.RoleController}
++				ca, key := f.ca, f.caKey
++				if name == "non-controller" {
++					id.Role = contract.RoleRelay
++				} else if name == "unlisted" {
++					id.NodeID = statusOtherID
++				} else if name == "wrong CA" {
++					var err error
++					ca, key, err = identity.NewCA(time.Now().Add(-time.Hour))
++					if err != nil {
++						t.Fatal("client CA")
++					}
++				}
++				cert, private, _ := statusCertificate(t, ca, key, id, func(c *x509.Certificate) {
++					if name == "expired" {
++						c.NotBefore = time.Now().Add(-30 * time.Minute)
++						c.NotAfter = time.Now().Add(-time.Minute)
++					}
++				})
++				statusWrite(t, f.certFile, cert)
++				statusWrite(t, f.keyFile, private)
++			case "missing cert":
++				if os.Remove(f.certFile) != nil {
++					t.Fatal("remove client cert")
++				}
++			case "missing key", "key directory", "key symlink":
++				if os.Remove(f.keyFile) != nil {
++					t.Fatal("remove client key")
++				}
++				if name == "key directory" && os.Mkdir(f.keyFile, 0700) != nil {
++					t.Fatal("create key directory")
++				}
++				if name == "key symlink" {
++					if err := os.Symlink(f.cfg.KeyFile, f.keyFile); err != nil {
++						t.Skip("OS does not permit creation of a test key symlink")
++					}
++				}
++			case "malformed cert":
++				statusWrite(t, f.certFile, []byte(statusSecret))
++			case "mismatched key":
++				_, key, _ := statusCertificate(t, f.ca, f.caKey, identity.Identity{NodeID: statusClientID, Role: contract.RoleController}, nil)
++				statusWrite(t, f.keyFile, key)
++			case "public key permissions":
++				if runtime.GOOS == "windows" {
++					t.Skip("Unix permission bits do not validate Windows ACLs")
++				}
++				if os.Chmod(f.keyFile, 0644) != nil {
++					t.Fatal("set shared key permissions")
++				}
++			}
++			before := statusSnapshot(t, f.dir)
++			statusRun(t, t.Context(), f.args(), 1, f.dir, f.cfg.Listen)
++			if f.calls.Load() != 0 {
++				t.Error("invalid client credentials reached the HTTP route")
++			}
++			statusUnchanged(t, f, before)
++		})
++	}
++}
++
++func TestCLIStatusRejectsRedirectAndIgnoresProxy(t *testing.T) {
++	var redirected, proxied atomic.Int32
++	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { redirected.Add(1) }))
++	t.Cleanup(target.Close)
++	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { proxied.Add(1) }))
++	t.Cleanup(proxy.Close)
++	for _, name := range []string{"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"} {
++		t.Setenv(name, proxy.URL)
++	}
++	t.Setenv("NO_PROXY", "")
++	t.Setenv("no_proxy", "")
++	t.Run("verified response", func(t *testing.T) {
++		f := newStatusFixture(t, contract.RoleController, nil)
++		statusRun(t, t.Context(), f.args(), 0)
++		if f.calls.Load() != 1 {
++			t.Error("expected one direct status request")
++		}
++	})
++	for _, code := range []int{http.StatusMovedPermanently, http.StatusFound, http.StatusTemporaryRedirect, http.StatusPermanentRedirect} {
++		t.Run(http.StatusText(code), func(t *testing.T) {
++			f := newStatusFixture(t, contract.RoleController, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++				w.Header().Set("Location", target.URL+"/"+statusSecret)
++				w.WriteHeader(code)
++				_, _ = io.WriteString(w, statusSecret)
++			}))
++			statusRun(t, t.Context(), f.args(), 1, f.dir, target.URL, proxy.URL)
++			if f.calls.Load() != 1 {
++				t.Error("redirect must receive exactly one original request")
++			}
++		})
++	}
++	if redirected.Load() != 0 || proxied.Load() != 0 {
++		t.Error("status contacted a redirect or proxy target")
++	}
++}
++
++func TestCLIStatusRejectsInvalidResponses(t *testing.T) {
++	valid := contract.FoundationStatus(contract.RoleRelay, "fixture-remote-7.8.9")
++	base, err := json.Marshal(valid)
++	if err != nil {
++		t.Fatal("fixture status JSON")
++	}
++	mutate := func(change func(*contract.Status)) string {
++		s := valid
++		change(&s)
++		body, err := json.Marshal(s)
++		if err != nil {
++			t.Fatal("fixture response")
++		}
++		return string(body)
++	}
++	for _, tc := range []struct{ name, body string }{
++		{"malformed", string(base[:len(base)-1])},
++		{"array", "[]"},
++		{"null", "null"},
++		{"empty", "{}"},
++		{"oversized", strings.Repeat(" ", contract.MaxJSONBytes) + string(base)},
++		{"unknown", strings.Replace(string(base), `"apiMajor":1`, `"secret":"`+statusSecret+`","apiMajor":1`, 1)},
++		{"duplicate", strings.Replace(string(base), `"apiMajor":1`, `"apiMajor":1,"apiMajor":1`, 1)},
++		{"case alias", strings.Replace(string(base), `"apiMajor"`, `"APIMajor"`, 1)},
++		{"nested case alias", strings.Replace(string(base), `"data"`, `"Data"`, 1)},
++		{"nested unknown", strings.Replace(string(base), `"data":`, `"secret":true,"data":`, 1)},
++		{"nested duplicate", strings.Replace(string(base), `"forwarding":false`, `"forwarding":false,"forwarding":false`, 1)},
++		{"missing capability", strings.Replace(string(base), `,"forwarding":false`, "", 1)},
++		{"null capability", strings.Replace(string(base), `"forwarding":false`, `"forwarding":null`, 1)},
++		{"trailing JSON", string(base) + "{}"},
++		{"api incompatible", mutate(func(s *contract.Status) { s.APIMajor = 2 })},
++		{"schema incompatible", mutate(func(s *contract.Status) { s.SchemaVersion = 2 })},
++		{"mismatched role", mutate(func(s *contract.Status) { s.Role = contract.RoleExit })},
++		{"empty version", mutate(func(s *contract.Status) { s.Version = "" })},
++		{"invalid version", mutate(func(s *contract.Status) { s.Version = "version\n" + statusSecret })},
++		{"missing observation", mutate(func(s *contract.Status) { s.ObservedAt = time.Time{} })},
++		{"invalid observation", strings.Replace(string(base), valid.ObservedAt.Format(time.RFC3339Nano), "not-a-time", 1)},
++		{"installation unavailable", mutate(func(s *contract.Status) { s.Installation = "unknown" })},
++		{"runtime unavailable", mutate(func(s *contract.Status) { s.Runtime = "stopped" })},
++		{"control unavailable", mutate(func(s *contract.Status) { s.Health.Control = "not_probed" })},
++		{"data capability", mutate(func(s *contract.Status) { s.Health.Data = "ready" })},
++		{"management unavailable", mutate(func(s *contract.Status) { s.Capabilities.Management = false })},
++		{"wrong inventory capability", mutate(func(s *contract.Status) { s.Capabilities.NodeInventory = true })},
++		{"unsupported forwarding", mutate(func(s *contract.Status) { s.Capabilities.Forwarding = true })},
++		{"unsupported lifecycle", mutate(func(s *contract.Status) { s.Capabilities.RemoteLifecycle = true })},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			f := newStatusFixture(t, contract.RoleRelay, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++				_, _ = io.WriteString(w, tc.body)
++			}))
++			statusRun(t, t.Context(), f.args(), 1, f.dir)
++			if f.calls.Load() != 1 {
++				t.Error("response test did not reach the real TLS fixture")
++			}
++		})
++	}
++}
++
++func TestCLIStatusUnavailableHasNoFallbackOrMutation(t *testing.T) {
++	for _, name := range []string{"closed", "HTTP failure", "truncated body"} {
++		t.Run(name, func(t *testing.T) {
++			f := newStatusFixture(t, contract.RoleController, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++				if name == "truncated body" {
++					w.Header().Set("Content-Length", "4096")
++				} else {
++					w.WriteHeader(http.StatusServiceUnavailable)
++				}
++				_, _ = io.WriteString(w, statusSecret)
++			}))
++			// A live-looking local database, journal and ownership marker must
++			// neither be read as fallback status nor migrated/recovered/locked.
++			if os.Mkdir(f.cfg.StateDir, 0700) != nil {
++				t.Fatal("fixture state directory")
++			}
++			for _, file := range []string{"smartdns.db", "smartdns.db-wal", "owner.lock", "journal.json"} {
++				statusWrite(t, filepath.Join(f.cfg.StateDir, file), []byte(statusSecret))
++			}
++			if name == "closed" {
++				f.server.Close()
++			}
++			before := statusSnapshot(t, f.dir)
++			statusRun(t, t.Context(), f.args(), 1, f.dir, f.cfg.Listen)
++			if name == "closed" && f.calls.Load() != 0 {
++				t.Error("closed server received a request")
++			}
++			statusUnchanged(t, f, before)
++		})
++	}
++}
++
++func TestCLIStatusCancellationAndDeadline(t *testing.T) {
++	for _, name := range []string{"cancelled", "caller deadline", "hard deadline", "body deadline"} {
++		t.Run(name, func(t *testing.T) {
++			deadlineSeen := make(chan struct{}, 1)
++			f := newStatusFixture(t, contract.RoleRelay, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++				if name == "body deadline" {
++					w.WriteHeader(http.StatusOK)
++					_, _ = io.WriteString(w, `{"apiMajor":`)
++					w.(http.Flusher).Flush()
++				}
++				<-r.Context().Done()
++				deadlineSeen <- struct{}{}
++			}))
++			ctx := t.Context()
++			cancel := func() {}
++			switch name {
++			case "cancelled":
++				ctx, cancel = context.WithCancel(ctx)
++				cancel()
++			case "caller deadline", "body deadline":
++				ctx, cancel = context.WithTimeout(ctx, 250*time.Millisecond)
++			}
++			defer cancel()
++			before := statusSnapshot(t, f.dir)
++			started := time.Now()
++			statusRun(t, ctx, f.args(), 1, f.dir, f.cfg.Listen)
++			if elapsed := time.Since(started); elapsed > 6*time.Second {
++				t.Error("status exceeded the five-second network deadline plus scheduling allowance")
++			}
++			if name == "cancelled" {
++				if f.calls.Load() != 0 {
++					t.Error("cancelled command contacted the server")
++				}
++			} else {
++				select {
++				case <-deadlineSeen:
++				case <-time.After(time.Second):
++					t.Error("deadline did not cancel the actual HTTP request")
++				}
++			}
++			statusUnchanged(t, f, before)
++		})
++	}
++}
++
++func statusSnapshot(t *testing.T, root string) map[string]string {
++	t.Helper()
++	result := map[string]string{}
++	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
++		if err != nil {
++			return err
++		}
++		info, err := entry.Info()
++		if err != nil {
++			return err
++		}
++		switch {
++		case info.Mode().IsRegular():
++			body, err := os.ReadFile(path)
++			if err != nil {
++				return err
++			}
++			digest := sha256.Sum256(body)
++			result[path] = string(digest[:]) + info.Mode().String()
++		case entry.Type()&os.ModeSymlink != 0:
++			target, err := os.Readlink(path)
++			if err != nil {
++				return err
++			}
++			result[path] = "symlink:" + target
++		default:
++			result[path] = info.Mode().String()
++		}
++		return nil
++	})
++	if err != nil {
++		t.Fatal("snapshot fixture files")
++	}
++	return result
++}
++
++func statusUnchanged(t *testing.T, f *statusFixture, before map[string]string) {
++	t.Helper()
++	if !reflect.DeepEqual(before, statusSnapshot(t, f.dir)) {
++		t.Error("status changed local file hashes, permissions, or directory entries")
++	}
++	if _, existed := before[f.cfg.StateDir]; !existed {
++		if _, err := os.Lstat(f.cfg.StateDir); !os.IsNotExist(err) {
++			t.Error("status created local runtime/SQLite state")
++		}
++	}
++}
+
+
+
+FULL SOURCE smartdns/internal/cli/status_test.go SHA256=fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0
+
+1: package cli
+2: 
+3: import (
+4: 	"bytes"
+5: 	"context"
+6: 	"crypto/ed25519"
+7: 	"crypto/rand"
+8: 	"crypto/sha256"
+9: 	"crypto/tls"
+10: 	"crypto/x509"
+11: 	"encoding/json"
+12: 	"encoding/pem"
+13: 	"io"
+14: 	"log"
+15: 	"net/http"
+16: 	"net/http/httptest"
+17: 	"os"
+18: 	"path/filepath"
+19: 	"reflect"
+20: 	"runtime"
+21: 	"strings"
+22: 	"sync/atomic"
+23: 	"testing"
+24: 	"time"
+25: 
+26: 	"github.com/robin808far/VPN-AIO/smartdns/internal/config"
+27: 	"github.com/robin808far/VPN-AIO/smartdns/internal/contract"
+28: 	"github.com/robin808far/VPN-AIO/smartdns/internal/controller"
+29: 	"github.com/robin808far/VPN-AIO/smartdns/internal/identity"
+30: )
+31: 
+32: const (
+33: 	statusTargetID = "a8229940-1234-4234-9234-123456789abc"
+34: 	statusClientID = "b8229940-1234-4234-9234-123456789abc"
+35: 	statusOtherID  = "c8229940-1234-4234-9234-123456789abc"
+36: 	statusSecret   = "PRIVATE-STATUS-RESPONSE-MUST-NOT-LEAK"
+37: )
+38: 
+39: type statusFixture struct {
+40: 	dir, file, certFile, keyFile string
+41: 	cfg                          config.Bootstrap
+42: 	ca, caKey                    []byte
+43: 	server                       *httptest.Server
+44: 	calls                        atomic.Int32
+45: 	tlsVersion                   atomic.Uint32
+46: }
+47: 
+48: func newStatusFixture(t *testing.T, role contract.Role, handler http.Handler) *statusFixture {
+49: 	t.Helper()
+50: 	f := &statusFixture{dir: t.TempDir()}
+51: 	var err error
+52: 	f.ca, f.caKey, err = identity.NewCA(time.Now().Add(-time.Hour))
+53: 	if err != nil {
+54: 		t.Fatal("create fixture CA")
+55: 	}
+56: 	serverPEM, serverKey, serverCert := statusCertificate(t, f.ca, f.caKey, identity.Identity{NodeID: statusTargetID, Role: role}, nil)
+57: 	clientPEM, clientKey, _ := statusCertificate(t, f.ca, f.caKey, identity.Identity{NodeID: statusClientID, Role: contract.RoleController}, nil)
+58: 	f.certFile = filepath.Join(f.dir, "client.pem")
+59: 	f.keyFile = filepath.Join(f.dir, "client.key")
+60: 	f.file = filepath.Join(f.dir, "bootstrap.json")
+61: 	f.cfg = config.Bootstrap{SchemaVersion: 1, NodeID: statusTargetID, Role: role,
+62: 		StateDir: filepath.Join(f.dir, "absent-state"), CertFile: filepath.Join(f.dir, "server.pem"),
+63: 		KeyFile: filepath.Join(f.dir, "server.key"), CAFile: filepath.Join(f.dir, "ca.pem"), AllowedPeers: []string{statusClientID}}
+64: 	for path, body := range map[string][]byte{f.certFile: clientPEM, f.keyFile: clientKey, f.cfg.CertFile: serverPEM, f.cfg.KeyFile: serverKey, f.cfg.CAFile: f.ca} {
+65: 		statusWrite(t, path, body)
+66: 	}
+67: 	if handler == nil {
+68: 		handler = controller.New(controller.Options{Role: role, Version: "fixture-remote-7.8.9", AllowedPeers: f.cfg.AllowedPeers})
+69: 	}
+70: 	roots := x509.NewCertPool()
+71: 	if !roots.AppendCertsFromPEM(f.ca) {
+72: 		t.Fatal("fixture trust roots")
+73: 	}
+74: 	serverTLS, err := identity.ServerTLS(serverCert, roots, contract.RoleController)
+75: 	if err != nil {
+76: 		t.Fatal("fixture server TLS")
+77: 	}
+78: 	f.server = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+79: 		f.calls.Add(1)
+80: 		if r.TLS != nil {
+81: 			f.tlsVersion.Store(uint32(r.TLS.Version))
+82: 		}
+83: 		if r.Method != http.MethodGet || r.URL.RequestURI() != "/api/v1/status" || r.ContentLength > 0 || r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" {
+84: 			t.Error("request exceeded the fixed read-only status route")
+85: 		}
+86: 		handler.ServeHTTP(w, r)
+87: 	}))
+88: 	f.server.TLS = serverTLS
+89: 	f.server.Config.ErrorLog = log.New(io.Discard, "", 0)
+90: 	f.server.StartTLS()
+91: 	t.Cleanup(f.server.Close)
+92: 	f.cfg.Listen = f.server.Listener.Addr().String()
+93: 	f.writeConfig(t)
+94: 	return f
+95: }
+96: 
+97: func statusCertificate(t *testing.T, ca, caKey []byte, id identity.Identity, mutate func(*x509.Certificate)) ([]byte, []byte, tls.Certificate) {
+98: 	t.Helper()
+99: 	public, private, err := ed25519.GenerateKey(rand.Reader)
+100: 	if err != nil {
+101: 		t.Fatal("fixture key generation")
+102: 	}
+103: 	certPEM, err := identity.Issue(ca, caKey, id, public, time.Now().Add(-time.Minute), time.Hour)
+104: 	if err != nil {
+105: 		t.Fatal("fixture certificate issuance")
+106: 	}
+107: 	if mutate != nil {
+108: 		block, _ := pem.Decode(certPEM)
+109: 		leaf, err := x509.ParseCertificate(block.Bytes)
+110: 		if err != nil {
+111: 			t.Fatal("fixture leaf")
+112: 		}
+113: 		mutate(leaf)
+114: 		caBlock, _ := pem.Decode(ca)
+115: 		parent, err := x509.ParseCertificate(caBlock.Bytes)
+116: 		if err != nil {
+117: 			t.Fatal("fixture parent")
+118: 		}
+119: 		keyBlock, _ := pem.Decode(caKey)
+120: 		signer, err := x509.ParsePKCS8PrivateKey(keyBlock.Bytes)
+121: 		if err != nil {
+122: 			t.Fatal("fixture signer")
+123: 		}
+124: 		der, err := x509.CreateCertificate(rand.Reader, leaf, parent, public, signer)
+125: 		if err != nil {
+126: 			t.Fatal("fixture certificate mutation")
+127: 		}
+128: 		certPEM = pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+129: 	}
+130: 	der, err := x509.MarshalPKCS8PrivateKey(private)
+131: 	if err != nil {
+132: 		t.Fatal("fixture key encoding")
+133: 	}
+134: 	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})
+135: 	pair, err := tls.X509KeyPair(certPEM, keyPEM)
+136: 	if err != nil {
+137: 		t.Fatal("fixture key pair")
+138: 	}
+139: 	return certPEM, keyPEM, pair
+140: }
+141: 
+142: func statusWrite(t *testing.T, path string, body []byte) {
+143: 	t.Helper()
+144: 	if err := os.WriteFile(path, body, 0600); err != nil {
+145: 		t.Fatal("write fixture input")
+146: 	}
+147: }
+148: 
+149: func (f *statusFixture) writeConfig(t *testing.T) {
+150: 	t.Helper()
+151: 	body, err := json.Marshal(f.cfg)
+152: 	if err != nil {
+153: 		t.Fatal("encode fixture bootstrap")
+154: 	}
+155: 	statusWrite(t, f.file, body)
+156: }
+157: 
+158: func (f *statusFixture) args() []string {
+159: 	return []string{"status", "--file", f.file, "--client-cert", f.certFile, "--client-key", f.keyFile}
+160: }
+161: 
+162: func statusRun(t *testing.T, ctx context.Context, args []string, wantCode int, forbidden ...string) []byte {
+163: 	t.Helper()
+164: 	var out, stderr bytes.Buffer
+165: 	code := Run(ctx, args, &out, &stderr)
+166: 	if code != wantCode {
+167: 		t.Errorf("status exit=%d; want=%d (stdout bytes=%d stderr bytes=%d)", code, wantCode, out.Len(), stderr.Len())
+168: 	}
+169: 	if wantCode != 0 {
+170: 		if out.Len() != 0 || stderr.Len() == 0 || stderr.Len() > 200 {
+171: 			t.Error("failure must have empty stdout and a small explicit diagnostic")
+172: 		}
+173: 		for _, value := range append(forbidden, statusSecret, "-----BEGIN", "PRIVATE KEY") {
+174: 			if value != "" && (strings.Contains(stderr.String(), value) || strings.Contains(out.String(), value)) {
+175: 				t.Error("status leaked a path, credential, or response body")
+176: 			}
+177: 		}
+178: 	} else if stderr.Len() != 0 {
+179: 		t.Error("successful status wrote stderr")
+180: 	}
+181: 	return out.Bytes()
+182: }
+183: 
+184: func TestCLIStatusVerifiedRemoteForEveryRole(t *testing.T) {
+185: 	for _, role := range []contract.Role{contract.RoleController, contract.RoleRelay, contract.RoleExit} {
+186: 		t.Run(string(role), func(t *testing.T) {
+187: 			f := newStatusFixture(t, role, nil)
+188: 			// Only the explicit Controller credentials may be used, even when the
+189: 			// target's own certificate and private key do not exist locally.
+190: 			if os.Remove(f.cfg.CertFile) != nil || os.Remove(f.cfg.KeyFile) != nil {
+191: 				t.Fatal("remove target-only credential files")
+192: 			}
+193: 			before := statusSnapshot(t, f.dir)
+194: 			body := statusRun(t, t.Context(), f.args(), 0)
+195: 			var got contract.Status
+196: 			if err := contract.DecodeJSON(bytes.NewReader(body), &got); err != nil || got.Version != "fixture-remote-7.8.9" || got.Version == Version || got.Role != role || got.APIMajor != 1 || got.SchemaVersion != 1 || got.ObservedAt.IsZero() || got.Runtime != "running" || got.Installation != "installed" || got.Health.Control != "ready" || got.Health.Data != "not_available" || !got.Capabilities.Management || got.Capabilities.NodeInventory || got.Capabilities.Forwarding || got.Capabilities.RemoteLifecycle {
+197: 				t.Error("status did not preserve the verified management-only remote response")
+198: 			}
+199: 			if f.calls.Load() != 1 || f.tlsVersion.Load() != tls.VersionTLS13 {
+200: 				t.Error("status must make one TLS 1.3 request")
+201: 			}
+202: 			statusUnchanged(t, f, before)
+203: 		})
+204: 	}
+205: }
+206: 
+207: func TestCLIStatusControllerInventoryIsRemoteCapability(t *testing.T) {
+208: 	for _, available := range []bool{false, true} {
+209: 		name := "without repository"
+210: 		if available {
+211: 			name = "with repository"
+212: 		}
+213: 		t.Run(name, func(t *testing.T) {
+214: 			remote := contract.FoundationStatus(contract.RoleController, "fixture-remote-7.8.9")
+215: 			remote.Capabilities.NodeInventory = available
+216: 			f := newStatusFixture(t, contract.RoleController, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+217: 				_ = json.NewEncoder(w).Encode(remote)
+218: 			}))
+219: 			body := statusRun(t, t.Context(), f.args(), 0)
+220: 			var got contract.Status
+221: 			if contract.DecodeJSON(bytes.NewReader(body), &got) != nil || got != remote || f.calls.Load() != 1 {
+222: 				t.Error("status did not preserve the Controller's advertised inventory capability")
+223: 			}
+224: 		})
+225: 	}
+226: }
+227: 
+228: func TestCLIStatusRequiresExplicitArguments(t *testing.T) {
+229: 	f := newStatusFixture(t, contract.RoleRelay, nil)
+230: 	for _, tc := range []struct {
+231: 		name string
+232: 		args []string
+233: 	}{
+234: 		{"missing all", []string{"status"}},
+235: 		{"missing bootstrap", []string{"status", "--client-cert", f.certFile, "--client-key", f.keyFile}},
+236: 		{"missing cert", []string{"status", "--file", f.file, "--client-key", f.keyFile}},
+237: 		{"missing key", []string{"status", "--file", f.file, "--client-cert", f.certFile}},
+238: 		{"missing flag value", []string{"status", "--file"}},
+239: 		{"unknown flag", append(f.args(), "--"+statusSecret)},
+240: 		{"positional", append(f.args(), statusSecret)},
+241: 		{"relative cert", []string{"status", "--file", f.file, "--client-cert", "relative.pem", "--client-key", f.keyFile}},
+242: 		{"relative key", []string{"status", "--file", f.file, "--client-cert", f.certFile, "--client-key", "relative.key"}},
+243: 		{"unclean cert", []string{"status", "--file", f.file, "--client-cert", f.dir + string(os.PathSeparator) + "." + string(os.PathSeparator) + "client.pem", "--client-key", f.keyFile}},
+244: 		{"unclean key", []string{"status", "--file", f.file, "--client-cert", f.certFile, "--client-key", f.dir + string(os.PathSeparator) + "." + string(os.PathSeparator) + "client.key"}},
+245: 	} {
+246: 		t.Run(tc.name, func(t *testing.T) { statusRun(t, t.Context(), tc.args, 2, f.dir) })
+247: 	}
+248: 	if f.calls.Load() != 0 {
+249: 		t.Error("invalid invocation contacted the server")
+250: 	}
+251: }
+252: 
+253: func TestCLIStatusInvalidBootstrap(t *testing.T) {
+254: 	for _, name := range []string{"missing", "malformed", "unknown", "duplicate", "schema", "nonloopback", "identity"} {
+255: 		t.Run(name, func(t *testing.T) {
+256: 			f := newStatusFixture(t, contract.RoleRelay, nil)
+257: 			switch name {
+258: 			case "missing":
+259: 				if err := os.Remove(f.file); err != nil {
+260: 					t.Fatal("remove bootstrap")
+261: 				}
+262: 			case "malformed":
+263: 				statusWrite(t, f.file, []byte(statusSecret))
+264: 			case "unknown":
+265: 				statusWrite(t, f.file, []byte(`{"secret":"`+statusSecret+`"}`))
+266: 			case "duplicate":
+267: 				statusWrite(t, f.file, []byte(`{"schemaVersion":1,"schemaVersion":1}`))
+268: 			case "schema":
+269: 				f.cfg.SchemaVersion = 2
+270: 				f.writeConfig(t)
+271: 			case "nonloopback":
+272: 				f.cfg.Listen = "192.0.2.1:9443"
+273: 				f.writeConfig(t)
+274: 			case "identity":
+275: 				f.cfg.NodeID = "invalid"
+276: 				f.writeConfig(t)
+277: 			}
+278: 			before := statusSnapshot(t, f.dir)
+279: 			statusRun(t, t.Context(), f.args(), 1, f.dir)
+280: 			if f.calls.Load() != 0 {
+281: 				t.Error("invalid bootstrap contacted the server")
+282: 			}
+283: 			statusUnchanged(t, f, before)
+284: 		})
+285: 	}
+286: }
+287: 
+288: func TestCLIStatusRejectsUntrustedServer(t *testing.T) {
+289: 	for _, name := range []string{"CA", "UUID", "role", "URI UUID with correct DNS", "URI role with correct DNS", "wrong DNS", "TLS 1.2"} {
+290: 		t.Run(name, func(t *testing.T) {
+291: 			f := newStatusFixture(t, contract.RoleRelay, nil)
+292: 			switch name {
+293: 			case "CA":
+294: 				ca, key, err := identity.NewCA(time.Now().Add(-time.Hour))
+295: 				if err != nil {
+296: 					t.Fatal("untrusted CA")
+297: 				}
+298: 				// Client validation and server client-auth still trust the original
+299: 				// CA; only the presented server certificate uses an unknown signer.
+300: 				_, _, pair := statusCertificate(t, ca, key, identity.Identity{NodeID: statusTargetID, Role: contract.RoleRelay}, nil)
+301: 				f.server.TLS.Certificates = []tls.Certificate{pair}
+302: 			case "UUID":
+303: 				f.cfg.NodeID = statusOtherID
+304: 				f.writeConfig(t)
+305: 			case "role":
+306: 				f.cfg.Role = contract.RoleExit
+307: 				f.writeConfig(t)
+308: 			case "URI UUID with correct DNS", "URI role with correct DNS", "wrong DNS":
+309: 				id := identity.Identity{NodeID: statusTargetID, Role: contract.RoleRelay}
+310: 				if name == "URI UUID with correct DNS" {
+311: 					id.NodeID = statusOtherID
+312: 				} else if name == "URI role with correct DNS" {
+313: 					id.Role = contract.RoleExit
+314: 				}
+315: 				_, _, pair := statusCertificate(t, f.ca, f.caKey, id, func(c *x509.Certificate) {
+316: 					c.DNSNames = []string{statusTargetID + ".smartdns.internal"}
+317: 					if name == "wrong DNS" {
+318: 						c.DNSNames = []string{"wrong.smartdns.internal"}
+319: 					}
+320: 				})
+321: 				f.server.TLS.Certificates = []tls.Certificate{pair}
+322: 			case "TLS 1.2":
+323: 				f.server.TLS.MinVersion = tls.VersionTLS12
+324: 				f.server.TLS.MaxVersion = tls.VersionTLS12
+325: 			}
+326: 			statusRun(t, t.Context(), f.args(), 1, f.dir, f.cfg.Listen)
+327: 			if f.calls.Load() != 0 {
+328: 				t.Error("untrusted TLS peer reached the HTTP route")
+329: 			}
+330: 		})
+331: 	}
+332: }
+333: 
+334: func TestCLIStatusRequiresAllowedControllerCredentials(t *testing.T) {
+335: 	for _, name := range []string{"non-controller", "unlisted", "wrong CA", "expired", "missing cert", "missing key", "malformed cert", "mismatched key", "key directory", "key symlink", "public key permissions"} {
+336: 		t.Run(name, func(t *testing.T) {
+337: 			f := newStatusFixture(t, contract.RoleRelay, nil)
+338: 			switch name {
+339: 			case "non-controller", "unlisted", "wrong CA", "expired":
+340: 				id := identity.Identity{NodeID: statusClientID, Role: contract.RoleController}
+341: 				ca, key := f.ca, f.caKey
+342: 				if name == "non-controller" {
+343: 					id.Role = contract.RoleRelay
+344: 				} else if name == "unlisted" {
+345: 					id.NodeID = statusOtherID
+346: 				} else if name == "wrong CA" {
+347: 					var err error
+348: 					ca, key, err = identity.NewCA(time.Now().Add(-time.Hour))
+349: 					if err != nil {
+350: 						t.Fatal("client CA")
+351: 					}
+352: 				}
+353: 				cert, private, _ := statusCertificate(t, ca, key, id, func(c *x509.Certificate) {
+354: 					if name == "expired" {
+355: 						c.NotBefore = time.Now().Add(-30 * time.Minute)
+356: 						c.NotAfter = time.Now().Add(-time.Minute)
+357: 					}
+358: 				})
+359: 				statusWrite(t, f.certFile, cert)
+360: 				statusWrite(t, f.keyFile, private)
+361: 			case "missing cert":
+362: 				if os.Remove(f.certFile) != nil {
+363: 					t.Fatal("remove client cert")
+364: 				}
+365: 			case "missing key", "key directory", "key symlink":
+366: 				if os.Remove(f.keyFile) != nil {
+367: 					t.Fatal("remove client key")
+368: 				}
+369: 				if name == "key directory" && os.Mkdir(f.keyFile, 0700) != nil {
+370: 					t.Fatal("create key directory")
+371: 				}
+372: 				if name == "key symlink" {
+373: 					if err := os.Symlink(f.cfg.KeyFile, f.keyFile); err != nil {
+374: 						t.Skip("OS does not permit creation of a test key symlink")
+375: 					}
+376: 				}
+377: 			case "malformed cert":
+378: 				statusWrite(t, f.certFile, []byte(statusSecret))
+379: 			case "mismatched key":
+380: 				_, key, _ := statusCertificate(t, f.ca, f.caKey, identity.Identity{NodeID: statusClientID, Role: contract.RoleController}, nil)
+381: 				statusWrite(t, f.keyFile, key)
+382: 			case "public key permissions":
+383: 				if runtime.GOOS == "windows" {
+384: 					t.Skip("Unix permission bits do not validate Windows ACLs")
+385: 				}
+386: 				if os.Chmod(f.keyFile, 0644) != nil {
+387: 					t.Fatal("set shared key permissions")
+388: 				}
+389: 			}
+390: 			before := statusSnapshot(t, f.dir)
+391: 			statusRun(t, t.Context(), f.args(), 1, f.dir, f.cfg.Listen)
+392: 			if f.calls.Load() != 0 {
+393: 				t.Error("invalid client credentials reached the HTTP route")
+394: 			}
+395: 			statusUnchanged(t, f, before)
+396: 		})
+397: 	}
+398: }
+399: 
+400: func TestCLIStatusRejectsRedirectAndIgnoresProxy(t *testing.T) {
+401: 	var redirected, proxied atomic.Int32
+402: 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { redirected.Add(1) }))
+403: 	t.Cleanup(target.Close)
+404: 	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { proxied.Add(1) }))
+405: 	t.Cleanup(proxy.Close)
+406: 	for _, name := range []string{"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"} {
+407: 		t.Setenv(name, proxy.URL)
+408: 	}
+409: 	t.Setenv("NO_PROXY", "")
+410: 	t.Setenv("no_proxy", "")
+411: 	t.Run("verified response", func(t *testing.T) {
+412: 		f := newStatusFixture(t, contract.RoleController, nil)
+413: 		statusRun(t, t.Context(), f.args(), 0)
+414: 		if f.calls.Load() != 1 {
+415: 			t.Error("expected one direct status request")
+416: 		}
+417: 	})
+418: 	for _, code := range []int{http.StatusMovedPermanently, http.StatusFound, http.StatusTemporaryRedirect, http.StatusPermanentRedirect} {
+419: 		t.Run(http.StatusText(code), func(t *testing.T) {
+420: 			f := newStatusFixture(t, contract.RoleController, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+421: 				w.Header().Set("Location", target.URL+"/"+statusSecret)
+422: 				w.WriteHeader(code)
+423: 				_, _ = io.WriteString(w, statusSecret)
+424: 			}))
+425: 			statusRun(t, t.Context(), f.args(), 1, f.dir, target.URL, proxy.URL)
+426: 			if f.calls.Load() != 1 {
+427: 				t.Error("redirect must receive exactly one original request")
+428: 			}
+429: 		})
+430: 	}
+431: 	if redirected.Load() != 0 || proxied.Load() != 0 {
+432: 		t.Error("status contacted a redirect or proxy target")
+433: 	}
+434: }
+435: 
+436: func TestCLIStatusRejectsInvalidResponses(t *testing.T) {
+437: 	valid := contract.FoundationStatus(contract.RoleRelay, "fixture-remote-7.8.9")
+438: 	base, err := json.Marshal(valid)
+439: 	if err != nil {
+440: 		t.Fatal("fixture status JSON")
+441: 	}
+442: 	mutate := func(change func(*contract.Status)) string {
+443: 		s := valid
+444: 		change(&s)
+445: 		body, err := json.Marshal(s)
+446: 		if err != nil {
+447: 			t.Fatal("fixture response")
+448: 		}
+449: 		return string(body)
+450: 	}
+451: 	for _, tc := range []struct{ name, body string }{
+452: 		{"malformed", string(base[:len(base)-1])},
+453: 		{"array", "[]"},
+454: 		{"null", "null"},
+455: 		{"empty", "{}"},
+456: 		{"oversized", strings.Repeat(" ", contract.MaxJSONBytes) + string(base)},
+457: 		{"unknown", strings.Replace(string(base), `"apiMajor":1`, `"secret":"`+statusSecret+`","apiMajor":1`, 1)},
+458: 		{"duplicate", strings.Replace(string(base), `"apiMajor":1`, `"apiMajor":1,"apiMajor":1`, 1)},
+459: 		{"case alias", strings.Replace(string(base), `"apiMajor"`, `"APIMajor"`, 1)},
+460: 		{"nested case alias", strings.Replace(string(base), `"data"`, `"Data"`, 1)},
+461: 		{"nested unknown", strings.Replace(string(base), `"data":`, `"secret":true,"data":`, 1)},
+462: 		{"nested duplicate", strings.Replace(string(base), `"forwarding":false`, `"forwarding":false,"forwarding":false`, 1)},
+463: 		{"missing capability", strings.Replace(string(base), `,"forwarding":false`, "", 1)},
+464: 		{"null capability", strings.Replace(string(base), `"forwarding":false`, `"forwarding":null`, 1)},
+465: 		{"trailing JSON", string(base) + "{}"},
+466: 		{"api incompatible", mutate(func(s *contract.Status) { s.APIMajor = 2 })},
+467: 		{"schema incompatible", mutate(func(s *contract.Status) { s.SchemaVersion = 2 })},
+468: 		{"mismatched role", mutate(func(s *contract.Status) { s.Role = contract.RoleExit })},
+469: 		{"empty version", mutate(func(s *contract.Status) { s.Version = "" })},
+470: 		{"invalid version", mutate(func(s *contract.Status) { s.Version = "version\n" + statusSecret })},
+471: 		{"missing observation", mutate(func(s *contract.Status) { s.ObservedAt = time.Time{} })},
+472: 		{"invalid observation", strings.Replace(string(base), valid.ObservedAt.Format(time.RFC3339Nano), "not-a-time", 1)},
+473: 		{"installation unavailable", mutate(func(s *contract.Status) { s.Installation = "unknown" })},
+474: 		{"runtime unavailable", mutate(func(s *contract.Status) { s.Runtime = "stopped" })},
+475: 		{"control unavailable", mutate(func(s *contract.Status) { s.Health.Control = "not_probed" })},
+476: 		{"data capability", mutate(func(s *contract.Status) { s.Health.Data = "ready" })},
+477: 		{"management unavailable", mutate(func(s *contract.Status) { s.Capabilities.Management = false })},
+478: 		{"wrong inventory capability", mutate(func(s *contract.Status) { s.Capabilities.NodeInventory = true })},
+479: 		{"unsupported forwarding", mutate(func(s *contract.Status) { s.Capabilities.Forwarding = true })},
+480: 		{"unsupported lifecycle", mutate(func(s *contract.Status) { s.Capabilities.RemoteLifecycle = true })},
+481: 	} {
+482: 		t.Run(tc.name, func(t *testing.T) {
+483: 			f := newStatusFixture(t, contract.RoleRelay, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+484: 				_, _ = io.WriteString(w, tc.body)
+485: 			}))
+486: 			statusRun(t, t.Context(), f.args(), 1, f.dir)
+487: 			if f.calls.Load() != 1 {
+488: 				t.Error("response test did not reach the real TLS fixture")
+489: 			}
+490: 		})
+491: 	}
+492: }
+493: 
+494: func TestCLIStatusUnavailableHasNoFallbackOrMutation(t *testing.T) {
+495: 	for _, name := range []string{"closed", "HTTP failure", "truncated body"} {
+496: 		t.Run(name, func(t *testing.T) {
+497: 			f := newStatusFixture(t, contract.RoleController, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+498: 				if name == "truncated body" {
+499: 					w.Header().Set("Content-Length", "4096")
+500: 				} else {
+501: 					w.WriteHeader(http.StatusServiceUnavailable)
+502: 				}
+503: 				_, _ = io.WriteString(w, statusSecret)
+504: 			}))
+505: 			// A live-looking local database, journal and ownership marker must
+506: 			// neither be read as fallback status nor migrated/recovered/locked.
+507: 			if os.Mkdir(f.cfg.StateDir, 0700) != nil {
+508: 				t.Fatal("fixture state directory")
+509: 			}
+510: 			for _, file := range []string{"smartdns.db", "smartdns.db-wal", "owner.lock", "journal.json"} {
+511: 				statusWrite(t, filepath.Join(f.cfg.StateDir, file), []byte(statusSecret))
+512: 			}
+513: 			if name == "closed" {
+514: 				f.server.Close()
+515: 			}
+516: 			before := statusSnapshot(t, f.dir)
+517: 			statusRun(t, t.Context(), f.args(), 1, f.dir, f.cfg.Listen)
+518: 			if name == "closed" && f.calls.Load() != 0 {
+519: 				t.Error("closed server received a request")
+520: 			}
+521: 			statusUnchanged(t, f, before)
+522: 		})
+523: 	}
+524: }
+525: 
+526: func TestCLIStatusCancellationAndDeadline(t *testing.T) {
+527: 	for _, name := range []string{"cancelled", "caller deadline", "hard deadline", "body deadline"} {
+528: 		t.Run(name, func(t *testing.T) {
+529: 			deadlineSeen := make(chan struct{}, 1)
+530: 			f := newStatusFixture(t, contract.RoleRelay, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+531: 				if name == "body deadline" {
+532: 					w.WriteHeader(http.StatusOK)
+533: 					_, _ = io.WriteString(w, `{"apiMajor":`)
+534: 					w.(http.Flusher).Flush()
+535: 				}
+536: 				<-r.Context().Done()
+537: 				deadlineSeen <- struct{}{}
+538: 			}))
+539: 			ctx := t.Context()
+540: 			cancel := func() {}
+541: 			switch name {
+542: 			case "cancelled":
+543: 				ctx, cancel = context.WithCancel(ctx)
+544: 				cancel()
+545: 			case "caller deadline", "body deadline":
+546: 				ctx, cancel = context.WithTimeout(ctx, 250*time.Millisecond)
+547: 			}
+548: 			defer cancel()
+549: 			before := statusSnapshot(t, f.dir)
+550: 			started := time.Now()
+551: 			statusRun(t, ctx, f.args(), 1, f.dir, f.cfg.Listen)
+552: 			if elapsed := time.Since(started); elapsed > 6*time.Second {
+553: 				t.Error("status exceeded the five-second network deadline plus scheduling allowance")
+554: 			}
+555: 			if name == "cancelled" {
+556: 				if f.calls.Load() != 0 {
+557: 					t.Error("cancelled command contacted the server")
+558: 				}
+559: 			} else {
+560: 				select {
+561: 				case <-deadlineSeen:
+562: 				case <-time.After(time.Second):
+563: 					t.Error("deadline did not cancel the actual HTTP request")
+564: 				}
+565: 			}
+566: 			statusUnchanged(t, f, before)
+567: 		})
+568: 	}
+569: }
+570: 
+571: func statusSnapshot(t *testing.T, root string) map[string]string {
+572: 	t.Helper()
+573: 	result := map[string]string{}
+574: 	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
+575: 		if err != nil {
+576: 			return err
+577: 		}
+578: 		info, err := entry.Info()
+579: 		if err != nil {
+580: 			return err
+581: 		}
+582: 		switch {
+583: 		case info.Mode().IsRegular():
+584: 			body, err := os.ReadFile(path)
+585: 			if err != nil {
+586: 				return err
+587: 			}
+588: 			digest := sha256.Sum256(body)
+589: 			result[path] = string(digest[:]) + info.Mode().String()
+590: 		case entry.Type()&os.ModeSymlink != 0:
+591: 			target, err := os.Readlink(path)
+592: 			if err != nil {
+593: 				return err
+594: 			}
+595: 			result[path] = "symlink:" + target
+596: 		default:
+597: 			result[path] = info.Mode().String()
+598: 		}
+599: 		return nil
+600: 	})
+601: 	if err != nil {
+602: 		t.Fatal("snapshot fixture files")
+603: 	}
+604: 	return result
+605: }
+606: 
+607: func statusUnchanged(t *testing.T, f *statusFixture, before map[string]string) {
+608: 	t.Helper()
+609: 	if !reflect.DeepEqual(before, statusSnapshot(t, f.dir)) {
+610: 		t.Error("status changed local file hashes, permissions, or directory entries")
+611: 	}
+612: 	if _, existed := before[f.cfg.StateDir]; !existed {
+613: 		if _, err := os.Lstat(f.cfg.StateDir); !os.IsNotExist(err) {
+614: 			t.Error("status created local runtime/SQLite state")
+615: 		}
+616: 	}
+617: }
+
+
+DIFF smartdns/build/verify.ps1
+
+--- before/smartdns/build/verify.ps1
++++ current/smartdns/build/verify.ps1
+@@ -6,8 +6,15 @@
+     $env:GOWORK = 'off'
+     $env:GOTOOLCHAIN = 'local'
+     $env:GOPROXY = 'off'
+-    if ($RequireNative -and (go env CGO_ENABLED) -ne '1') {
+-        throw 'BLOCKED: native SQLite verification requires CGO_ENABLED=1 and a C compiler.'
++    $env:GOSUMDB = 'off'
++    $env:GOVCS = '*:off'
++    if ($RequireNative) {
++        $native = go env -json GOOS GOARCH GOHOSTOS GOHOSTARCH CGO_ENABLED | ConvertFrom-Json
++        if ($LASTEXITCODE -ne 0 -or $native.CGO_ENABLED -ne '1' -or
++            $native.GOOS -ne 'linux' -or $native.GOARCH -notin @('amd64', 'arm64') -or
++            $native.GOOS -ne $native.GOHOSTOS -or $native.GOARCH -ne $native.GOHOSTARCH) {
++            throw 'BLOCKED: native acceptance requires Linux/amd64 or Linux/arm64 on the matching host, CGO_ENABLED=1 and a C compiler. Cross-build and Windows are not native lifecycle acceptance.'
++        }
+     }
+     go test -mod=readonly -count=1 -timeout 2m ./...
+     if ($LASTEXITCODE -ne 0) { throw 'SmartDNS tests failed' }
+
+
+
+FULL SOURCE smartdns/build/verify.ps1 SHA256=212e7921cb0cca38a44aeb2bc6b2b822b1bfcdadbadaa9e589ac491890a62614
+
+1: param([switch]$RequireNative)
+2: $ErrorActionPreference = 'Stop'
+3: $moduleRoot = Split-Path $PSScriptRoot -Parent
+4: Push-Location $moduleRoot
+5: try {
+6:     $env:GOWORK = 'off'
+7:     $env:GOTOOLCHAIN = 'local'
+8:     $env:GOPROXY = 'off'
+9:     $env:GOSUMDB = 'off'
+10:     $env:GOVCS = '*:off'
+11:     if ($RequireNative) {
+12:         $native = go env -json GOOS GOARCH GOHOSTOS GOHOSTARCH CGO_ENABLED | ConvertFrom-Json
+13:         if ($LASTEXITCODE -ne 0 -or $native.CGO_ENABLED -ne '1' -or
+14:             $native.GOOS -ne 'linux' -or $native.GOARCH -notin @('amd64', 'arm64') -or
+15:             $native.GOOS -ne $native.GOHOSTOS -or $native.GOARCH -ne $native.GOHOSTARCH) {
+16:             throw 'BLOCKED: native acceptance requires Linux/amd64 or Linux/arm64 on the matching host, CGO_ENABLED=1 and a C compiler. Cross-build and Windows are not native lifecycle acceptance.'
+17:         }
+18:     }
+19:     go test -mod=readonly -count=1 -timeout 2m ./...
+20:     if ($LASTEXITCODE -ne 0) { throw 'SmartDNS tests failed' }
+21:     go vet -mod=readonly ./...
+22:     if ($LASTEXITCODE -ne 0) { throw 'SmartDNS vet failed' }
+23:     go build -mod=readonly ./cmd/smartdnsd ./cmd/smartdnsctl
+24:     if ($LASTEXITCODE -ne 0) { throw 'SmartDNS build failed' }
+25:     if ((go env CGO_ENABLED) -ne '1') { Write-Output 'Native SQLite integration: BLOCKED (non-CGO build).' }
+26: } finally { Pop-Location }
+
+
+DIFF smartdns/build/verify.sh
+
+--- before/smartdns/build/verify.sh
++++ current/smartdns/build/verify.sh
+@@ -1,10 +1,22 @@
+ #!/bin/sh
+ set -eu
+ cd "$(dirname "$0")/.."
+-export GOWORK=off GOTOOLCHAIN=local GOPROXY=off
+-if [ "${1:-}" = "--require-native" ] && [ "$(go env CGO_ENABLED)" != 1 ]; then
+-    echo 'BLOCKED: native SQLite verification requires CGO_ENABLED=1 and a C compiler.' >&2
+-    exit 3
++export GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOVCS='*:off'
++if [ "${1:-}" = "--require-native" ]; then
++    target_os=$(go env GOOS)
++    target_arch=$(go env GOARCH)
++    host_os=$(go env GOHOSTOS)
++    host_arch=$(go env GOHOSTARCH)
++    native_cgo=$(go env CGO_ENABLED)
++    if [ "$native_cgo" != 1 ] || [ "$target_os" != linux ] ||
++       [ "$target_os" != "$host_os" ] || [ "$target_arch" != "$host_arch" ]; then
++        echo 'BLOCKED: native acceptance requires matching Linux host/target, CGO_ENABLED=1 and a C compiler. Cross-build and Windows are not native lifecycle acceptance.' >&2
++        exit 3
++    fi
++    case "$target_arch" in
++        amd64|arm64) ;;
++        *) echo 'BLOCKED: native acceptance supports Linux/amd64 and Linux/arm64 only.' >&2; exit 3 ;;
++    esac
+ fi
+ go test -mod=readonly -count=1 -timeout 2m ./...
+ go vet -mod=readonly ./...
+
+
+
+FULL SOURCE smartdns/build/verify.sh SHA256=9af74b61e1e65ad6e7b3b4bfeca5e67bddf67f51e17fed335293a52c274c25d6
+
+1: #!/bin/sh
+2: set -eu
+3: cd "$(dirname "$0")/.."
+4: export GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOVCS='*:off'
+5: if [ "${1:-}" = "--require-native" ]; then
+6:     target_os=$(go env GOOS)
+7:     target_arch=$(go env GOARCH)
+8:     host_os=$(go env GOHOSTOS)
+9:     host_arch=$(go env GOHOSTARCH)
+10:     native_cgo=$(go env CGO_ENABLED)
+11:     if [ "$native_cgo" != 1 ] || [ "$target_os" != linux ] ||
+12:        [ "$target_os" != "$host_os" ] || [ "$target_arch" != "$host_arch" ]; then
+13:         echo 'BLOCKED: native acceptance requires matching Linux host/target, CGO_ENABLED=1 and a C compiler. Cross-build and Windows are not native lifecycle acceptance.' >&2
+14:         exit 3
+15:     fi
+16:     case "$target_arch" in
+17:         amd64|arm64) ;;
+18:         *) echo 'BLOCKED: native acceptance supports Linux/amd64 and Linux/arm64 only.' >&2; exit 3 ;;
+19:     esac
+20: fi
+21: go test -mod=readonly -count=1 -timeout 2m ./...
+22: go vet -mod=readonly ./...
+23: go build -mod=readonly ./cmd/smartdnsd ./cmd/smartdnsctl
+24: if [ "$(go env CGO_ENABLED)" != 1 ]; then
+25:     echo 'Native SQLite integration: BLOCKED (non-CGO build).'
+26: fi
+
+
+DIFF smartdns/build/test_verify.py
+
+--- before/smartdns/build/test_verify.py
++++ current/smartdns/build/test_verify.py
+@@ -0,0 +1,112 @@
++"""Exercise verifier admission with synthetic tools; never run a product test.
++
++Uses Python's standard library and an existing pwsh/sh. No tool installation or
++network access. Fake Go commands write an invocation log inside TemporaryDirectory.
++"""
++
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import tempfile
++import unittest
++
++
++BUILD = Path(__file__).resolve().parent
++
++
++class NativeAdmission(unittest.TestCase):
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory(prefix="smartdns-verify-")
++        self.addCleanup(self.temp.cleanup)
++        self.root = Path(self.temp.name)
++        self.log = self.root / "calls.txt"
++        self.bin = self.root / "bin"
++        self.bin.mkdir()
++        (self.bin / "go.ps1").write_text(
++            "Add-Content -LiteralPath $env:SMARTDNS_TEST_LOG -Value ($args -join ' ')\n"
++            "if ($args[0] -eq 'env') {\n"
++            "  $values = $env:SMARTDNS_TEST_GO_ENV | ConvertFrom-Json\n"
++            "  if ($args -contains '-json') { $env:SMARTDNS_TEST_GO_ENV; exit 0 }\n"
++            "  foreach ($key in $args[1..($args.Length-1)]) { $values.$key }\n"
++            "}\nexit 0\n",
++            encoding="utf-8",
++        )
++        shell_go = self.bin / "go"
++        shell_go.write_text(
++            '#!/bin/sh\nprintf "%s\\n" "$*" >> "$SMARTDNS_TEST_LOG"\n'
++            'if [ "$1" = env ]; then\n  shift\n  for key do\n'
++            '    case "$key" in\n'
++            '      CGO_ENABLED) echo "$SMARTDNS_TEST_CGO" ;;\n'
++            '      GOOS) echo "$SMARTDNS_TEST_OS" ;;\n'
++            '      GOARCH) echo "$SMARTDNS_TEST_ARCH" ;;\n'
++            '      GOHOSTOS) echo "$SMARTDNS_TEST_HOST_OS" ;;\n'
++            '      GOHOSTARCH) echo "$SMARTDNS_TEST_HOST_ARCH" ;;\n'
++            '    esac\n  done\nfi\nexit 0\n',
++            encoding="utf-8",
++        )
++        shell_go.chmod(0o700)
++
++    def check_case(self, runner, cgo, target, host):
++        values = {
++            "CGO_ENABLED": cgo,
++            "GOOS": target[0],
++            "GOARCH": target[1],
++            "GOHOSTOS": host[0],
++            "GOHOSTARCH": host[1],
++        }
++        env = dict(
++            os.environ,
++            PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
++            SMARTDNS_TEST_LOG=str(self.log),
++            SMARTDNS_TEST_GO_ENV=json.dumps(values),
++            SMARTDNS_TEST_CGO=cgo,
++            SMARTDNS_TEST_OS=target[0],
++            SMARTDNS_TEST_ARCH=target[1],
++            SMARTDNS_TEST_HOST_OS=host[0],
++            SMARTDNS_TEST_HOST_ARCH=host[1],
++        )
++        if self.log.exists():
++            self.log.unlink()
++        if runner == "pwsh":
++            command = [shutil.which("pwsh"), "-NoProfile", "-File", str(BUILD / "verify.ps1"), "-RequireNative"]
++        else:
++            command = [shutil.which("sh"), str(BUILD / "verify.sh"), "--require-native"]
++        result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
++        calls = self.log.read_text(encoding="utf-8-sig").splitlines() if self.log.exists() else []
++        return result, calls
++
++    def verify_runner(self, runner):
++        scenarios = [
++            ("non_cgo", "0", ("linux", "amd64"), ("linux", "amd64")),
++            ("cross_os", "1", ("linux", "amd64"), ("windows", "amd64")),
++            ("cross_arch", "1", ("linux", "arm64"), ("linux", "amd64")),
++            ("unsupported_windows", "1", ("windows", "amd64"), ("windows", "amd64")),
++            ("unsupported_linux_arch", "1", ("linux", "386"), ("linux", "386")),
++        ]
++        for label, cgo, target, host in scenarios:
++            with self.subTest(runner=runner, scenario=label):
++                result, calls = self.check_case(runner, cgo, target, host)
++                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
++                self.assertIn("BLOCKED", result.stdout + result.stderr)
++                self.assertFalse(any(c.startswith(("test ", "vet ", "build ")) for c in calls), calls)
++        for arch in ("amd64", "arm64"):
++            with self.subTest(runner=runner, native=arch):
++                result, calls = self.check_case(runner, "1", ("linux", arch), ("linux", arch))
++                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
++                self.assertEqual(sum(c.startswith("test ") for c in calls), 1, calls)
++                self.assertEqual(sum(c.startswith("vet ") for c in calls), 1, calls)
++                self.assertEqual(sum(c.startswith("build ") for c in calls), 1, calls)
++
++    @unittest.skipUnless(shutil.which("pwsh"), "existing pwsh unavailable")
++    def test_powershell_native_admission(self):
++        self.verify_runner("pwsh")
++
++    @unittest.skipUnless(shutil.which("sh"), "existing sh unavailable")
++    def test_shell_native_admission(self):
++        self.verify_runner("sh")
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+
+
+
+FULL SOURCE smartdns/build/test_verify.py SHA256=728340043eb00bb2be6e6fed1f57b0280f2e85a2679fbe10bc7af5230d6b4608
+
+1: """Exercise verifier admission with synthetic tools; never run a product test.
+2: 
+3: Uses Python's standard library and an existing pwsh/sh. No tool installation or
+4: network access. Fake Go commands write an invocation log inside TemporaryDirectory.
+5: """
+6: 
+7: import json
+8: import os
+9: from pathlib import Path
+10: import shutil
+11: import subprocess
+12: import tempfile
+13: import unittest
+14: 
+15: 
+16: BUILD = Path(__file__).resolve().parent
+17: 
+18: 
+19: class NativeAdmission(unittest.TestCase):
+20:     def setUp(self):
+21:         self.temp = tempfile.TemporaryDirectory(prefix="smartdns-verify-")
+22:         self.addCleanup(self.temp.cleanup)
+23:         self.root = Path(self.temp.name)
+24:         self.log = self.root / "calls.txt"
+25:         self.bin = self.root / "bin"
+26:         self.bin.mkdir()
+27:         (self.bin / "go.ps1").write_text(
+28:             "Add-Content -LiteralPath $env:SMARTDNS_TEST_LOG -Value ($args -join ' ')\n"
+29:             "if ($args[0] -eq 'env') {\n"
+30:             "  $values = $env:SMARTDNS_TEST_GO_ENV | ConvertFrom-Json\n"
+31:             "  if ($args -contains '-json') { $env:SMARTDNS_TEST_GO_ENV; exit 0 }\n"
+32:             "  foreach ($key in $args[1..($args.Length-1)]) { $values.$key }\n"
+33:             "}\nexit 0\n",
+34:             encoding="utf-8",
+35:         )
+36:         shell_go = self.bin / "go"
+37:         shell_go.write_text(
+38:             '#!/bin/sh\nprintf "%s\\n" "$*" >> "$SMARTDNS_TEST_LOG"\n'
+39:             'if [ "$1" = env ]; then\n  shift\n  for key do\n'
+40:             '    case "$key" in\n'
+41:             '      CGO_ENABLED) echo "$SMARTDNS_TEST_CGO" ;;\n'
+42:             '      GOOS) echo "$SMARTDNS_TEST_OS" ;;\n'
+43:             '      GOARCH) echo "$SMARTDNS_TEST_ARCH" ;;\n'
+44:             '      GOHOSTOS) echo "$SMARTDNS_TEST_HOST_OS" ;;\n'
+45:             '      GOHOSTARCH) echo "$SMARTDNS_TEST_HOST_ARCH" ;;\n'
+46:             '    esac\n  done\nfi\nexit 0\n',
+47:             encoding="utf-8",
+48:         )
+49:         shell_go.chmod(0o700)
+50: 
+51:     def check_case(self, runner, cgo, target, host):
+52:         values = {
+53:             "CGO_ENABLED": cgo,
+54:             "GOOS": target[0],
+55:             "GOARCH": target[1],
+56:             "GOHOSTOS": host[0],
+57:             "GOHOSTARCH": host[1],
+58:         }
+59:         env = dict(
+60:             os.environ,
+61:             PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
+62:             SMARTDNS_TEST_LOG=str(self.log),
+63:             SMARTDNS_TEST_GO_ENV=json.dumps(values),
+64:             SMARTDNS_TEST_CGO=cgo,
+65:             SMARTDNS_TEST_OS=target[0],
+66:             SMARTDNS_TEST_ARCH=target[1],
+67:             SMARTDNS_TEST_HOST_OS=host[0],
+68:             SMARTDNS_TEST_HOST_ARCH=host[1],
+69:         )
+70:         if self.log.exists():
+71:             self.log.unlink()
+72:         if runner == "pwsh":
+73:             command = [shutil.which("pwsh"), "-NoProfile", "-File", str(BUILD / "verify.ps1"), "-RequireNative"]
+74:         else:
+75:             command = [shutil.which("sh"), str(BUILD / "verify.sh"), "--require-native"]
+76:         result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
+77:         calls = self.log.read_text(encoding="utf-8-sig").splitlines() if self.log.exists() else []
+78:         return result, calls
+79: 
+80:     def verify_runner(self, runner):
+81:         scenarios = [
+82:             ("non_cgo", "0", ("linux", "amd64"), ("linux", "amd64")),
+83:             ("cross_os", "1", ("linux", "amd64"), ("windows", "amd64")),
+84:             ("cross_arch", "1", ("linux", "arm64"), ("linux", "amd64")),
+85:             ("unsupported_windows", "1", ("windows", "amd64"), ("windows", "amd64")),
+86:             ("unsupported_linux_arch", "1", ("linux", "386"), ("linux", "386")),
+87:         ]
+88:         for label, cgo, target, host in scenarios:
+89:             with self.subTest(runner=runner, scenario=label):
+90:                 result, calls = self.check_case(runner, cgo, target, host)
+91:                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+92:                 self.assertIn("BLOCKED", result.stdout + result.stderr)
+93:                 self.assertFalse(any(c.startswith(("test ", "vet ", "build ")) for c in calls), calls)
+94:         for arch in ("amd64", "arm64"):
+95:             with self.subTest(runner=runner, native=arch):
+96:                 result, calls = self.check_case(runner, "1", ("linux", arch), ("linux", arch))
+97:                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+98:                 self.assertEqual(sum(c.startswith("test ") for c in calls), 1, calls)
+99:                 self.assertEqual(sum(c.startswith("vet ") for c in calls), 1, calls)
+100:                 self.assertEqual(sum(c.startswith("build ") for c in calls), 1, calls)
+101: 
+102:     @unittest.skipUnless(shutil.which("pwsh"), "existing pwsh unavailable")
+103:     def test_powershell_native_admission(self):
+104:         self.verify_runner("pwsh")
+105: 
+106:     @unittest.skipUnless(shutil.which("sh"), "existing sh unavailable")
+107:     def test_shell_native_admission(self):
+108:         self.verify_runner("sh")
+109: 
+110: 
+111: if __name__ == "__main__":
+112:     unittest.main(verbosity=2)
+
+
+DIFF smartdns/build/ci-contract.md
+
+--- before/smartdns/build/ci-contract.md
++++ current/smartdns/build/ci-contract.md
+@@ -0,0 +1,85 @@
++# Independent SmartDNS CI contract
++
++State: **prepared module components; workflow integration/execution BLOCKED**.
++This document is a consumer contract, not a workflow or a claim that CI ran.
++The existing scripts work from a copy containing only `smartdns/`.
++
++## Native acceptance entry points
++
++An already provisioned, authorized runner needs Go compatible with `go.mod`, its
++cached pinned `go-sqlite3` dependency, a working native C compiler and loopback.
++No script installs a tool, downloads a toolchain/dependency or calls the panel.
++With `--require-native` / `-RequireNative`, admission requires all of:
++
++- `GOOS=GOHOSTOS=linux`;
++- `GOARCH=GOHOSTARCH`, either `amd64` or `arm64`;
++- `CGO_ENABLED=1`; the actual test/build then checks the C toolchain.
++
++From an authorized disposable module copy:
++
++```sh
++sh build/verify.sh --require-native
++```
++
++Or, with an existing PowerShell installation:
++
++```powershell
++pwsh -NoProfile -File build/verify.ps1 -RequireNative
++```
++
++Both select module-only test/vet/build with `-mod=readonly`, `GOWORK=off`,
++`GOTOOLCHAIN=local`, `GOPROXY=off`, `GOSUMDB=off`, `GOVCS=*:off`. A missing
++cache/compiler is a blocker, never authorization to install one. A Windows
++CGO build remains insufficient: Store ownership, private file modes, artifact
++activation/durability and process ownership need a verified Windows port.
++Cross-build and QEMU execution do not satisfy native ARM64 acceptance.
++
++The Python stdlib check `python -B build/test_verify.py` uses synthetic Go
++executables to check admission before any test/vet/build. It admits matching
++Linux/amd64 and Linux/arm64 and rejects CGO0, cross-OS, cross-architecture,
++Windows and unsupported architectures. Its result proves the admission logic;
++it is not native SQLite, process, artifact, race or CI execution evidence.
++
++## Required independent job contract
++
++| Job | Required environment | Acceptance and evidence |
++| --- | --- | --- |
++| Linux/amd64 | Actual Linux amd64, CGO1/native compiler; private disposable mount/network/PID namespace, loopback only | Native verifier; SQLite/mTLS, journal/recovery, owned processes and artifact cycle; exact argv/env, per-test results, source hashes, versions and binary hashes |
++| Linux/arm64 | Actual Linux arm64, CGO1/native compiler; same isolation | Same native gates; no amd64/QEMU substitute |
++| Windows/amd64 | Windows amd64 | Portable CLI/contracts only while runtime port is absent; native SQLite/lifecycle remains PARTIAL/BLOCKED; never label a CGO0 binary native acceptance |
++| Race | Existing supported native Linux/CGO toolchain in the same disposable isolation | Scoped changed packages/cases with `-race`; explicitly identify uninstrumented child binaries |
++| Security | Existing approved `govulncheck`, Semgrep and Gitleaks plus their approved local data/config | Record versions, argv, exit/results, severity/path/evidence for confirmed findings; missing executable/data/config stays BLOCKED; no auto-install or implicit `--config=auto` network fetch |
++
++Tests exercise only private temporary SmartDNS roots. A workflow must preserve
++the existing namespace wrapper contract; running those tests directly on a
++shared or production runner is not this acceptance. An unavailable sandbox is
++a blocker. No privileged host install, systemd manipulation, firewall, routing,
++kernel modules, public listener or remote target belongs in these jobs.
++
++Future jobs must collect JSON test output, nonzero exits and explicit SKIPs;
++the two non-CGO guard tests skipped by a CGO1 build are recorded as inapplicable
++guards, not executed passes. An empty selector or zero executed acceptance
++tests cannot pass a native gate. Test/vet/build output and manifests must survive
++a failed job. `go build` in the verifier checks compilation; a packaging job must
++separately materialize both binaries in runner-temp output and record size,
++SHA256 and `go version -m`. Neither job publishes a package or Release.
++
++## Workflow dependency and ownership
++
++| Path / resource | Required owner and handoff | Current disposition |
++| --- | --- | --- |
++| `.github/workflows/smartdns-check.yml` (absent) | Repository CI integrator: explicit path ownership, trigger/path-filter review, pinned action SHAs, `contents: read`, runner/isolation assignment and artifact retention | **BLOCKED**; outside this task's writable paths; not created |
++| Native ARM64 runner and private namespace capability | CI/runtime owner: existing authorized runner, native architecture proof, native compiler/cache and isolation preflight | **BLOCKED**; no current SmartDNS job or authorized available runtime |
++| Windows C toolchain and runtime port | SmartDNS platform owner, then CI owner: verified ownership/ACL/locking/process/rename/crash semantics | **BLOCKED**; no compiler installed; Linux-only backends remain |
++| Dependency/scanner cache provisioning | Runner owner: approved pre-provisioned tools, pinned cache/data and network policy | **BLOCKED** where absent; scripts never bootstrap it |
++| `.github/workflows/vpn-aio-check.yml` | Existing panel/Tunnel CI owner | Read-only; root `go test ./...` does not cover this nested module; not a substitute job |
++| `.github/workflows/vpn-aio-release.yml`, `vpn-aio-cache.yml`, `codeql.yml` and release/tag rules | Existing repository/release/security owners | Outside scope; unchanged; no trigger/release/tag operation |
++
++The Release workflow's `ubuntu-24.04-arm` label is source configuration for
++panel releases; it neither proves an available authorized SmartDNS runner nor
++grants permission to dispatch that workflow. No existing workflow is executed.
++
++A later CI handoff needs the exact workflow baseline/hash, a named integrator,
++runner access and permission to create/enable the independent workflow. Publishing
++source or triggering a remote job remains a separate action. This contract does
++not authorize P0-B or changes to shared panel/Tunnel/Release files.
+
+
+
+FULL SOURCE smartdns/build/ci-contract.md SHA256=8a7dbc504cd9342486f99e213d5726fcf0743c581621124ec7299281dc09c5ac
+
+1: # Independent SmartDNS CI contract
+2: 
+3: State: **prepared module components; workflow integration/execution BLOCKED**.
+4: This document is a consumer contract, not a workflow or a claim that CI ran.
+5: The existing scripts work from a copy containing only `smartdns/`.
+6: 
+7: ## Native acceptance entry points
+8: 
+9: An already provisioned, authorized runner needs Go compatible with `go.mod`, its
+10: cached pinned `go-sqlite3` dependency, a working native C compiler and loopback.
+11: No script installs a tool, downloads a toolchain/dependency or calls the panel.
+12: With `--require-native` / `-RequireNative`, admission requires all of:
+13: 
+14: - `GOOS=GOHOSTOS=linux`;
+15: - `GOARCH=GOHOSTARCH`, either `amd64` or `arm64`;
+16: - `CGO_ENABLED=1`; the actual test/build then checks the C toolchain.
+17: 
+18: From an authorized disposable module copy:
+19: 
+20: ```sh
+21: sh build/verify.sh --require-native
+22: ```
+23: 
+24: Or, with an existing PowerShell installation:
+25: 
+26: ```powershell
+27: pwsh -NoProfile -File build/verify.ps1 -RequireNative
+28: ```
+29: 
+30: Both select module-only test/vet/build with `-mod=readonly`, `GOWORK=off`,
+31: `GOTOOLCHAIN=local`, `GOPROXY=off`, `GOSUMDB=off`, `GOVCS=*:off`. A missing
+32: cache/compiler is a blocker, never authorization to install one. A Windows
+33: CGO build remains insufficient: Store ownership, private file modes, artifact
+34: activation/durability and process ownership need a verified Windows port.
+35: Cross-build and QEMU execution do not satisfy native ARM64 acceptance.
+36: 
+37: The Python stdlib check `python -B build/test_verify.py` uses synthetic Go
+38: executables to check admission before any test/vet/build. It admits matching
+39: Linux/amd64 and Linux/arm64 and rejects CGO0, cross-OS, cross-architecture,
+40: Windows and unsupported architectures. Its result proves the admission logic;
+41: it is not native SQLite, process, artifact, race or CI execution evidence.
+42: 
+43: ## Required independent job contract
+44: 
+45: | Job | Required environment | Acceptance and evidence |
+46: | --- | --- | --- |
+47: | Linux/amd64 | Actual Linux amd64, CGO1/native compiler; private disposable mount/network/PID namespace, loopback only | Native verifier; SQLite/mTLS, journal/recovery, owned processes and artifact cycle; exact argv/env, per-test results, source hashes, versions and binary hashes |
+48: | Linux/arm64 | Actual Linux arm64, CGO1/native compiler; same isolation | Same native gates; no amd64/QEMU substitute |
+49: | Windows/amd64 | Windows amd64 | Portable CLI/contracts only while runtime port is absent; native SQLite/lifecycle remains PARTIAL/BLOCKED; never label a CGO0 binary native acceptance |
+50: | Race | Existing supported native Linux/CGO toolchain in the same disposable isolation | Scoped changed packages/cases with `-race`; explicitly identify uninstrumented child binaries |
+51: | Security | Existing approved `govulncheck`, Semgrep and Gitleaks plus their approved local data/config | Record versions, argv, exit/results, severity/path/evidence for confirmed findings; missing executable/data/config stays BLOCKED; no auto-install or implicit `--config=auto` network fetch |
+52: 
+53: Tests exercise only private temporary SmartDNS roots. A workflow must preserve
+54: the existing namespace wrapper contract; running those tests directly on a
+55: shared or production runner is not this acceptance. An unavailable sandbox is
+56: a blocker. No privileged host install, systemd manipulation, firewall, routing,
+57: kernel modules, public listener or remote target belongs in these jobs.
+58: 
+59: Future jobs must collect JSON test output, nonzero exits and explicit SKIPs;
+60: the two non-CGO guard tests skipped by a CGO1 build are recorded as inapplicable
+61: guards, not executed passes. An empty selector or zero executed acceptance
+62: tests cannot pass a native gate. Test/vet/build output and manifests must survive
+63: a failed job. `go build` in the verifier checks compilation; a packaging job must
+64: separately materialize both binaries in runner-temp output and record size,
+65: SHA256 and `go version -m`. Neither job publishes a package or Release.
+66: 
+67: ## Workflow dependency and ownership
+68: 
+69: | Path / resource | Required owner and handoff | Current disposition |
+70: | --- | --- | --- |
+71: | `.github/workflows/smartdns-check.yml` (absent) | Repository CI integrator: explicit path ownership, trigger/path-filter review, pinned action SHAs, `contents: read`, runner/isolation assignment and artifact retention | **BLOCKED**; outside this task's writable paths; not created |
+72: | Native ARM64 runner and private namespace capability | CI/runtime owner: existing authorized runner, native architecture proof, native compiler/cache and isolation preflight | **BLOCKED**; no current SmartDNS job or authorized available runtime |
+73: | Windows C toolchain and runtime port | SmartDNS platform owner, then CI owner: verified ownership/ACL/locking/process/rename/crash semantics | **BLOCKED**; no compiler installed; Linux-only backends remain |
+74: | Dependency/scanner cache provisioning | Runner owner: approved pre-provisioned tools, pinned cache/data and network policy | **BLOCKED** where absent; scripts never bootstrap it |
+75: | `.github/workflows/vpn-aio-check.yml` | Existing panel/Tunnel CI owner | Read-only; root `go test ./...` does not cover this nested module; not a substitute job |
+76: | `.github/workflows/vpn-aio-release.yml`, `vpn-aio-cache.yml`, `codeql.yml` and release/tag rules | Existing repository/release/security owners | Outside scope; unchanged; no trigger/release/tag operation |
+77: 
+78: The Release workflow's `ubuntu-24.04-arm` label is source configuration for
+79: panel releases; it neither proves an available authorized SmartDNS runner nor
+80: grants permission to dispatch that workflow. No existing workflow is executed.
+81: 
+82: A later CI handoff needs the exact workflow baseline/hash, a named integrator,
+83: runner access and permission to create/enable the independent workflow. Publishing
+84: source or triggering a remote job remains a separate action. This contract does
+85: not authorize P0-B or changes to shared panel/Tunnel/Release files.
+
+
+UNCHANGED CONTEXT smartdns/internal/cli/cli_test.go SHA256=1fbab8f6a582f9ef0f85191e855d155c32721df5d37ecf6b179b42b8572404da
+
+package cli
+
+import (
+	"bytes"
+	"context"
+	"strings"
+	"testing"
+)
+
+func TestCLICommandsAndInvalidConfig(t *testing.T) {
+	var out, errout bytes.Buffer
+	if code := Run(context.Background(), []string{"version"}, &out, &errout); code != 0 || !strings.Contains(out.String(), "smartdns") {
+		t.Fatalf("version: %d %s %s", code, &out, &errout)
+	}
+	out.Reset()
+	errout.Reset()
+	if code := Run(context.Background(), []string{"config", "validate", "--file", "missing.json"}, &out, &errout); code == 0 || out.Len() != 0 {
+		t.Fatal("invalid config succeeded")
+	}
+}
+
+func TestCLILifecycleCannotMutateAHost(t *testing.T) {
+	for _, command := range []string{"install", "start", "stop", "restart", "update", "uninstall"} {
+		var out, errout bytes.Buffer
+		if code := Run(context.Background(), []string{command}, &out, &errout); code != 3 || !strings.Contains(errout.String(), "lifecycle_unavailable") {
+			t.Fatalf("%s: %d %s", command, code, &errout)
+		}
+	}
+}
+
+
+
+UNCHANGED CONTEXT smartdns/internal/config/config.go SHA256=c7ee1b19e31342ed0c53e81740a2412baa272780344ad779d694e6f06651f3fb
+
+// Package config reads a strict, management-only bootstrap configuration.
+package config
+
+import (
+	"errors"
+	"io"
+	"net"
+	"os"
+	"path/filepath"
+	"strconv"
+
+	"github.com/robin808far/VPN-AIO/smartdns/internal/contract"
+)
+
+type Bootstrap struct {
+	SchemaVersion int           `json:"schemaVersion"`
+	NodeID        string        `json:"nodeId"`
+	Role          contract.Role `json:"role"`
+	StateDir      string        `json:"stateDir"`
+	Listen        string        `json:"listen"`
+	CertFile      string        `json:"certFile"`
+	KeyFile       string        `json:"keyFile"`
+	CAFile        string        `json:"caFile"`
+	AllowedPeers  []string      `json:"allowedPeers"`
+}
+
+func Decode(r io.Reader) (Bootstrap, error) {
+	var b Bootstrap
+	if err := contract.DecodeJSON(r, &b); err != nil {
+		return b, err
+	}
+	return b, b.Validate()
+}
+
+func Load(path string) (Bootstrap, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return Bootstrap{}, err
+	}
+	defer f.Close()
+	return Decode(f)
+}
+
+func (b Bootstrap) Validate() error {
+	if b.SchemaVersion != 1 || !contract.ValidID(b.NodeID) || !b.Role.Valid() {
+		return errors.New("unsupported bootstrap schema or invalid node identity")
+	}
+	for _, p := range []string{b.StateDir, b.CertFile, b.KeyFile, b.CAFile} {
+		if !filepath.IsAbs(p) || filepath.Clean(p) != p {
+			return errors.New("bootstrap paths must be absolute and clean")
+		}
+	}
+	if b.CertFile == b.KeyFile || b.CertFile == b.CAFile || b.KeyFile == b.CAFile {
+		return errors.New("certificate, key and CA paths must be distinct")
+	}
+	host, port, err := net.SplitHostPort(b.Listen)
+	if err != nil {
+		return errors.New("invalid management listen address")
+	}
+	ip := net.ParseIP(host)
+	p, err := strconv.Atoi(port)
+	if ip == nil || !ip.IsLoopback() || err != nil || p < 1024 || p > 65535 {
+		return errors.New("P0 management listener requires an explicit loopback IP and unprivileged port")
+	}
+	if len(b.AllowedPeers) == 0 || len(b.AllowedPeers) > 100 {
+		return errors.New("between 1 and 100 explicit peer identities required")
+	}
+	seen := map[string]bool{}
+	for _, id := range b.AllowedPeers {
+		if !contract.ValidID(id) || seen[id] {
+			return errors.New("invalid or duplicate allowed peer identity")
+		}
+		seen[id] = true
+	}
+	return nil
+}
+
+
+
+UNCHANGED CONTEXT smartdns/internal/contract/contract.go SHA256=8a3ce0a605aa2c5b76c49c3109d07968635f9fabc9428aec41ee49d38ec5f194
+
+// Package contract defines the independent SmartDNS management API v1.
+package contract
+
+import (
+	"errors"
+	"net/url"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const MaxJSONBytes = 1 << 20
+
+type Role string
+
+const (
+	RoleController Role = "controller"
+	RoleRelay      Role = "relay"
+	RoleExit       Role = "exit"
+)
+
+func (r Role) Valid() bool { return r == RoleController || r == RoleRelay || r == RoleExit }
+
+var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
+var referencePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+
+func ValidID(id string) bool { return uuidPattern.MatchString(id) }
+func ValidReference(ref string) bool {
+	return referencePattern.MatchString(ref) && ref != "." && ref != ".."
+}
+
+type Node struct {
+	ID       string `json:"id"`
+	Role     Role   `json:"role"`
+	Name     string `json:"name"`
+	Endpoint string `json:"endpoint"`
+	TrustRef string `json:"trustRef"`
+	Revision uint64 `json:"revision"`
+}
+
+func (n Node) Validate() error {
+	if !ValidID(n.ID) || (n.Role != RoleRelay && n.Role != RoleExit) || strings.TrimSpace(n.Name) == "" || len(n.Name) > 128 || !ValidReference(n.TrustRef) || n.Revision == 0 || n.Revision > 1<<53-1 {
+		return errors.New("invalid node identity, role, name, trust reference or revision")
+	}
+	return ValidateEndpoint(n.Endpoint)
+}
+
+func ValidateEndpoint(value string) error {
+	u, err := url.Parse(value)
+	if err != nil || len(value) > 2048 || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || strings.Contains(value, "#") || u.Opaque != "" || (u.Path != "" && u.Path != "/") {
+		return errors.New("management endpoint must be an HTTPS authority without credentials, query or path")
+	}
+	if u.Port() != "" {
+		p, err := strconv.Atoi(u.Port())
+		if err != nil || p < 1 || p > 65535 {
+			return errors.New("invalid management port")
+		}
+	}
+	return nil
+}
+
+type Capabilities struct {
+	Management      bool `json:"management"`
+	NodeInventory   bool `json:"nodeInventory"`
+	Forwarding      bool `json:"forwarding"`
+	RemoteLifecycle bool `json:"remoteLifecycle"`
+}
+
+type Health struct {
+	Control string `json:"control"`
+	Data    string `json:"data"`
+}
+
+type Status struct {
+	APIMajor      int          `json:"apiMajor"`
+	SchemaVersion int          `json:"schemaVersion"`
+	Role          Role         `json:"role"`
+	Version       string       `json:"version"`
+	Installation  string       `json:"installation"`
+	Runtime       string       `json:"runtime"`
+	ObservedAt    time.Time    `json:"observedAt"`
+	Health        Health       `json:"health"`
+	Capabilities  Capabilities `json:"capabilities"`
+}
+
+func FoundationStatus(role Role, version string) Status {
+	return Status{APIMajor: 1, SchemaVersion: 1, Role: role, Version: version, Installation: "installed", Runtime: "running", ObservedAt: time.Now().UTC(), Health: Health{Control: "ready", Data: "not_available"}, Capabilities: Capabilities{Management: true, NodeInventory: role == RoleController}}
+}
+
+type APIError struct {
+	Code      string `json:"code"`
+	Message   string `json:"message"`
+	RequestID string `json:"requestId"`
+}
+
+type Operation struct {
+	ID         string    `json:"operationId"`
+	TargetID   string    `json:"targetId"`
+	Actor      string    `json:"actor"`
+	Action     string    `json:"action"`
+	BodyDigest string    `json:"bodyDigest"`
+	State      string    `json:"state"`
+	CreatedAt  time.Time `json:"createdAt"`
+	UpdatedAt  time.Time `json:"updatedAt"`
+}
+
+
+
+UNCHANGED CONTEXT smartdns/internal/contract/json.go SHA256=83e576cbad8e5f9c7f4e4a900363955150a7f01ed54ab466ab738974a184a39b
+
+package contract
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"io"
+	"reflect"
+	"strings"
+)
+
+// DecodeJSON accepts one bounded object, rejects duplicate keys at every depth
+// and requires exact JSON field names for destination structs.
+func DecodeJSON(r io.Reader, dst any) error {
+	b, err := io.ReadAll(io.LimitReader(r, MaxJSONBytes+1))
+	if err != nil {
+		return err
+	}
+	if len(b) > MaxJSONBytes {
+		return errors.New("JSON body exceeds limit")
+	}
+	d := json.NewDecoder(bytes.NewReader(b))
+	if err := checkObject(d, reflect.TypeOf(dst)); err != nil {
+		return err
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return errors.New("trailing JSON")
+	}
+	d = json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	return d.Decode(dst)
+}
+
+func checkObject(d *json.Decoder, dst reflect.Type) error {
+	t, err := d.Token()
+	if err != nil || t != json.Delim('{') {
+		return errors.New("expected JSON object")
+	}
+	return checkMembers(d, 1, dst)
+}
+
+func checkMembers(d *json.Decoder, depth int, dst reflect.Type) error {
+	if depth > 32 {
+		return errors.New("JSON nesting exceeds limit")
+	}
+	seen := map[string]bool{}
+	for d.More() {
+		t, err := d.Token()
+		if err != nil {
+			return err
+		}
+		key, ok := t.(string)
+		if !ok || seen[key] {
+			return errors.New("duplicate or invalid JSON key")
+		}
+		seen[key] = true
+		member, err := jsonMemberType(dst, key)
+		if err != nil {
+			return err
+		}
+		if err := checkValue(d, depth+1, member); err != nil {
+			return err
+		}
+	}
+	t, err := d.Token()
+	if err != nil || t != json.Delim('}') {
+		return errors.New("invalid JSON object")
+	}
+	return nil
+}
+
+func checkValue(d *json.Decoder, depth int, dst reflect.Type) error {
+	if depth > 32 {
+		return errors.New("JSON nesting exceeds limit")
+	}
+	t, err := d.Token()
+	if err != nil {
+		return err
+	}
+	switch t {
+	case json.Delim('{'):
+		return checkMembers(d, depth, dst)
+	case json.Delim('['):
+		var element reflect.Type
+		if dst = jsonIndirectType(dst); dst != nil && (dst.Kind() == reflect.Slice || dst.Kind() == reflect.Array) {
+			element = dst.Elem()
+		}
+		for d.More() {
+			if err := checkValue(d, depth+1, element); err != nil {
+				return err
+			}
+		}
+		end, err := d.Token()
+		if err != nil || end != json.Delim(']') {
+			return errors.New("invalid JSON array")
+		}
+	}
+	return nil
+}
+
+func jsonIndirectType(dst reflect.Type) reflect.Type {
+	for dst != nil && dst.Kind() == reflect.Pointer {
+		dst = dst.Elem()
+	}
+	return dst
+}
+
+func jsonMemberType(dst reflect.Type, key string) (reflect.Type, error) {
+	dst = jsonIndirectType(dst)
+	if dst == nil {
+		return nil, nil
+	}
+	switch dst.Kind() {
+	case reflect.Map:
+		return dst.Elem(), nil
+	case reflect.Struct:
+		for i := 0; i < dst.NumField(); i++ {
+			field := dst.Field(i)
+			if !field.IsExported() {
+				continue
+			}
+			name := strings.SplitN(field.Tag.Get("json"), ",", 2)[0]
+			if name == "-" {
+				continue
+			}
+			if name == "" {
+				name = field.Name
+			}
+			if key == name {
+				return field.Type, nil
+			}
+		}
+		return nil, errors.New("unknown JSON field")
+	}
+	return nil, nil
+}
+
+
+
+UNCHANGED CONTEXT smartdns/internal/identity/client.go SHA256=2989a8d3aa5b4091460a83767ba6832f9a9c7da85070aa1ac3856d59f1cf7b6b
+
+package identity
+
+import (
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
+)
+
+// ClientTLS configures TLS 1.3 mTLS with normal chain and DNS name verification,
+// then binds the authenticated server to its complete expected SmartDNS identity.
+// The expected node UUID also determines ServerName, independently of the dial
+// address. The returned configuration must not be changed after first use.
+func ClientTLS(cert tls.Certificate, roots *x509.CertPool, expected Identity) (*tls.Config, error) {
+	if err := expected.Validate(); err != nil {
+		return nil, err
+	}
+	if err := validRoots(roots); err != nil {
+		return nil, err
+	}
+	if len(cert.Certificate) == 0 {
+		return nil, errors.New("missing client certificate")
+	}
+	leaf, err := x509.ParseCertificate(cert.Certificate[0])
+	if err != nil {
+		return nil, errors.New("invalid client certificate DER")
+	}
+	if _, err := leafIdentity(leaf); err != nil {
+		return nil, err
+	}
+	if err := matchingPrivateKey(cert.PrivateKey, leaf.PublicKey); err != nil {
+		return nil, err
+	}
+	cert.Leaf = leaf
+	config := &tls.Config{
+		MinVersion:   tls.VersionTLS13,
+		RootCAs:      roots.Clone(),
+		ServerName:   expected.NodeID + ".smartdns.internal",
+		Certificates: []tls.Certificate{cert},
+	}
+	config.VerifyConnection = func(state tls.ConnectionState) error {
+		if len(state.PeerCertificates) == 0 || len(state.VerifiedChains) == 0 {
+			return errors.New("missing verified SmartDNS server certificate")
+		}
+		leaf, err := parsedLeaf(state.PeerCertificates[0])
+		if err != nil {
+			return err
+		}
+		id, err := leafIdentity(leaf)
+		if err != nil {
+			return err
+		}
+		if id != expected {
+			return errors.New("server certificate does not match expected SmartDNS role and node UUID")
+		}
+		return validChains(leaf, state.VerifiedChains)
+	}
+	return config, nil
+}
+
+
+
+UNCHANGED CONTEXT smartdns/internal/identity/identity.go SHA256=ddd3c3d061da7f197148ae23b1f7450f20e9862bf37cfaaafd4535e39ff8a849
+
+package identity
+
+import (
+	"crypto/x509"
+	"errors"
+	"net/url"
+	"strings"
+
+	"github.com/robin808far/VPN-AIO/smartdns/internal/contract"
+)
+
+// Identity binds a SmartDNS role to one canonical node UUID.
+type Identity struct {
+	NodeID string
+	Role   contract.Role
+}
+
+// Validate rejects unknown roles and UUIDs outside the management contract.
+func (id Identity) Validate() error {
+	if !id.Role.Valid() || !contract.ValidID(id.NodeID) {
+		return errors.New("invalid SmartDNS role or node UUID")
+	}
+	return nil
+}
+
+// URI returns the sole canonical URI SAN for id.
+func URI(id Identity) (*url.URL, error) {
+	if err := id.Validate(); err != nil {
+		return nil, err
+	}
+	return &url.URL{Scheme: "spiffe", Host: "smartdns", Path: "/" + string(id.Role) + "/" + id.NodeID}, nil
+}
+
+// FromCertificate extracts an unambiguous identity, ignoring CommonName.
+// It does not verify signatures, expiry or authorization; use Verify for trust.
+func FromCertificate(cert *x509.Certificate) (Identity, error) {
+	if cert == nil || cert.IsCA || len(cert.URIs) != 1 || cert.URIs[0] == nil {
+		return Identity{}, errors.New("certificate must have exactly one SmartDNS identity URI")
+	}
+	u := cert.URIs[0]
+	if u.Scheme != "spiffe" || u.Host != "smartdns" || u.User != nil || u.Opaque != "" || u.OmitHost ||
+		u.RawPath != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.RawFragment != "" {
+		return Identity{}, errors.New("noncanonical SmartDNS identity URI")
+	}
+	parts := strings.Split(u.Path, "/")
+	if len(parts) != 3 || parts[0] != "" {
+		return Identity{}, errors.New("invalid SmartDNS identity URI path")
+	}
+	id := Identity{NodeID: parts[2], Role: contract.Role(parts[1])}
+	if err := id.Validate(); err != nil {
+		return Identity{}, err
+	}
+	return id, nil
+}
+
+
+
+UNCHANGED CONTEXT smartdns/internal/identity/pki.go SHA256=c665ccb6b1aa410846bd5814e42745d606d46395ec7c272083afaa6e78124199
+
+package identity
+
+import (
+	"bytes"
+	"crypto"
+	"crypto/ecdsa"
+	"crypto/ed25519"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
+	"errors"
+	"fmt"
+	"math/big"
+	"net/url"
+	"time"
+)
+
+const (
+	maxLeafLifetime = 24 * time.Hour
+	caLifetime      = 365 * 24 * time.Hour
+)
+
+// NewCA creates a self-signed Ed25519 root valid for 365 days. The returned key
+// is unencrypted PKCS#8 PEM; its storage and protection belong to the caller.
+func NewCA(now time.Time) (certPEM, keyPEM []byte, err error) {
+	if !validTime(now) {
+		return nil, nil, errors.New("invalid CA issuance time")
+	}
+	now = now.UTC().Truncate(time.Second)
+	pub, key, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, nil, fmt.Errorf("generate CA key: %w", err)
+	}
+	serial, err := newSerial()
+	if err != nil {
+		return nil, nil, err
+	}
+	template := &x509.Certificate{
+		SerialNumber: serial,
+		Subject:      pkix.Name{CommonName: "SmartDNS root CA"},
+		NotBefore:    now, NotAfter: now.Add(caLifetime),
+		BasicConstraintsValid: true, IsCA: true, MaxPathLenZero: true,
+		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageCRLSign,
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, pub, key)
+	if err != nil {
+		return nil, nil, fmt.Errorf("create CA certificate: %w", err)
+	}
+	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		return nil, nil, fmt.Errorf("encode CA key: %w", err)
+	}
+	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}),
+		pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), nil
+}
+
+// Issue signs a dual-use TLS leaf for id and publicKey without creating a node
+// private key. Validity uses whole X.509 seconds, with no backdating, and must
+// remain within the CA validity interval. lifetime must be between 1s and 24h.
+func Issue(caCertPEM, caKeyPEM []byte, id Identity, publicKey crypto.PublicKey, now time.Time, lifetime time.Duration) (certPEM []byte, err error) {
+	u, err := URI(id)
+	if err != nil {
+		return nil, err
+	}
+	if !validTime(now) || lifetime < time.Second || lifetime > maxLeafLifetime {
+		return nil, errors.New("invalid leaf issuance time or lifetime")
+	}
+	if _, err := publicKeyDER(publicKey); err != nil {
+		return nil, err
+	}
+	ca, key, err := parseAuthority(caCertPEM, caKeyPEM)
+	if err != nil {
+		return nil, err
+	}
+	now = now.UTC().Truncate(time.Second)
+	expires := now.Add(lifetime).Truncate(time.Second)
+	if now.Before(ca.NotBefore) || !now.Before(ca.NotAfter) || expires.After(ca.NotAfter) {
+		return nil, errors.New("leaf validity exceeds CA validity")
+	}
+	serial, err := newSerial()
+	if err != nil {
+		return nil, err
+	}
+	template := &x509.Certificate{
+		SerialNumber: serial, NotBefore: now, NotAfter: expires,
+		BasicConstraintsValid: true,
+		KeyUsage:              x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth, x509.ExtKeyUsageServerAuth},
+		URIs:                  []*url.URL{u},
+		DNSNames:              []string{id.NodeID + ".smartdns.internal"},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, ca, publicKey, key)
+	if err != nil {
+		return nil, fmt.Errorf("issue SmartDNS certificate: %w", err)
+	}
+	return pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), nil
+}
+
+// Verify validates the signed leaf, explicit trust roots, validity, dual TLS
+// usage and the exact expected role and node UUID. It does not discover or fetch
+// intermediates. Certificate fields are reparsed from signed DER before use.
+func Verify(cert *x509.Certificate, roots *x509.CertPool, expected Identity, now time.Time) error {
+	if err := expected.Validate(); err != nil {
+		return err
+	}
+	if err := validRoots(roots); err != nil {
+		return err
+	}
+	if !validTime(now) {
+		return errors.New("invalid verification time")
+	}
+	leaf, err := parsedLeaf(cert)
+	if err != nil {
+		return err
+	}
+	id, err := leafIdentity(leaf)
+	if err != nil {
+		return err
+	}
+	if id != expected {
+		return errors.New("certificate does not match expected SmartDNS role and node UUID")
+	}
+	for _, usage := range []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth, x509.ExtKeyUsageServerAuth} {
+		chains, err := leaf.Verify(x509.VerifyOptions{Roots: roots, CurrentTime: now, KeyUsages: []x509.ExtKeyUsage{usage}})
+		if err != nil {
+			return fmt.Errorf("verify SmartDNS certificate chain: %w", err)
+		}
+		if err := validChains(leaf, chains); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func parseAuthority(certPEM, keyPEM []byte) (*x509.Certificate, ed25519.PrivateKey, error) {
+	certDER, err := singlePEM(certPEM, "CERTIFICATE")
+	if err != nil {
+		return nil, nil, errors.New("invalid CA certificate PEM")
+	}
+	cert, err := x509.ParseCertificate(certDER)
+	if err != nil {
+		return nil, nil, errors.New("invalid CA certificate")
+	}
+	if !cert.IsCA || !cert.BasicConstraintsValid || cert.KeyUsage&x509.KeyUsageCertSign == 0 || cert.CheckSignatureFrom(cert) != nil {
+		return nil, nil, errors.New("signer must be a self-signed CA with certificate signing usage")
+	}
+	keyDER, err := singlePEM(keyPEM, "PRIVATE KEY")
+	if err != nil {
+		return nil, nil, errors.New("invalid CA private key PEM")
+	}
+	parsedKey, err := x509.ParsePKCS8PrivateKey(keyDER)
+	if err != nil {
+		return nil, nil, errors.New("invalid CA private key")
+	}
+	key, ok := parsedKey.(ed25519.PrivateKey)
+	if !ok || len(key) != ed25519.PrivateKeySize {
+		return nil, nil, errors.New("CA private key must be Ed25519")
+	}
+	pub, ok := cert.PublicKey.(ed25519.PublicKey)
+	if !ok || !pub.Equal(key.Public()) {
+		return nil, nil, errors.New("CA key does not match certificate")
+	}
+	return cert, key, nil
+}
+
+func singlePEM(data []byte, kind string) ([]byte, error) {
+	data = bytes.TrimSpace(data)
+	if !bytes.HasPrefix(data, []byte("-----BEGIN "+kind+"-----")) {
+		return nil, errors.New("unexpected PEM block")
+	}
+	block, rest := pem.Decode(data)
+	if block == nil || block.Type != kind || len(block.Headers) != 0 || len(bytes.TrimSpace(rest)) != 0 {
+		return nil, errors.New("expected one unencrypted PEM block")
+	}
+	return block.Bytes, nil
+}
+
+func newSerial() (*big.Int, error) {
+	limit := new(big.Int).Lsh(big.NewInt(1), 128)
+	serial, err := rand.Int(rand.Reader, limit)
+	if err != nil {
+		return nil, fmt.Errorf("generate certificate serial: %w", err)
+	}
+	return serial.Add(serial, big.NewInt(1)), nil
+}
+
+func validTime(now time.Time) bool {
+	return !now.IsZero() && now.Year() >= 1 && now.Year() <= 9999
+}
+
+func validRoots(roots *x509.CertPool) error {
+	if roots == nil || len(roots.Subjects()) == 0 {
+		return errors.New("explicit nonempty SmartDNS trust roots are required")
+	}
+	return nil
+}
+
+func parsedLeaf(cert *x509.Certificate) (*x509.Certificate, error) {
+	if cert == nil || len(cert.Raw) == 0 {
+		return nil, errors.New("missing peer certificate")
+	}
+	leaf, err := x509.ParseCertificate(cert.Raw)
+	if err != nil {
+		return nil, errors.New("invalid peer certificate DER")
+	}
+	return leaf, nil
+}
+
+func leafIdentity(cert *x509.Certificate) (Identity, error) {
+	id, err := FromCertificate(cert)
+	if err != nil {
+		return Identity{}, err
+	}
+	if !cert.BasicConstraintsValid || cert.KeyUsage != x509.KeyUsageDigitalSignature ||
+		!cert.NotAfter.After(cert.NotBefore) || cert.NotAfter.Sub(cert.NotBefore) > maxLeafLifetime {
+		return Identity{}, errors.New("invalid SmartDNS leaf constraints or lifetime")
+	}
+	client, server := false, false
+	for _, usage := range cert.ExtKeyUsage {
+		switch usage {
+		case x509.ExtKeyUsageClientAuth:
+			client = true
+		case x509.ExtKeyUsageServerAuth:
+			server = true
+		}
+	}
+	if !client || !server || len(cert.ExtKeyUsage) != 2 || len(cert.UnknownExtKeyUsage) != 0 {
+		return Identity{}, errors.New("SmartDNS leaf requires explicit client and server TLS usages")
+	}
+	return id, nil
+}
+
+func validChains(leaf *x509.Certificate, chains [][]*x509.Certificate) error {
+	for _, chain := range chains {
+		if len(chain) < 2 || chain[0] == nil || !bytes.Equal(chain[0].Raw, leaf.Raw) {
+			continue
+		}
+		valid := true
+		for _, parent := range chain[1:] {
+			if parent == nil || !parent.IsCA || leaf.NotBefore.Before(parent.NotBefore) || leaf.NotAfter.After(parent.NotAfter) {
+				valid = false
+				break
+			}
+		}
+		if valid {
+			return nil
+		}
+	}
+	return errors.New("missing verified CA chain within leaf validity")
+}
+
+func publicKeyDER(publicKey crypto.PublicKey) ([]byte, error) {
+	// Validate concrete TLS signing key shapes before x509 marshaling: malformed
+	// or typed-nil keys must return errors rather than panic inside a key method.
+	switch key := publicKey.(type) {
+	case ed25519.PublicKey:
+		if len(key) != ed25519.PublicKeySize {
+			return nil, errors.New("invalid Ed25519 public key")
+		}
+	case *rsa.PublicKey:
+		if key == nil || key.N == nil || key.N.Sign() <= 0 || key.E < 3 || key.E%2 == 0 {
+			return nil, errors.New("invalid RSA public key")
+		}
+	case *ecdsa.PublicKey:
+		if key == nil || key.X == nil || key.Y == nil {
+			return nil, errors.New("invalid ECDSA public key")
+		}
+		switch key.Curve {
+		case elliptic.P224(), elliptic.P256(), elliptic.P384(), elliptic.P521():
+		default:
+			return nil, errors.New("unsupported ECDSA curve")
+		}
+		if !key.Curve.IsOnCurve(key.X, key.Y) {
+			return nil, errors.New("invalid ECDSA public point")
+		}
+	default:
+		return nil, errors.New("unsupported TLS public key")
+	}
+	der, err := x509.MarshalPKIXPublicKey(publicKey)
+	if err != nil {
+		return nil, errors.New("invalid TLS public key")
+	}
+	return der, nil
+}
+
+
+
+UNCHANGED CONTEXT smartdns/internal/identity/tls.go SHA256=f04b47ea16f522da210c55353dcfcfa4a883dd69804a2b6139b0a3c5f0d8c076
+
+package identity
+
+import (
+	"bytes"
+	"crypto"
+	"crypto/ed25519"
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
+	"reflect"
+
+	"github.com/robin808far/VPN-AIO/smartdns/internal/contract"
+)
+
+// ServerTLS requires TLS 1.3, normal client-certificate chain verification and
+// one canonical SmartDNS identity of allowedRole. The application must still
+// authorize that identity's NodeID for each operation and target.
+func ServerTLS(cert tls.Certificate, roots *x509.CertPool, allowedRole contract.Role) (*tls.Config, error) {
+	if err := validRoots(roots); err != nil {
+		return nil, err
+	}
+	if !allowedRole.Valid() {
+		return nil, errors.New("invalid allowed SmartDNS peer role")
+	}
+	if len(cert.Certificate) == 0 {
+		return nil, errors.New("missing server certificate")
+	}
+	leaf, err := x509.ParseCertificate(cert.Certificate[0])
+	if err != nil {
+		return nil, errors.New("invalid server certificate DER")
+	}
+	if _, err := leafIdentity(leaf); err != nil {
+		return nil, err
+	}
+	if err := matchingPrivateKey(cert.PrivateKey, leaf.PublicKey); err != nil {
+		return nil, err
+	}
+	cert.Leaf = leaf
+	config := &tls.Config{
+		MinVersion:   tls.VersionTLS13,
+		Certificates: []tls.Certificate{cert},
+		ClientCAs:    roots.Clone(),
+		ClientAuth:   tls.RequireAndVerifyClientCert,
+	}
+	config.VerifyConnection = func(state tls.ConnectionState) error {
+		if len(state.PeerCertificates) == 0 || len(state.VerifiedChains) == 0 {
+			return errors.New("missing verified SmartDNS peer certificate")
+		}
+		leaf, err := parsedLeaf(state.PeerCertificates[0])
+		if err != nil {
+			return err
+		}
+		id, err := leafIdentity(leaf)
+		if err != nil {
+			return err
+		}
+		if id.Role != allowedRole {
+			return errors.New("SmartDNS peer role is not allowed")
+		}
+		return validChains(leaf, state.VerifiedChains)
+	}
+	return config, nil
+}
+
+func matchingPrivateKey(privateKey crypto.PrivateKey, publicKey crypto.PublicKey) error {
+	signer, ok := privateKey.(crypto.Signer)
+	if !ok || signer == nil {
+		return errors.New("missing TLS private signing key")
+	}
+	value := reflect.ValueOf(signer)
+	if (value.Kind() == reflect.Pointer || value.Kind() == reflect.Slice) && value.IsNil() {
+		return errors.New("nil TLS private signing key")
+	}
+	if key, ok := signer.(ed25519.PrivateKey); ok && len(key) != ed25519.PrivateKeySize {
+		return errors.New("invalid TLS Ed25519 private key")
+	}
+	certKey, err := publicKeyDER(publicKey)
+	if err != nil {
+		return err
+	}
+	privatePublicKey, err := publicKeyDER(signer.Public())
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(certKey, privatePublicKey) {
+		return errors.New("TLS private key does not match server certificate")
+	}
+	return nil
+}
+
+
+
+ORCHESTRATOR EXECUTED EVIDENCE ci-checks.json SHA256=efdcc99d569f9bec17a3fca387eaf337140758ce1475bf518861aa68822167e8
+
+{
+  "checks": [
+    {
+      "name": "ci-admission-green",
+      "argv": [
+        "python",
+        "-B",
+        "smartdns/build/test_verify.py"
+      ],
+      "utc": "2026-12-12T20:52:21.300417+00:00",
+      "returncode": 0,
+      "expectedReturncode": 0,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "efcee739609c77669bf4c675dbba5d64086e88a5640b4bf3370944823b073446",
+      "scope": "Verifier admission/syntax only; no real product tests/builds"
+    },
+    {
+      "name": "ci-shell-syntax",
+      "argv": [
+        "C:\\Users\\mef\\AppData\\Local\\hermes\\git\\bin\\sh.EXE",
+        "-n",
+        "smartdns/build/verify.sh"
+      ],
+      "utc": "2026-12-12T20:52:21.364926+00:00",
+      "returncode": 0,
+      "expectedReturncode": 0,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "Verifier admission/syntax only; no real product tests/builds"
+    },
+    {
+      "name": "ci-real-powershell-guard",
+      "argv": [
+        "C:\\Users\\mef\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.EXE",
+        "-NoProfile",
+        "-File",
+        "smartdns/build/verify.ps1",
+        "-RequireNative"
+      ],
+      "utc": "2026-12-12T20:52:21.942973+00:00",
+      "returncode": 1,
+      "expectedReturncode": 1,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "3ffc5065522702f2bd987304416e8e83f0b6877cb2e4ae233b3b3acaa0f95be6",
+      "scope": "Verifier admission/syntax only; no real product tests/builds"
+    },
+    {
+      "name": "ci-real-shell-guard",
+      "argv": [
+        "C:\\Users\\mef\\AppData\\Local\\hermes\\git\\bin\\sh.EXE",
+        "smartdns/build/verify.sh",
+        "--require-native"
+      ],
+      "utc": "2026-12-12T20:52:22.428207+00:00",
+      "returncode": 3,
+      "expectedReturncode": 3,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "8177fdada9cef8d84e2e5c710348bf38c238ba30d90c4316c2a8e34d5462dfe7",
+      "scope": "Verifier admission/syntax only; no real product tests/builds"
+    }
+  ],
+  "finding": {
+    "id": "CI-NATIVE-01",
+    "severity": "Important",
+    "classification": "VALID",
+    "resolution": "PENDING",
+    "review": "Independent review pending; executed correction checks pass",
+    "owner": "parent",
+    "repair_round": 1,
+    "rootCause": "RequireNative checked CGO_ENABLED alone; synthetic cross-OS, cross-architecture, Windows and unsupported Linux arch could return0 after fake checks",
+    "red": "ci-admission-red.stderr; 8 failing subcases",
+    "correction": "Require matching Linux host/target amd64 or arm64 and CGO1 before any project test/vet/build",
+    "verification": "python -B smartdns/build/test_verify.py; actual non-CGO Windows admission",
+    "stopCondition": "all14 synthetic admission scenarios pass and both actual Windows gates reject before tests/build; max2 rounds"
+  }
+}
+
+
+
+ORCHESTRATOR EXECUTED EVIDENCE environment.json SHA256=146d417bb76c9eb866f79114a5f93670abe2b9580eeccb017c6afea5e3a5bc69
+
+{
+  "utc": "2026-12-12T20:49:33.839024+00:00",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "goEnv": {
+    "CC": "gcc",
+    "CGO_ENABLED": "0",
+    "GOARCH": "amd64",
+    "GOHOSTARCH": "amd64",
+    "GOHOSTOS": "windows",
+    "GOMODCACHE": "C:\\Users\\mef\\go\\pkg\\mod",
+    "GOOS": "windows",
+    "GOROOT": "C:\\Program Files\\Go"
+  },
+  "tools": {
+    "go": "C:\\Program Files\\Go\\bin\\go.EXE",
+    "gcc": null,
+    "clang": null,
+    "cc": null,
+    "cl": null,
+    "zig": null,
+    "govulncheck": null,
+    "semgrep": null,
+    "gitleaks": null,
+    "wsl": "C:\\WINDOWS\\system32\\wsl.EXE",
+    "docker": null,
+    "podman": null,
+    "qemu-system-aarch64": null,
+    "qemu-aarch64": null
+  },
+  "checkedLocations": {
+    "C:/msys64/ucrt64/bin/gcc.exe": false,
+    "C:/msys64/mingw64/bin/gcc.exe": false,
+    "C:/mingw64/bin/gcc.exe": false,
+    "C:/Program Files/LLVM/bin/clang.exe": false,
+    "C:/Program Files/Git/mingw64/bin/gcc.exe": false,
+    "C:/Program Files/Microsoft Visual Studio/Installer/vswhere.exe": false,
+    "C:/Users/mef/scoop/apps/gcc/current/bin/gcc.exe": false,
+    "C:/Users/mef/scoop/apps/llvm/current/bin/clang.exe": false,
+    "C:\\Users\\mef\\go\\bin\\govulncheck.exe": false,
+    "C:\\Users\\mef\\go\\bin\\semgrep.exe": false,
+    "C:\\Users\\mef\\go\\bin\\gitleaks.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Programs\\Python\\govulncheck.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Programs\\Python\\semgrep.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Programs\\Python\\gitleaks.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Python\\pythoncore-3.15-64\\Scripts\\govulncheck.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Python\\pythoncore-3.15-64\\Scripts\\semgrep.exe": false,
+    "C:\\Users\\mef\\AppData\\Local\\Python\\pythoncore-3.15-64\\Scripts\\gitleaks.exe": false
+  },
+  "commands": [
+    {
+      "name": "go-version",
+      "argv": [
+        "go",
+        "version"
+      ],
+      "returncode": 0,
+      "stdoutSHA256": "bd74e61f96314b4c2e72e63319395345bc2817752bbdd3fc177a9edb2eb2ba14",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "go-env",
+      "argv": [
+        "go",
+        "env",
+        "-json",
+        "GOOS",
+        "GOARCH",
+        "GOHOSTOS",
+        "GOHOSTARCH",
+        "CGO_ENABLED",
+        "CC",
+        "GOROOT",
+        "GOMODCACHE"
+      ],
+      "returncode": 0,
+      "stdoutSHA256": "1eea1875367a5d9e61ba3d5cff055c1d77c25fe7982b703b35e26ff07dcdf5fb",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "wsl-list",
+      "argv": [
+        "wsl",
+        "--list",
+        "--quiet"
+      ],
+      "returncode": 0,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "windowsNative": {
+    "status": "PARTIAL",
+    "runtime": "NOT RUN: no compatible C compiler detected; CGO_ENABLED=0",
+    "sourceBlockers": [
+      "smartdns/internal/store/journal_lock_unsupported.go: lockState returns ErrUnsupportedPlatform on !linux",
+      "smartdns/internal/lifecycle/process_unsupported.go: no Windows backend",
+      "smartdns/internal/lifecycle/artifact_unsupported.go: no Windows backend",
+      "smartdns/internal/store/store.go and sqlite_cgo.go use Unix permission modes; Windows ACL and sharing/durability semantics require a verified port"
+    ],
+    "sqlite": "NOT RUN",
+    "lifecycle": "NOT RUN",
+    "crashCleanup": "NOT RUN"
+  },
+  "linuxARM64": {
+    "status": "BLOCKED",
+    "reason": "Local host is Windows/amd64; no installed WSL distribution or local ARM64 runtime; prior authorized native SmartDNS runner evidence is Linux/x86_64, not ARM64. No authorized native ARM64 runner is configured for this task. No cross-build repeated.",
+    "priorNativeEvidence": "p0a-20261212/runtime-inventory.stdout"
+  },
+  "scanners": {
+    "govulncheck": {
+      "status": "BLOCKED",
+      "execution": "NOT PERFORMED",
+      "reason": "Not found in local PATH/checked locations; prior native scanner inventory is preserved, not rerun."
+    },
+    "semgrep": {
+      "status": "BLOCKED",
+      "execution": "NOT PERFORMED",
+      "reason": "Not found in local PATH/checked locations; prior native scanner inventory is preserved, not rerun."
+    },
+    "gitleaks": {
+      "status": "BLOCKED",
+      "execution": "NOT PERFORMED",
+      "reason": "Not found in local PATH/checked locations; prior native scanner inventory is preserved, not rerun."
+    }
+  },
+  "scope": "No installations, remote connections, production actions or existing test reruns."
+}
+
+
+
+ORCHESTRATOR EXECUTED EVIDENCE blockers.json SHA256=c8909bcda999f88c5aba512790fb8415e37739f3c10ea6a5e699a225213297ff
+
+{
+  "baseline": "993223d190a5372243b4584ec6fb6ef23e335aedc9765b38d0ba882878932500",
+  "timestampUTC": "2026-12-12T20:59:51.486744+00:00",
+  "nativeWindows": {
+    "implementation": "PARTIAL",
+    "verification": "BLOCKED",
+    "reason": "Go1.27.4 windows/amd64 available, CGO0 and no C compiler; existing owner lock/ProcessManager/ArtifactManager compile to !linux unavailable implementations. Native SQLite, lifecycle and crash cleanup NOT RUN; no installation attempted."
+  },
+  "nativeLinuxARM64": {
+    "implementation": "Linux source path exists",
+    "verification": "BLOCKED",
+    "reason": "No authorized available native ARM64 runtime; local Windows x64 and no WSL distribution; prior native environment Linux x86_64. Existing CGO0 cross-build retained only as compilation."
+  },
+  "hostLifecycle": {
+    "implementation": "NOT IMPLEMENTED",
+    "verification": "BLOCKED",
+    "reason": "Requires typed systemd host adapter, exact trusted target-unit-UID-config-artifact inventory, installation receipt and crash/reconciliation contract. Can be independent smartdns code; no available authorized disposable systemd host qualifies it. Do not equate ProcessManager fixture with host lifecycle."
+  },
+  "independentCI": {
+    "implementation": "MODULE COMPONENTS PREPARED",
+    "verification": "BLOCKED",
+    "reason": "smartdns/build/verify.* native admission corrected, ci-contract.md defines inputs/evidence/ownership; .github/workflows/smartdns-check.yml absent and writable ownership unassigned. No workflow dispatch/publish or release workflow changes."
+  },
+  "scanners": {
+    "implementation": "NOT APPLICABLE: tooling",
+    "verification": "BLOCKED",
+    "reason": "govulncheck, Semgrep, Gitleaks unavailable in PATH/checked local locations; historical native inventory absent; none installed or executed. Static review recorded separately."
+  },
+  "openDecision": "P0-A remains PARTIAL until missing implementation, native platforms, CI ownership/runtime and scanner evidence are provided. No P0-B or outside-scope work automatically authorized."
+}
+
+
+
+IMPLEMENTER EXECUTED EVIDENCE finding-before-repair.json SHA256=636ab94ee794ef38b1515c036ba6a16cf4d891ac3576b8f6270817c057d94b42
+
+{
+  "id": "CLI-STATUS-01",
+  "owner": "bounded status CLI backend subagent",
+  "state": "confirmed before implementation",
+  "rootCause": "Run has no status dispatch; explicit status invocations return unknown command / exit2 without requesting the target.",
+  "evidence": "red.stdout and red.json: real loopback TLS fixtures compile; healthy controller/relay/exit return exit2 instead of exit0; 8 top-level and 68 subtest failures, 1 top-level and 11 subtest passes, 1 explicit Unix-mode skip.",
+  "evidenceSHA256": "4e0997fecab872a8b053f3f41e94b0f719581548b777a5b64e07fc7dfe3f26d6",
+  "repair_round": 1,
+  "maxRepairRounds": 2,
+  "correction": "Add only status dispatch and a read-only, explicit-Controller mTLS client; fixed loopback URL, no proxy/redirect/retry, five-second deadline, bounded strict complete Status decoding, fail closed, generic errors and no local state access.",
+  "verificationCommand": "go test ./internal/cli -run '^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)' -count=1 -json -mod=readonly -timeout=45s",
+  "stopCondition": "One targeted GREEN run plus scoped vet pass, allowing only explicitly reported platform skips; otherwise inspect the concrete failure and allow at most one further correction round. Stop/report after two rounds; no full suite or speculative changes.",
+  "scope": "API fixture only; host lifecycle exit3 and local health remain unchanged. Native daemon, SQLite, ACL, ARM64 and scanner acceptance are not claimed."
+}
+
+
+
+IMPLEMENTER EXECUTED EVIDENCE finding-round2.json SHA256=ced0edc595d17750e95046f01a29552f41dfe52d02fcd95daebc202a531f3f7e
+
+{
+  "id": "CLI-STATUS-02",
+  "owner": "bounded status CLI backend subagent",
+  "state": "confirmed before round2 correction",
+  "rootCause": "The new CLI incorrectly required NodeInventory=true for every Controller. Existing controller.status explicitly reports false when Repository is nil (controller.go:137). Management status remains valid with inventory unavailable. Relay/Exit controls pass; only two Controller healthy controls fail after one TLS request.",
+  "evidence": "green.stdout and green.json: 11 top-level and 77 subtest passes; 2 top-level/2 subtest failures, 1 explicit Unix-mode skip; stderr empty. No other response, TLS, redirect, credential, deadline, mutation or existing CLI regression failed.",
+  "evidenceSHA256": "d3c295d5aa929412cbf752183047233c33389b16f58cccf1fe59dc96be2f38c1",
+  "repair_round": 2,
+  "maxRepairRounds": 2,
+  "correction": "Permit either advertised NodeInventory boolean for a Controller while still rejecting it for Relay/Exit. Match the real handler fixture's false expectation; add explicit true/false preservation controls. Do not change the existing API contract or server.",
+  "verificationCommand": "go test ./internal/cli -run '^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)' -count=1 -json -mod=readonly -timeout=45s",
+  "stopCondition": "Targeted run and scoped vet pass with only documented platform skips; if any product failure remains, stop and report it to the parent. No third correction round or whole suite."
+}
+
+
+
+IMPLEMENTER EXECUTED EVIDENCE green-round2.json SHA256=106e03e4db6158079805a87a84f116d9e6d9cb4b06bea0ce3a21903441a3ed04
+
+{
+  "phase": "green-round2",
+  "startedUTC": "2026-12-12T20:59:51.9498696+00:00",
+  "endedUTC": "2026-12-12T21:00:13.4808330+00:00",
+  "executable": "C:\\Program Files\\Go\\bin\\go.exe",
+  "argv": [
+    "test",
+    "./internal/cli",
+    "-run",
+    "^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)",
+    "-count=1",
+    "-json",
+    "-mod=readonly",
+    "-timeout=45s"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns",
+  "environmentOverrides": {
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "local",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOVCS": "*:off",
+    "GOENV": "off",
+    "GOFLAGS": "",
+    "CGO_ENABLED": "0",
+    "GOOS": "windows",
+    "GOARCH": "amd64",
+    "GOMODCACHE": "C:\\Users\\mef\\go\\pkg\\mod",
+    "GOCACHE": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\cache",
+    "GOTMPDIR": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\gotmp",
+    "TEMP": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\tmp",
+    "TMP": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\tmp"
+  },
+  "inheritedEnvironment": "Other process environment retained; values not recorded to avoid exposing unrelated secrets. No inherited build flags/config/toolchain/proxy permitted by the explicit overrides.",
+  "returncode": 0,
+  "timedOut": false,
+  "timeoutMilliseconds": 55000,
+  "counts": {
+    "topPass": 14,
+    "topFail": 0,
+    "topSkip": 0,
+    "subPass": 81,
+    "subFail": 0,
+    "subSkip": 1
+  },
+  "stdoutSHA256": "f833f8eaf5a70ae2b0cb1226200a8207914a7b4892da064ba3f4e07cc74e7470",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sourceSHA256": {
+    "go.mod": "11125b2482b10b107764ee0d688b08ac4e8d10c66949e5dff9f5c95872a8ba48",
+    "go.sum": "dec2afbfa2b905222326e8cf6fb76f4c17ab4a7ba23aa07b36a7fe45389fa324",
+    "internal/cli/cli_test.go": "1fbab8f6a582f9ef0f85191e855d155c32721df5d37ecf6b179b42b8572404da",
+    "internal/cli/cli.go": "4bd6f457e019f156adb0b52ec663e7e1b845be044dc179ab8fa0c54fed3bda49",
+    "internal/cli/journal_linux_cgo_test.go": "d73ad25cf05571f2b53d12d4f8fbf885ffb3c955c3fa7c02cc0197adc0066d37",
+    "internal/cli/journal_test.go": "6f51fbf2ba16d89b02a9ef9a3c71b2b12d90f8db02dbf9349d4fdd8dd2d84cfd",
+    "internal/cli/journal.go": "013a49f0d51074c829384b0fdf6c41b3fcfd77af3812af9223784c5d24ed10b6",
+    "internal/cli/status_test.go": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0",
+    "internal/cli/status.go": "ba7406b6276cdc131a0463980a3cd067a42e35956425ca7f875eaf2ef8af6526",
+    "internal/config/config_test.go": "293345a2b744cb4190141733d8505dea11cc2fee4fa63bdb17e2a812d2a51b39",
+    "internal/config/config.go": "c7ee1b19e31342ed0c53e81740a2412baa272780344ad779d694e6f06651f3fb",
+    "internal/contract/contract_test.go": "6166607e1a0749e6116f62e1693321d8db347328d86b8dfd4f8136885371f58c",
+    "internal/contract/contract.go": "8a3ce0a605aa2c5b76c49c3109d07968635f9fabc9428aec41ee49d38ec5f194",
+    "internal/contract/json_boundaries_test.go": "83347c501eef3d507a556b1f5049965a529ed70e5c2d949c83f10852ff64ccfe",
+    "internal/contract/json_keys_test.go": "541241db290315e469b984f0447cb719c740346e21f065e19e6e9ee33b89db6f",
+    "internal/contract/json.go": "83e576cbad8e5f9c7f4e4a900363955150a7f01ed54ab466ab738974a184a39b",
+    "internal/controller/config_test.go": "26775fe4866a7333d9437e7ad5312c33c28b415e77d4294cdd45f9a80dde7140",
+    "internal/controller/controller_test.go": "73d285f6dc0718e3e3419178109e3f37ea31f3d1538f6f6baaaf55dbb7da94a2",
+    "internal/controller/controller.go": "8a8508edf3295fccc04fddf6c361f170aa6131f2a79cb06c36ac99db4bb8f9df",
+    "internal/controller/credential_expiry_transition_test.go": "a4c8f5c518cb0012bbf15c37e220d107cfc4d73868e7b4ea485ccdd2b4909607",
+    "internal/controller/credential_native_cgo_test.go": "51f825db9826c577dd8756e92ca0b633dd81710c801a291268ecbce7a4f6d0b7",
+    "internal/controller/credential_registry_test.go": "6c1d2e1fc50e50502c7a70ee783827010ad55c37bd209568d36f192e36651636",
+    "internal/controller/credential_time_test.go": "a1a5b6067b367841be7ac2df401e9971a55509e04d1d2e912c61ad765878ed44",
+    "internal/controller/credentials_test.go": "a16eb4266c5e734e2ca5a5c1e809d5accc6a03fb7144d6501cd60c9d95d3c778",
+    "internal/controller/json_alias_test.go": "0d47998c7fdc6e27fd5084a41fb496393007f13f660bc48216cb7907227b0846",
+    "internal/controller/mtls_test.go": "a9b7cbb266b53db2a4c92f0954133e255290f38a61db24167f7890f56aa38f6f",
+    "internal/daemon/daemon_test.go": "aee6bd3ca90a5fad5aae1bf8ca5f347d9009e46b733c7df7e360ec94cb794a88",
+    "internal/daemon/daemon.go": "7a84f101019f018f0fe6d12f05168fff64350312bcdd59b5c780c3018be27eb4",
+    "internal/daemon/shutdown_test.go": "b623350d4a0a7c3b9200c4fca45f3e838e5fc644d0138b1f4a66d577f577466a",
+    "internal/enrollment/doc.go": "e3f5a88ccefa55497beed1e0774c96511139df9a53195368067fad74ba4d7367",
+    "internal/enrollment/enrollment_test.go": "57598f64fecba4c139ed50df5da7cfd6d209e49c0b695f3df2f2221054e893d9",
+    "internal/enrollment/enrollment.go": "470189caa840d755dac05d46124348bc2e2de3eee76025439e09cbd16fe045bf",
+    "internal/identity/client_test.go": "62467ec374af9707c46a8292dac7efd0cd0cb97693575ef77bf10a1e6415d913",
+    "internal/identity/client.go": "2989a8d3aa5b4091460a83767ba6832f9a9c7da85070aa1ac3856d59f1cf7b6b",
+    "internal/identity/doc.go": "aaa9d9d34e9f55bde9ace3c3b71a416398566c3b5e2ffa57f6f1e73a44024340",
+    "internal/identity/identity_test.go": "e95b7d1b94d871c56c5f9272d9142e517fd507175efadf60dd50a91cedb8f4d3",
+    "internal/identity/identity.go": "ddd3c3d061da7f197148ae23b1f7450f20e9862bf37cfaaafd4535e39ff8a849",
+    "internal/identity/pki.go": "c665ccb6b1aa410846bd5814e42745d606d46395ec7c272083afaa6e78124199",
+    "internal/identity/tls.go": "f04b47ea16f522da210c55353dcfcfa4a883dd69804a2b6139b0a3c5f0d8c076",
+    "internal/lifecycle/artifact_crash_linux_cgo_test.go": "f3366ea13744ea986f9f4d5655706fcf03c261cc4aa410bb566983df5b346f42",
+    "internal/lifecycle/artifact_database_linux_cgo.go": "8222b13af63a49f1413693baa38af1e50b4b8220347d8eb3cf42324fd80dceb8",
+    "internal/lifecycle/artifact_database_linux_nocgo.go": "688fb69cc3f0b979a057fee4616a704a5c899397c4a0ef564c4d46d3558bb60a",
+    "internal/lifecycle/artifact_interruption_linux_cgo_test.go": "783b987ea2f183bc3e74a55a614b84c804c4505e663179e3f527811e52ebfee9",
+    "internal/lifecycle/artifact_linux_cgo_test.go": "ba822bfdb531005031987378db7e4c121dc57469376bab544d4a87e147e36843",
+    "internal/lifecycle/artifact_linux_test.go": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b",
+    "internal/lifecycle/artifact_linux.go": "ea02f2117dc47da6f0d6f56121f4dd67fcc1da441e1436a9bfacc01789aba65b",
+    "internal/lifecycle/artifact_persistence_linux_cgo_test.go": "c935d5c9757185eedcb2ff1ca024a441362be5f1ff06d4f5310d3f6234d87d85",
+    "internal/lifecycle/artifact_request_test.go": "e57cc6b47e50fd9ef9d17266876589d0acc90d556fbfc69884591ef7e5b3b6b8",
+    "internal/lifecycle/artifact_test.go": "da9963c28bf97c385d4b383c01b6929580541973ccdc84fcc15b5999de3fb20c",
+    "internal/lifecycle/artifact_unsupported.go": "089e5536cb299e7bbbd89cf67804b3542717cb6c1e67f7d52a2fdabeb32df969",
+    "internal/lifecycle/artifact.go": "5245b973685ef29e1bb78bfdc7ae89680a28a5c7180d3c7ab67daff38aee6e92",
+    "internal/lifecycle/bootstrap_test.go": "295b4620ec2d868e1ca3dd8cd1f3906cda48a6526cabf59686cb0a6889ba388f",
+    "internal/lifecycle/broker_acceptance_linux_cgo_test.go": "05289ab93d6fce2a4936df4cf0981ab31aa52fc93520b3cb7ac82e83ad80d15b",
+    "internal/lifecycle/broker_test.go": "65f92ad608382fb9eb3e608c7041d555d02e343662e8e0d4c6123a8ec94f4e01",
+    "internal/lifecycle/broker.go": "e9e7fd9488561acf80fd8112ce7d1128998e818491216878753048276c301b34",
+    "internal/lifecycle/persistence_cgo_test.go": "6f47eca6399eeb2e847ba4225c6871455d6e0fd924dbb3d4474844b82adb5936",
+    "internal/lifecycle/process_linux_test.go": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb",
+    "internal/lifecycle/process_linux.go": "b59b5086508b4c540a057d00baffd309a15e9b6def4bada1044d4523f2b6968a",
+    "internal/lifecycle/process_unsupported.go": "07727515e17ccdb928e8f4160e1c891f2694bd3895cc25cdbd64933071084d8d",
+    "internal/lifecycle/process.go": "7147c376dec3148c3d3049b45d2576f5e5746b52c87b37f5abc421835f2cc1df",
+    "internal/store/credentials_cgo_test.go": "18156937b25ca3e849efbd0255fb378451bc78dfb508ebf104c996dc48424292",
+    "internal/store/credentials.go": "a8c3982a724911a6147d8b7909c2c90fa16e337e03c7e1212757ef803b0d435a",
+    "internal/store/enrollment_cgo_test.go": "449fee007a4ae2d5294630e5001d4091a71dba3bf8bd0696041e15c00a3d8997",
+    "internal/store/enrollment.go": "40a1e8e788105c16b7d9a80947a19824c832bb08b16a10b441d56f72c4bb5d3d",
+    "internal/store/journal_cgo_test.go": "dad95f344ad62d38d25d2c11be0f33e6fae4cec3ee03295052598da77bb90dbe",
+    "internal/store/journal_lock_linux.go": "7ffee111e3c4ad4587e38865620cf2e9337be48aca2d63ed1228920c42e47d36",
+    "internal/store/journal_lock_unsupported.go": "2c932f5807b22606a51b4d6a267c52a2f80eb5eabcb7c00b36a07a9675521e09",
+    "internal/store/journal_read_bounds_linux_cgo_test.go": "15222b4e1b80b1513783dface24dc8a9dea0675eb0ebdac85ad06fbf1a58cd2e",
+    "internal/store/journal_read_linux_cgo_test.go": "e17d13a62d91227b5544fd44cd674cab440229209ea1b958a9a16af6c83bf9ff",
+    "internal/store/journal_read_linux_cgo.go": "060f6ce16aa3f56d4eb0aac5405399ab3f4f230190164197ae8517c5fba54657",
+    "internal/store/journal_read_unsupported.go": "f30fc1dc7637662753fbd00293556d1d52d724239a09a159fedf89f8c533c70c",
+    "internal/store/journal_read.go": "0eefb752d031f0f1df35a99d534ec9c09348c3a3ae5f8f0493de0c2ad6a4e94a",
+    "internal/store/journal.go": "fe0e649327977ecff75eed5b585409eb448720d020ab421209c61ae819582418",
+    "internal/store/native_acceptance_cgo_test.go": "2a2a595cba8a9a842002d5a5646e45199d3c843690751a4ec51b11f48cdc7493",
+    "internal/store/ownership_linux_cgo_test.go": "f908a4f4bee47cd2522dd2d5e67c4fb40fb42be9c2158c50b1dfc76d688b6f75",
+    "internal/store/sqlite_cgo.go": "b11ec69950f875f7a6cbaa8d6ee5d9d43c00d6fb94fdc77c654999cc62515a91",
+    "internal/store/sqlite_nocgo.go": "9be66b7716184ea74f6a8a58466aa2c1dbaa91b8d916fe209dc9846149407757",
+    "internal/store/store_cgo_test.go": "659c4286e1b69ad834f57b32715147049011ca58dd01833ca9a0f1b75dd2a9af",
+    "internal/store/store_test.go": "7a46536b4dcad7f7b5c8031ab2755c75d8a5c2fc0ad7585d5eb08c7460ef01bd",
+    "internal/store/store.go": "8b5491e6aabb43e1a22a4c3dd6cef6cc69d14d41abe7c516d787d0eac9560c95"
+  },
+  "runnerSHA256": "322fd40e00970d3b4d8538145dc03d4c89c872fe8b4b781d95aa3243cadad5b8",
+  "scope": "Real loopback TLS API fixture only. No native daemon/SQLite/host lifecycle/process/artifact execution; no full suite, installs, external calls, or Git mutations."
+}
+
+
+
+IMPLEMENTER EXECUTED EVIDENCE green.json SHA256=80bc3b07f10bf3fbdba0d48780dddc6e1620fc3e00bcf1f09ab29453341d34a7
+
+{
+  "phase": "green",
+  "startedUTC": "2026-12-12T20:58:12.4809526+00:00",
+  "endedUTC": "2026-12-12T20:58:34.5396346+00:00",
+  "executable": "C:\\Program Files\\Go\\bin\\go.exe",
+  "argv": [
+    "test",
+    "./internal/cli",
+    "-run",
+    "^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)",
+    "-count=1",
+    "-json",
+    "-mod=readonly",
+    "-timeout=45s"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns",
+  "environmentOverrides": {
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "local",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOVCS": "*:off",
+    "GOENV": "off",
+    "GOFLAGS": "",
+    "CGO_ENABLED": "0",
+    "GOOS": "windows",
+    "GOARCH": "amd64",
+    "GOMODCACHE": "C:\\Users\\mef\\go\\pkg\\mod",
+    "GOCACHE": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\cache",
+    "GOTMPDIR": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\gotmp",
+    "TEMP": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\tmp",
+    "TMP": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\tmp"
+  },
+  "inheritedEnvironment": "Other process environment retained; values not recorded to avoid exposing unrelated secrets. No inherited build flags/config/toolchain/proxy permitted by the explicit overrides.",
+  "returncode": 1,
+  "timedOut": false,
+  "timeoutMilliseconds": 55000,
+  "counts": {
+    "topPass": 11,
+    "topFail": 2,
+    "topSkip": 0,
+    "subPass": 77,
+    "subFail": 2,
+    "subSkip": 1
+  },
+  "stdoutSHA256": "d3c295d5aa929412cbf752183047233c33389b16f58cccf1fe59dc96be2f38c1",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sourceSHA256": {
+    "go.mod": "11125b2482b10b107764ee0d688b08ac4e8d10c66949e5dff9f5c95872a8ba48",
+    "go.sum": "dec2afbfa2b905222326e8cf6fb76f4c17ab4a7ba23aa07b36a7fe45389fa324",
+    "internal/cli/cli_test.go": "1fbab8f6a582f9ef0f85191e855d155c32721df5d37ecf6b179b42b8572404da",
+    "internal/cli/cli.go": "4bd6f457e019f156adb0b52ec663e7e1b845be044dc179ab8fa0c54fed3bda49",
+    "internal/cli/journal_linux_cgo_test.go": "d73ad25cf05571f2b53d12d4f8fbf885ffb3c955c3fa7c02cc0197adc0066d37",
+    "internal/cli/journal_test.go": "6f51fbf2ba16d89b02a9ef9a3c71b2b12d90f8db02dbf9349d4fdd8dd2d84cfd",
+    "internal/cli/journal.go": "013a49f0d51074c829384b0fdf6c41b3fcfd77af3812af9223784c5d24ed10b6",
+    "internal/cli/status_test.go": "10bff2ffb494b741d80b7b765f2886e290ab079fe19f894b1848bc1186a33c3d",
+    "internal/cli/status.go": "cf3a42783fc5da9e297181543b2dfaebeea85e4b272d03fefc4086268a24ea2c",
+    "internal/config/config_test.go": "293345a2b744cb4190141733d8505dea11cc2fee4fa63bdb17e2a812d2a51b39",
+    "internal/config/config.go": "c7ee1b19e31342ed0c53e81740a2412baa272780344ad779d694e6f06651f3fb",
+    "internal/contract/contract_test.go": "6166607e1a0749e6116f62e1693321d8db347328d86b8dfd4f8136885371f58c",
+    "internal/contract/contract.go": "8a3ce0a605aa2c5b76c49c3109d07968635f9fabc9428aec41ee49d38ec5f194",
+    "internal/contract/json_boundaries_test.go": "83347c501eef3d507a556b1f5049965a529ed70e5c2d949c83f10852ff64ccfe",
+    "internal/contract/json_keys_test.go": "541241db290315e469b984f0447cb719c740346e21f065e19e6e9ee33b89db6f",
+    "internal/contract/json.go": "83e576cbad8e5f9c7f4e4a900363955150a7f01ed54ab466ab738974a184a39b",
+    "internal/controller/config_test.go": "26775fe4866a7333d9437e7ad5312c33c28b415e77d4294cdd45f9a80dde7140",
+    "internal/controller/controller_test.go": "73d285f6dc0718e3e3419178109e3f37ea31f3d1538f6f6baaaf55dbb7da94a2",
+    "internal/controller/controller.go": "8a8508edf3295fccc04fddf6c361f170aa6131f2a79cb06c36ac99db4bb8f9df",
+    "internal/controller/credential_expiry_transition_test.go": "a4c8f5c518cb0012bbf15c37e220d107cfc4d73868e7b4ea485ccdd2b4909607",
+    "internal/controller/credential_native_cgo_test.go": "51f825db9826c577dd8756e92ca0b633dd81710c801a291268ecbce7a4f6d0b7",
+    "internal/controller/credential_registry_test.go": "6c1d2e1fc50e50502c7a70ee783827010ad55c37bd209568d36f192e36651636",
+    "internal/controller/credential_time_test.go": "a1a5b6067b367841be7ac2df401e9971a55509e04d1d2e912c61ad765878ed44",
+    "internal/controller/credentials_test.go": "a16eb4266c5e734e2ca5a5c1e809d5accc6a03fb7144d6501cd60c9d95d3c778",
+    "internal/controller/json_alias_test.go": "0d47998c7fdc6e27fd5084a41fb496393007f13f660bc48216cb7907227b0846",
+    "internal/controller/mtls_test.go": "a9b7cbb266b53db2a4c92f0954133e255290f38a61db24167f7890f56aa38f6f",
+    "internal/daemon/daemon_test.go": "aee6bd3ca90a5fad5aae1bf8ca5f347d9009e46b733c7df7e360ec94cb794a88",
+    "internal/daemon/daemon.go": "7a84f101019f018f0fe6d12f05168fff64350312bcdd59b5c780c3018be27eb4",
+    "internal/daemon/shutdown_test.go": "b623350d4a0a7c3b9200c4fca45f3e838e5fc644d0138b1f4a66d577f577466a",
+    "internal/enrollment/doc.go": "e3f5a88ccefa55497beed1e0774c96511139df9a53195368067fad74ba4d7367",
+    "internal/enrollment/enrollment_test.go": "57598f64fecba4c139ed50df5da7cfd6d209e49c0b695f3df2f2221054e893d9",
+    "internal/enrollment/enrollment.go": "470189caa840d755dac05d46124348bc2e2de3eee76025439e09cbd16fe045bf",
+    "internal/identity/client_test.go": "62467ec374af9707c46a8292dac7efd0cd0cb97693575ef77bf10a1e6415d913",
+    "internal/identity/client.go": "2989a8d3aa5b4091460a83767ba6832f9a9c7da85070aa1ac3856d59f1cf7b6b",
+    "internal/identity/doc.go": "aaa9d9d34e9f55bde9ace3c3b71a416398566c3b5e2ffa57f6f1e73a44024340",
+    "internal/identity/identity_test.go": "e95b7d1b94d871c56c5f9272d9142e517fd507175efadf60dd50a91cedb8f4d3",
+    "internal/identity/identity.go": "ddd3c3d061da7f197148ae23b1f7450f20e9862bf37cfaaafd4535e39ff8a849",
+    "internal/identity/pki.go": "c665ccb6b1aa410846bd5814e42745d606d46395ec7c272083afaa6e78124199",
+    "internal/identity/tls.go": "f04b47ea16f522da210c55353dcfcfa4a883dd69804a2b6139b0a3c5f0d8c076",
+    "internal/lifecycle/artifact_crash_linux_cgo_test.go": "f3366ea13744ea986f9f4d5655706fcf03c261cc4aa410bb566983df5b346f42",
+    "internal/lifecycle/artifact_database_linux_cgo.go": "8222b13af63a49f1413693baa38af1e50b4b8220347d8eb3cf42324fd80dceb8",
+    "internal/lifecycle/artifact_database_linux_nocgo.go": "688fb69cc3f0b979a057fee4616a704a5c899397c4a0ef564c4d46d3558bb60a",
+    "internal/lifecycle/artifact_interruption_linux_cgo_test.go": "783b987ea2f183bc3e74a55a614b84c804c4505e663179e3f527811e52ebfee9",
+    "internal/lifecycle/artifact_linux_cgo_test.go": "ba822bfdb531005031987378db7e4c121dc57469376bab544d4a87e147e36843",
+    "internal/lifecycle/artifact_linux_test.go": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b",
+    "internal/lifecycle/artifact_linux.go": "ea02f2117dc47da6f0d6f56121f4dd67fcc1da441e1436a9bfacc01789aba65b",
+    "internal/lifecycle/artifact_persistence_linux_cgo_test.go": "c935d5c9757185eedcb2ff1ca024a441362be5f1ff06d4f5310d3f6234d87d85",
+    "internal/lifecycle/artifact_request_test.go": "e57cc6b47e50fd9ef9d17266876589d0acc90d556fbfc69884591ef7e5b3b6b8",
+    "internal/lifecycle/artifact_test.go": "da9963c28bf97c385d4b383c01b6929580541973ccdc84fcc15b5999de3fb20c",
+    "internal/lifecycle/artifact_unsupported.go": "089e5536cb299e7bbbd89cf67804b3542717cb6c1e67f7d52a2fdabeb32df969",
+    "internal/lifecycle/artifact.go": "5245b973685ef29e1bb78bfdc7ae89680a28a5c7180d3c7ab67daff38aee6e92",
+    "internal/lifecycle/bootstrap_test.go": "295b4620ec2d868e1ca3dd8cd1f3906cda48a6526cabf59686cb0a6889ba388f",
+    "internal/lifecycle/broker_acceptance_linux_cgo_test.go": "05289ab93d6fce2a4936df4cf0981ab31aa52fc93520b3cb7ac82e83ad80d15b",
+    "internal/lifecycle/broker_test.go": "65f92ad608382fb9eb3e608c7041d555d02e343662e8e0d4c6123a8ec94f4e01",
+    "internal/lifecycle/broker.go": "e9e7fd9488561acf80fd8112ce7d1128998e818491216878753048276c301b34",
+    "internal/lifecycle/persistence_cgo_test.go": "6f47eca6399eeb2e847ba4225c6871455d6e0fd924dbb3d4474844b82adb5936",
+    "internal/lifecycle/process_linux_test.go": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb",
+    "internal/lifecycle/process_linux.go": "b59b5086508b4c540a057d00baffd309a15e9b6def4bada1044d4523f2b6968a",
+    "internal/lifecycle/process_unsupported.go": "07727515e17ccdb928e8f4160e1c891f2694bd3895cc25cdbd64933071084d8d",
+    "internal/lifecycle/process.go": "7147c376dec3148c3d3049b45d2576f5e5746b52c87b37f5abc421835f2cc1df",
+    "internal/store/credentials_cgo_test.go": "18156937b25ca3e849efbd0255fb378451bc78dfb508ebf104c996dc48424292",
+    "internal/store/credentials.go": "a8c3982a724911a6147d8b7909c2c90fa16e337e03c7e1212757ef803b0d435a",
+    "internal/store/enrollment_cgo_test.go": "449fee007a4ae2d5294630e5001d4091a71dba3bf8bd0696041e15c00a3d8997",
+    "internal/store/enrollment.go": "40a1e8e788105c16b7d9a80947a19824c832bb08b16a10b441d56f72c4bb5d3d",
+    "internal/store/journal_cgo_test.go": "dad95f344ad62d38d25d2c11be0f33e6fae4cec3ee03295052598da77bb90dbe",
+    "internal/store/journal_lock_linux.go": "7ffee111e3c4ad4587e38865620cf2e9337be48aca2d63ed1228920c42e47d36",
+    "internal/store/journal_lock_unsupported.go": "2c932f5807b22606a51b4d6a267c52a2f80eb5eabcb7c00b36a07a9675521e09",
+    "internal/store/journal_read_bounds_linux_cgo_test.go": "15222b4e1b80b1513783dface24dc8a9dea0675eb0ebdac85ad06fbf1a58cd2e",
+    "internal/store/journal_read_linux_cgo_test.go": "e17d13a62d91227b5544fd44cd674cab440229209ea1b958a9a16af6c83bf9ff",
+    "internal/store/journal_read_linux_cgo.go": "060f6ce16aa3f56d4eb0aac5405399ab3f4f230190164197ae8517c5fba54657",
+    "internal/store/journal_read_unsupported.go": "f30fc1dc7637662753fbd00293556d1d52d724239a09a159fedf89f8c533c70c",
+    "internal/store/journal_read.go": "0eefb752d031f0f1df35a99d534ec9c09348c3a3ae5f8f0493de0c2ad6a4e94a",
+    "internal/store/journal.go": "fe0e649327977ecff75eed5b585409eb448720d020ab421209c61ae819582418",
+    "internal/store/native_acceptance_cgo_test.go": "2a2a595cba8a9a842002d5a5646e45199d3c843690751a4ec51b11f48cdc7493",
+    "internal/store/ownership_linux_cgo_test.go": "f908a4f4bee47cd2522dd2d5e67c4fb40fb42be9c2158c50b1dfc76d688b6f75",
+    "internal/store/sqlite_cgo.go": "b11ec69950f875f7a6cbaa8d6ee5d9d43c00d6fb94fdc77c654999cc62515a91",
+    "internal/store/sqlite_nocgo.go": "9be66b7716184ea74f6a8a58466aa2c1dbaa91b8d916fe209dc9846149407757",
+    "internal/store/store_cgo_test.go": "659c4286e1b69ad834f57b32715147049011ca58dd01833ca9a0f1b75dd2a9af",
+    "internal/store/store_test.go": "7a46536b4dcad7f7b5c8031ab2755c75d8a5c2fc0ad7585d5eb08c7460ef01bd",
+    "internal/store/store.go": "8b5491e6aabb43e1a22a4c3dd6cef6cc69d14d41abe7c516d787d0eac9560c95"
+  },
+  "runnerSHA256": "c491f9ee3a862ba41885b81985694f34bc1e1e05a836975081b6558cb5f7746e",
+  "scope": "Real loopback TLS API fixture only. No native daemon/SQLite/host lifecycle/process/artifact execution; no full suite, installs, external calls, or Git mutations."
+}
+
+
+
+IMPLEMENTER EXECUTED EVIDENCE red.json SHA256=3a9aeb7fba9a7b2762616aad4c77e84f5dc4cbc257c2bdf415a87a3e94df2d11
+
+{
+  "phase": "red",
+  "startedUTC": "2026-12-12T20:56:07.8101712+00:00",
+  "endedUTC": "2026-12-12T20:56:37.6909711+00:00",
+  "executable": "C:\\Program Files\\Go\\bin\\go.exe",
+  "argv": [
+    "test",
+    "./internal/cli",
+    "-run",
+    "^TestCLIStatus",
+    "-count=1",
+    "-json",
+    "-mod=readonly",
+    "-timeout=45s"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns",
+  "environmentOverrides": {
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "local",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOVCS": "*:off",
+    "GOENV": "off",
+    "GOFLAGS": "",
+    "CGO_ENABLED": "0",
+    "GOOS": "windows",
+    "GOARCH": "amd64",
+    "GOMODCACHE": "C:\\Users\\mef\\go\\pkg\\mod",
+    "GOCACHE": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\cache",
+    "GOTMPDIR": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\gotmp",
+    "TEMP": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\tmp",
+    "TMP": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\tmp"
+  },
+  "inheritedEnvironment": "Other process environment retained; values not recorded to avoid exposing unrelated secrets. No inherited build flags/config/toolchain/proxy permitted by the explicit overrides.",
+  "returncode": 1,
+  "timedOut": false,
+  "timeoutMilliseconds": 55000,
+  "counts": {
+    "topPass": 1,
+    "topFail": 8,
+    "topSkip": 0,
+    "subPass": 11,
+    "subFail": 68,
+    "subSkip": 1
+  },
+  "stdoutSHA256": "4e0997fecab872a8b053f3f41e94b0f719581548b777a5b64e07fc7dfe3f26d6",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sourceSHA256": {
+    "go.mod": "11125b2482b10b107764ee0d688b08ac4e8d10c66949e5dff9f5c95872a8ba48",
+    "go.sum": "dec2afbfa2b905222326e8cf6fb76f4c17ab4a7ba23aa07b36a7fe45389fa324",
+    "internal/cli/cli_test.go": "1fbab8f6a582f9ef0f85191e855d155c32721df5d37ecf6b179b42b8572404da",
+    "internal/cli/cli.go": "1b5286c7e0f28bd3a749cc2045a08a24512eb77e77a34138289e55cf3761ce3e",
+    "internal/cli/journal_linux_cgo_test.go": "d73ad25cf05571f2b53d12d4f8fbf885ffb3c955c3fa7c02cc0197adc0066d37",
+    "internal/cli/journal_test.go": "6f51fbf2ba16d89b02a9ef9a3c71b2b12d90f8db02dbf9349d4fdd8dd2d84cfd",
+    "internal/cli/journal.go": "013a49f0d51074c829384b0fdf6c41b3fcfd77af3812af9223784c5d24ed10b6",
+    "internal/cli/status_test.go": "7b174e967b44f07c086cf84de7cd80af1d099391f8d94973e14b004629dc86b0",
+    "internal/config/config_test.go": "293345a2b744cb4190141733d8505dea11cc2fee4fa63bdb17e2a812d2a51b39",
+    "internal/config/config.go": "c7ee1b19e31342ed0c53e81740a2412baa272780344ad779d694e6f06651f3fb",
+    "internal/contract/contract_test.go": "6166607e1a0749e6116f62e1693321d8db347328d86b8dfd4f8136885371f58c",
+    "internal/contract/contract.go": "8a3ce0a605aa2c5b76c49c3109d07968635f9fabc9428aec41ee49d38ec5f194",
+    "internal/contract/json_boundaries_test.go": "83347c501eef3d507a556b1f5049965a529ed70e5c2d949c83f10852ff64ccfe",
+    "internal/contract/json_keys_test.go": "541241db290315e469b984f0447cb719c740346e21f065e19e6e9ee33b89db6f",
+    "internal/contract/json.go": "83e576cbad8e5f9c7f4e4a900363955150a7f01ed54ab466ab738974a184a39b",
+    "internal/controller/config_test.go": "26775fe4866a7333d9437e7ad5312c33c28b415e77d4294cdd45f9a80dde7140",
+    "internal/controller/controller_test.go": "73d285f6dc0718e3e3419178109e3f37ea31f3d1538f6f6baaaf55dbb7da94a2",
+    "internal/controller/controller.go": "8a8508edf3295fccc04fddf6c361f170aa6131f2a79cb06c36ac99db4bb8f9df",
+    "internal/controller/credential_expiry_transition_test.go": "a4c8f5c518cb0012bbf15c37e220d107cfc4d73868e7b4ea485ccdd2b4909607",
+    "internal/controller/credential_native_cgo_test.go": "51f825db9826c577dd8756e92ca0b633dd81710c801a291268ecbce7a4f6d0b7",
+    "internal/controller/credential_registry_test.go": "6c1d2e1fc50e50502c7a70ee783827010ad55c37bd209568d36f192e36651636",
+    "internal/controller/credential_time_test.go": "a1a5b6067b367841be7ac2df401e9971a55509e04d1d2e912c61ad765878ed44",
+    "internal/controller/credentials_test.go": "a16eb4266c5e734e2ca5a5c1e809d5accc6a03fb7144d6501cd60c9d95d3c778",
+    "internal/controller/json_alias_test.go": "0d47998c7fdc6e27fd5084a41fb496393007f13f660bc48216cb7907227b0846",
+    "internal/controller/mtls_test.go": "a9b7cbb266b53db2a4c92f0954133e255290f38a61db24167f7890f56aa38f6f",
+    "internal/daemon/daemon_test.go": "aee6bd3ca90a5fad5aae1bf8ca5f347d9009e46b733c7df7e360ec94cb794a88",
+    "internal/daemon/daemon.go": "7a84f101019f018f0fe6d12f05168fff64350312bcdd59b5c780c3018be27eb4",
+    "internal/daemon/shutdown_test.go": "b623350d4a0a7c3b9200c4fca45f3e838e5fc644d0138b1f4a66d577f577466a",
+    "internal/enrollment/doc.go": "e3f5a88ccefa55497beed1e0774c96511139df9a53195368067fad74ba4d7367",
+    "internal/enrollment/enrollment_test.go": "57598f64fecba4c139ed50df5da7cfd6d209e49c0b695f3df2f2221054e893d9",
+    "internal/enrollment/enrollment.go": "470189caa840d755dac05d46124348bc2e2de3eee76025439e09cbd16fe045bf",
+    "internal/identity/client_test.go": "62467ec374af9707c46a8292dac7efd0cd0cb97693575ef77bf10a1e6415d913",
+    "internal/identity/client.go": "2989a8d3aa5b4091460a83767ba6832f9a9c7da85070aa1ac3856d59f1cf7b6b",
+    "internal/identity/doc.go": "aaa9d9d34e9f55bde9ace3c3b71a416398566c3b5e2ffa57f6f1e73a44024340",
+    "internal/identity/identity_test.go": "e95b7d1b94d871c56c5f9272d9142e517fd507175efadf60dd50a91cedb8f4d3",
+    "internal/identity/identity.go": "ddd3c3d061da7f197148ae23b1f7450f20e9862bf37cfaaafd4535e39ff8a849",
+    "internal/identity/pki.go": "c665ccb6b1aa410846bd5814e42745d606d46395ec7c272083afaa6e78124199",
+    "internal/identity/tls.go": "f04b47ea16f522da210c55353dcfcfa4a883dd69804a2b6139b0a3c5f0d8c076",
+    "internal/lifecycle/artifact_crash_linux_cgo_test.go": "f3366ea13744ea986f9f4d5655706fcf03c261cc4aa410bb566983df5b346f42",
+    "internal/lifecycle/artifact_database_linux_cgo.go": "8222b13af63a49f1413693baa38af1e50b4b8220347d8eb3cf42324fd80dceb8",
+    "internal/lifecycle/artifact_database_linux_nocgo.go": "688fb69cc3f0b979a057fee4616a704a5c899397c4a0ef564c4d46d3558bb60a",
+    "internal/lifecycle/artifact_interruption_linux_cgo_test.go": "783b987ea2f183bc3e74a55a614b84c804c4505e663179e3f527811e52ebfee9",
+    "internal/lifecycle/artifact_linux_cgo_test.go": "ba822bfdb531005031987378db7e4c121dc57469376bab544d4a87e147e36843",
+    "internal/lifecycle/artifact_linux_test.go": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b",
+    "internal/lifecycle/artifact_linux.go": "ea02f2117dc47da6f0d6f56121f4dd67fcc1da441e1436a9bfacc01789aba65b",
+    "internal/lifecycle/artifact_persistence_linux_cgo_test.go": "c935d5c9757185eedcb2ff1ca024a441362be5f1ff06d4f5310d3f6234d87d85",
+    "internal/lifecycle/artifact_request_test.go": "e57cc6b47e50fd9ef9d17266876589d0acc90d556fbfc69884591ef7e5b3b6b8",
+    "internal/lifecycle/artifact_test.go": "da9963c28bf97c385d4b383c01b6929580541973ccdc84fcc15b5999de3fb20c",
+    "internal/lifecycle/artifact_unsupported.go": "089e5536cb299e7bbbd89cf67804b3542717cb6c1e67f7d52a2fdabeb32df969",
+    "internal/lifecycle/artifact.go": "5245b973685ef29e1bb78bfdc7ae89680a28a5c7180d3c7ab67daff38aee6e92",
+    "internal/lifecycle/bootstrap_test.go": "295b4620ec2d868e1ca3dd8cd1f3906cda48a6526cabf59686cb0a6889ba388f",
+    "internal/lifecycle/broker_acceptance_linux_cgo_test.go": "05289ab93d6fce2a4936df4cf0981ab31aa52fc93520b3cb7ac82e83ad80d15b",
+    "internal/lifecycle/broker_test.go": "65f92ad608382fb9eb3e608c7041d555d02e343662e8e0d4c6123a8ec94f4e01",
+    "internal/lifecycle/broker.go": "e9e7fd9488561acf80fd8112ce7d1128998e818491216878753048276c301b34",
+    "internal/lifecycle/persistence_cgo_test.go": "6f47eca6399eeb2e847ba4225c6871455d6e0fd924dbb3d4474844b82adb5936",
+    "internal/lifecycle/process_linux_test.go": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb",
+    "internal/lifecycle/process_linux.go": "b59b5086508b4c540a057d00baffd309a15e9b6def4bada1044d4523f2b6968a",
+    "internal/lifecycle/process_unsupported.go": "07727515e17ccdb928e8f4160e1c891f2694bd3895cc25cdbd64933071084d8d",
+    "internal/lifecycle/process.go": "7147c376dec3148c3d3049b45d2576f5e5746b52c87b37f5abc421835f2cc1df",
+    "internal/store/credentials_cgo_test.go": "18156937b25ca3e849efbd0255fb378451bc78dfb508ebf104c996dc48424292",
+    "internal/store/credentials.go": "a8c3982a724911a6147d8b7909c2c90fa16e337e03c7e1212757ef803b0d435a",
+    "internal/store/enrollment_cgo_test.go": "449fee007a4ae2d5294630e5001d4091a71dba3bf8bd0696041e15c00a3d8997",
+    "internal/store/enrollment.go": "40a1e8e788105c16b7d9a80947a19824c832bb08b16a10b441d56f72c4bb5d3d",
+    "internal/store/journal_cgo_test.go": "dad95f344ad62d38d25d2c11be0f33e6fae4cec3ee03295052598da77bb90dbe",
+    "internal/store/journal_lock_linux.go": "7ffee111e3c4ad4587e38865620cf2e9337be48aca2d63ed1228920c42e47d36",
+    "internal/store/journal_lock_unsupported.go": "2c932f5807b22606a51b4d6a267c52a2f80eb5eabcb7c00b36a07a9675521e09",
+    "internal/store/journal_read_bounds_linux_cgo_test.go": "15222b4e1b80b1513783dface24dc8a9dea0675eb0ebdac85ad06fbf1a58cd2e",
+    "internal/store/journal_read_linux_cgo_test.go": "e17d13a62d91227b5544fd44cd674cab440229209ea1b958a9a16af6c83bf9ff",
+    "internal/store/journal_read_linux_cgo.go": "060f6ce16aa3f56d4eb0aac5405399ab3f4f230190164197ae8517c5fba54657",
+    "internal/store/journal_read_unsupported.go": "f30fc1dc7637662753fbd00293556d1d52d724239a09a159fedf89f8c533c70c",
+    "internal/store/journal_read.go": "0eefb752d031f0f1df35a99d534ec9c09348c3a3ae5f8f0493de0c2ad6a4e94a",
+    "internal/store/journal.go": "fe0e649327977ecff75eed5b585409eb448720d020ab421209c61ae819582418",
+    "internal/store/native_acceptance_cgo_test.go": "2a2a595cba8a9a842002d5a5646e45199d3c843690751a4ec51b11f48cdc7493",
+    "internal/store/ownership_linux_cgo_test.go": "f908a4f4bee47cd2522dd2d5e67c4fb40fb42be9c2158c50b1dfc76d688b6f75",
+    "internal/store/sqlite_cgo.go": "b11ec69950f875f7a6cbaa8d6ee5d9d43c00d6fb94fdc77c654999cc62515a91",
+    "internal/store/sqlite_nocgo.go": "9be66b7716184ea74f6a8a58466aa2c1dbaa91b8d916fe209dc9846149407757",
+    "internal/store/store_cgo_test.go": "659c4286e1b69ad834f57b32715147049011ca58dd01833ca9a0f1b75dd2a9af",
+    "internal/store/store_test.go": "7a46536b4dcad7f7b5c8031ab2755c75d8a5c2fc0ad7585d5eb08c7460ef01bd",
+    "internal/store/store.go": "8b5491e6aabb43e1a22a4c3dd6cef6cc69d14d41abe7c516d787d0eac9560c95"
+  },
+  "runnerSHA256": "1864c98cbe1e19afd5bda793abf21787ec6da61a46dcad46551985b0dcafe750",
+  "scope": "Real loopback TLS API fixture only. No native daemon/SQLite/host lifecycle/process/artifact execution; no full suite, installs, external calls, or Git mutations."
+}
+
+
+
+IMPLEMENTER EXECUTED EVIDENCE verification.json SHA256=1d769cf08bbb9be74f3ec83af87c6e46b6f556a461b94c2653fd2702d460e37d
+
+{
+  "feature": "smartdnsctl status --file TARGET_BOOTSTRAP --client-cert CERT --client-key KEY",
+  "scope": "Bounded independent P0-A management-status CLI; exact supplied worktree/branch and HEAD25de975e063b863f33630cfc13dec20d307d0106. No API/database schema change.",
+  "stack": {
+    "declaredGo": "1.26.2",
+    "executedGo": "go1.27.4 windows/amd64",
+    "http": "stdlib net/http",
+    "existingSQLiteDependency": "github.com/mattn/go-sqlite3 v1.14.42, not opened by status",
+    "CGO_ENABLED": "0",
+    "skills": ["project-stack-router", "go-backend-development", "test-driven-development", "reviewing-security", "systematic-debugging", "verification-before-completion"]
+  },
+  "changedProductAndTestFiles": {
+    "internal/cli/cli.go": "4bd6f457e019f156adb0b52ec663e7e1b845be044dc179ab8fa0c54fed3bda49",
+    "internal/cli/status.go": "ba7406b6276cdc131a0463980a3cd067a42e35956425ca7f875eaf2ef8af6526",
+    "internal/cli/status_test.go": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0"
+  },
+  "decisions": [
+    "Keep Version, existing command behavior and local diagnostic health unchanged; extend help with status and its management-only scope. Lifecycle stays exit3/lifecycle_unavailable.",
+    "Read validated target bootstrap for loopback address, exact UUID/role, CA and allowedPeers. Do not load the target's own cert/key or access StateDir.",
+    "Require explicit absolute clean client cert/key paths; Lstat rejects nonregular/symlink key. Enforce existing Unix mode &0077==0 only off Windows; do not claim Windows ACL protection.",
+    "Verify the explicit local client chain/time/dual usage and Controller identity present in allowedPeers before dialing. identity.ClientTLS keeps normal chain/DNS and full server UUID/role verification with TLS1.3 minimum.",
+    "One fixed GET https://<cfg.Listen>/api/v1/status, fresh dedicated Transport with Proxy=nil, no redirect following, no retry loop, no cookie jar, five-second context/client deadline and 16KiB header bound.",
+    "Read at most contract.MaxJSONBytes+1 (1MiB plus detection byte); strict contract.DecodeJSON rejects unknown/duplicate/case-alias/trailing/invalid fields. Require every v1 field nonnull/present and validate API/schema1, target role, nonempty bounded printable version, observation, installed/running/ready remote state and management-only capabilities. Controller NodeInventory may be true or false as advertised; Relay/Exit cannot advertise it.",
+    "No stdout before complete validation; successful JSON preserves the remote Status and actual version. Invalid invocation exit2; invalid config/credentials/TLS/HTTP/status/unavailable/deadline exit1 with static generic diagnostic. No local fallback or host/DNS certification."
+  ],
+  "commands": [
+    {
+      "record": "red.json",
+      "recordSHA256": "3a9aeb7fba9a7b2762616aad4c77e84f5dc4cbc257c2bdf415a87a3e94df2d11",
+      "argv": ["go", "test", "./internal/cli", "-run", "^TestCLIStatus", "-count=1", "-json", "-mod=readonly", "-timeout=45s"],
+      "result": "EXPECTED RED, rc1: original Run lacks status dispatch. Healthy real-TLS controls returned exit2. No build/setup error.",
+      "counts": {"topPass": 1, "topFail": 8, "topSkip": 0, "subPass": 11, "subFail": 68, "subSkip": 1},
+      "stdoutSHA256": "4e0997fecab872a8b053f3f41e94b0f719581548b777a5b64e07fc7dfe3f26d6"
+    },
+    {
+      "record": "green.json",
+      "recordSHA256": "80bc3b07f10bf3fbdba0d48780dddc6e1620fc3e00bcf1f09ab29453341d34a7",
+      "result": "FAILED first post-implementation run, rc1: two Controller controls exposed an incorrect assumption that every Controller has an inventory repository. Preserved; finding-round2.json records cause before repair.",
+      "counts": {"topPass": 11, "topFail": 2, "topSkip": 0, "subPass": 77, "subFail": 2, "subSkip": 1},
+      "stdoutSHA256": "d3c295d5aa929412cbf752183047233c33389b16f58cccf1fe59dc96be2f38c1"
+    },
+    {
+      "record": "green-round2.json",
+      "recordSHA256": "106e03e4db6158079805a87a84f116d9e6d9cb4b06bea0ce3a21903441a3ed04",
+      "argv": ["go", "test", "./internal/cli", "-run", "^(TestCLIStatus|TestCLICommandsAndInvalidConfig$|TestCLILifecycleCannotMutateAHost$|TestJournalReadback)", "-count=1", "-json", "-mod=readonly", "-timeout=45s"],
+      "result": "PASS rc0: ten new top-level status tests and four existing CLI regressions. No timed-out runner, failures, or stderr.",
+      "counts": {"topPass": 14, "topFail": 0, "topSkip": 0, "subPass": 81, "subFail": 0, "subSkip": 1},
+      "stdoutSHA256": "f833f8eaf5a70ae2b0cb1226200a8207914a7b4892da064ba3f4e07cc74e7470"
+    },
+    {
+      "record": "vet.json",
+      "recordSHA256": "64cf16d6694c55659a992cddda104266a7c201935b5d664ad5c7eaf7f715513f",
+      "argv": ["go", "vet", "-mod=readonly", "./internal/cli"],
+      "result": "PASS rc0, empty stdout/stderr. Same source hashes as final targeted GREEN."
+    },
+    {
+      "argv": ["gofmt", "-l", "./internal/cli/cli.go", "./internal/cli/status.go", "./internal/cli/status_test.go"],
+      "result": "PASS rc0, empty stdout/stderr. Formatting only; no further source edit after GREEN."
+    }
+  ],
+  "environment": "Exact Go argv, executable path, cwd, build/network restrictions, dedicated cache/tmp paths, start/end/rc, stdout/stderr hashes and source hashes are recorded independently for every Go command. GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOVCS=*:off GOENV=off GOFLAGS='' CGO_ENABLED=0 GOOS=windows GOARCH=amd64. Existing GOMODCACHE only; no downloads.",
+  "emptyStreamSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "inputReconciliation": {
+    "comparedInputs": 80,
+    "greenVsVetVsDiskMismatches": [],
+    "changedSinceRED": ["internal/cli/cli.go", "internal/cli/status.go", "internal/cli/status_test.go"],
+    "method": "Compare final GREEN sourceSHA256 with scoped vet and on-disk go.mod/go.sum/internal Go files. Only three assigned sources differ from RED; parent-owned build/ and README are deliberately outside this comparison."
+  },
+  "coverage": [
+    "Real TLS1.3 httptest loopback and existing controller handler for Controller/Relay/Exit, remote actual version, explicit client rather than target private key, Controller inventory true/false preservation.",
+    "Server CA, expected UUID/role, signed URI UUID/role despite matching DNS, wrong DNS, TLS1.2 refusal; non-Controller/unlisted/untrusted/expired/missing/malformed/mismatching client key/certificate, directory and symlink key refusal.",
+    "Missing/invalid/relative/unclean invocation; malformed/duplicate/unknown/incompatible/nonloopback bootstrap. Generic stderr excludes sensitive paths, key/cert delimiters and response-body sentinel.",
+    "301/302/307/308 targets receive zero calls; proxy fixture receives zero calls while proxy environment variables are set. Source explicitly sets Proxy=nil (stdlib proxy also special-cases loopback).",
+    "Oversized, malformed, unknown, duplicate, alias, nested invalid, omitted/null capability, trailing, incompatible version/schema, mismatched role, invalid version/time/runtime/control/data/capabilities all refused with empty stdout.",
+    "Closed Controller, HTTP503, truncated body, cancelled context, caller header/body deadline and five-second hard timeout. Request cancellation observed server-side; full fixture file hash/mode/entry snapshots unchanged, including fake local DB/WAL/lock/journal; absent runtime/DB stays absent."
+  ],
+  "findings": {
+    "CLI-STATUS-01": "Implemented in repair_round1, confirmed by final GREEN; original RED preserved.",
+    "CLI-STATUS-02": "Corrected in repair_round2, confirmed by both healthy Controller controls and explicit true/false status preservation; initial failed GREEN preserved.",
+    "repairRoundsUsed": 2,
+    "furtherCorrection": "Stop and report if parent review finds another issue; no third correction round performed."
+  },
+  "limitationsAndParentNextStep": [
+    "Actual native daemon execution was NOT RUN: Windows native Store/lifecycle/C compiler gates remain blocked. This feature is verified against a real loopback TLS API fixture, not an installed daemon or DNS/data-plane service.",
+    "One subtest explicitly SKIP: Unix permission bits cannot validate Windows ACLs. Windows ACL support is not implemented or advertised. Key symlink and directory refusal did execute and PASS.",
+    "Local bootstrap/certificate/CA files are trusted operator inputs. Read-only filesystem access uses existing project conventions; no new cross-platform ACL or hostile local path-race guarantee is claimed.",
+    "No scanner or independent reviewer was run by this subagent; parent owns independent review/integration. No race/full suite, prior passing native tests, external/SSH/production call, install, dependency, worktree, Git mutation or publication occurred.",
+    "Final binary build is left to the parent-owned scoped build gate; not claimed here. Parent also owns README, SHA256SUMS and shared evidence reconciliation.",
+    "Only the three assigned source/test paths and this dedicated evidence directory were written. Root PROGRESS.md/HANDOFF.md and alternative state/handoff files were not created or modified."
+  ]
+}
+
+
+
+IMPLEMENTER EXECUTED EVIDENCE vet.json SHA256=64cf16d6694c55659a992cddda104266a7c201935b5d664ad5c7eaf7f715513f
+
+{
+  "phase": "vet",
+  "startedUTC": "2026-12-12T21:00:32.4303888+00:00",
+  "endedUTC": "2026-12-12T21:00:35.7104616+00:00",
+  "executable": "C:\\Program Files\\Go\\bin\\go.exe",
+  "argv": [
+    "vet",
+    "-mod=readonly",
+    "./internal/cli"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns",
+  "environmentOverrides": {
+    "GOWORK": "off",
+    "GOTOOLCHAIN": "local",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOVCS": "*:off",
+    "GOENV": "off",
+    "GOFLAGS": "",
+    "CGO_ENABLED": "0",
+    "GOOS": "windows",
+    "GOARCH": "amd64",
+    "GOMODCACHE": "C:\\Users\\mef\\go\\pkg\\mod",
+    "GOCACHE": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\cache",
+    "GOTMPDIR": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\gotmp",
+    "TEMP": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\tmp",
+    "TMP": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\status\\tmp"
+  },
+  "inheritedEnvironment": "Other process environment retained; values not recorded to avoid exposing unrelated secrets. No inherited build flags/config/toolchain/proxy permitted by the explicit overrides.",
+  "returncode": 0,
+  "timedOut": false,
+  "timeoutMilliseconds": 55000,
+  "counts": {
+    "topPass": 0,
+    "topFail": 0,
+    "topSkip": 0,
+    "subPass": 0,
+    "subFail": 0,
+    "subSkip": 0
+  },
+  "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sourceSHA256": {
+    "go.mod": "11125b2482b10b107764ee0d688b08ac4e8d10c66949e5dff9f5c95872a8ba48",
+    "go.sum": "dec2afbfa2b905222326e8cf6fb76f4c17ab4a7ba23aa07b36a7fe45389fa324",
+    "internal/cli/cli_test.go": "1fbab8f6a582f9ef0f85191e855d155c32721df5d37ecf6b179b42b8572404da",
+    "internal/cli/cli.go": "4bd6f457e019f156adb0b52ec663e7e1b845be044dc179ab8fa0c54fed3bda49",
+    "internal/cli/journal_linux_cgo_test.go": "d73ad25cf05571f2b53d12d4f8fbf885ffb3c955c3fa7c02cc0197adc0066d37",
+    "internal/cli/journal_test.go": "6f51fbf2ba16d89b02a9ef9a3c71b2b12d90f8db02dbf9349d4fdd8dd2d84cfd",
+    "internal/cli/journal.go": "013a49f0d51074c829384b0fdf6c41b3fcfd77af3812af9223784c5d24ed10b6",
+    "internal/cli/status_test.go": "fa1d46de44a5e5ad067799a9ed9c5f9f1af5b527202e323c0d496f58258ec2d0",
+    "internal/cli/status.go": "ba7406b6276cdc131a0463980a3cd067a42e35956425ca7f875eaf2ef8af6526",
+    "internal/config/config_test.go": "293345a2b744cb4190141733d8505dea11cc2fee4fa63bdb17e2a812d2a51b39",
+    "internal/config/config.go": "c7ee1b19e31342ed0c53e81740a2412baa272780344ad779d694e6f06651f3fb",
+    "internal/contract/contract_test.go": "6166607e1a0749e6116f62e1693321d8db347328d86b8dfd4f8136885371f58c",
+    "internal/contract/contract.go": "8a3ce0a605aa2c5b76c49c3109d07968635f9fabc9428aec41ee49d38ec5f194",
+    "internal/contract/json_boundaries_test.go": "83347c501eef3d507a556b1f5049965a529ed70e5c2d949c83f10852ff64ccfe",
+    "internal/contract/json_keys_test.go": "541241db290315e469b984f0447cb719c740346e21f065e19e6e9ee33b89db6f",
+    "internal/contract/json.go": "83e576cbad8e5f9c7f4e4a900363955150a7f01ed54ab466ab738974a184a39b",
+    "internal/controller/config_test.go": "26775fe4866a7333d9437e7ad5312c33c28b415e77d4294cdd45f9a80dde7140",
+    "internal/controller/controller_test.go": "73d285f6dc0718e3e3419178109e3f37ea31f3d1538f6f6baaaf55dbb7da94a2",
+    "internal/controller/controller.go": "8a8508edf3295fccc04fddf6c361f170aa6131f2a79cb06c36ac99db4bb8f9df",
+    "internal/controller/credential_expiry_transition_test.go": "a4c8f5c518cb0012bbf15c37e220d107cfc4d73868e7b4ea485ccdd2b4909607",
+    "internal/controller/credential_native_cgo_test.go": "51f825db9826c577dd8756e92ca0b633dd81710c801a291268ecbce7a4f6d0b7",
+    "internal/controller/credential_registry_test.go": "6c1d2e1fc50e50502c7a70ee783827010ad55c37bd209568d36f192e36651636",
+    "internal/controller/credential_time_test.go": "a1a5b6067b367841be7ac2df401e9971a55509e04d1d2e912c61ad765878ed44",
+    "internal/controller/credentials_test.go": "a16eb4266c5e734e2ca5a5c1e809d5accc6a03fb7144d6501cd60c9d95d3c778",
+    "internal/controller/json_alias_test.go": "0d47998c7fdc6e27fd5084a41fb496393007f13f660bc48216cb7907227b0846",
+    "internal/controller/mtls_test.go": "a9b7cbb266b53db2a4c92f0954133e255290f38a61db24167f7890f56aa38f6f",
+    "internal/daemon/daemon_test.go": "aee6bd3ca90a5fad5aae1bf8ca5f347d9009e46b733c7df7e360ec94cb794a88",
+    "internal/daemon/daemon.go": "7a84f101019f018f0fe6d12f05168fff64350312bcdd59b5c780c3018be27eb4",
+    "internal/daemon/shutdown_test.go": "b623350d4a0a7c3b9200c4fca45f3e838e5fc644d0138b1f4a66d577f577466a",
+    "internal/enrollment/doc.go": "e3f5a88ccefa55497beed1e0774c96511139df9a53195368067fad74ba4d7367",
+    "internal/enrollment/enrollment_test.go": "57598f64fecba4c139ed50df5da7cfd6d209e49c0b695f3df2f2221054e893d9",
+    "internal/enrollment/enrollment.go": "470189caa840d755dac05d46124348bc2e2de3eee76025439e09cbd16fe045bf",
+    "internal/identity/client_test.go": "62467ec374af9707c46a8292dac7efd0cd0cb97693575ef77bf10a1e6415d913",
+    "internal/identity/client.go": "2989a8d3aa5b4091460a83767ba6832f9a9c7da85070aa1ac3856d59f1cf7b6b",
+    "internal/identity/doc.go": "aaa9d9d34e9f55bde9ace3c3b71a416398566c3b5e2ffa57f6f1e73a44024340",
+    "internal/identity/identity_test.go": "e95b7d1b94d871c56c5f9272d9142e517fd507175efadf60dd50a91cedb8f4d3",
+    "internal/identity/identity.go": "ddd3c3d061da7f197148ae23b1f7450f20e9862bf37cfaaafd4535e39ff8a849",
+    "internal/identity/pki.go": "c665ccb6b1aa410846bd5814e42745d606d46395ec7c272083afaa6e78124199",
+    "internal/identity/tls.go": "f04b47ea16f522da210c55353dcfcfa4a883dd69804a2b6139b0a3c5f0d8c076",
+    "internal/lifecycle/artifact_crash_linux_cgo_test.go": "f3366ea13744ea986f9f4d5655706fcf03c261cc4aa410bb566983df5b346f42",
+    "internal/lifecycle/artifact_database_linux_cgo.go": "8222b13af63a49f1413693baa38af1e50b4b8220347d8eb3cf42324fd80dceb8",
+    "internal/lifecycle/artifact_database_linux_nocgo.go": "688fb69cc3f0b979a057fee4616a704a5c899397c4a0ef564c4d46d3558bb60a",
+    "internal/lifecycle/artifact_interruption_linux_cgo_test.go": "783b987ea2f183bc3e74a55a614b84c804c4505e663179e3f527811e52ebfee9",
+    "internal/lifecycle/artifact_linux_cgo_test.go": "ba822bfdb531005031987378db7e4c121dc57469376bab544d4a87e147e36843",
+    "internal/lifecycle/artifact_linux_test.go": "8bccd551c1d050b67e40dbd9ca36088792075af08f26c9d5679da96ebc51ff5b",
+    "internal/lifecycle/artifact_linux.go": "ea02f2117dc47da6f0d6f56121f4dd67fcc1da441e1436a9bfacc01789aba65b",
+    "internal/lifecycle/artifact_persistence_linux_cgo_test.go": "c935d5c9757185eedcb2ff1ca024a441362be5f1ff06d4f5310d3f6234d87d85",
+    "internal/lifecycle/artifact_request_test.go": "e57cc6b47e50fd9ef9d17266876589d0acc90d556fbfc69884591ef7e5b3b6b8",
+    "internal/lifecycle/artifact_test.go": "da9963c28bf97c385d4b383c01b6929580541973ccdc84fcc15b5999de3fb20c",
+    "internal/lifecycle/artifact_unsupported.go": "089e5536cb299e7bbbd89cf67804b3542717cb6c1e67f7d52a2fdabeb32df969",
+    "internal/lifecycle/artifact.go": "5245b973685ef29e1bb78bfdc7ae89680a28a5c7180d3c7ab67daff38aee6e92",
+    "internal/lifecycle/bootstrap_test.go": "295b4620ec2d868e1ca3dd8cd1f3906cda48a6526cabf59686cb0a6889ba388f",
+    "internal/lifecycle/broker_acceptance_linux_cgo_test.go": "05289ab93d6fce2a4936df4cf0981ab31aa52fc93520b3cb7ac82e83ad80d15b",
+    "internal/lifecycle/broker_test.go": "65f92ad608382fb9eb3e608c7041d555d02e343662e8e0d4c6123a8ec94f4e01",
+    "internal/lifecycle/broker.go": "e9e7fd9488561acf80fd8112ce7d1128998e818491216878753048276c301b34",
+    "internal/lifecycle/persistence_cgo_test.go": "6f47eca6399eeb2e847ba4225c6871455d6e0fd924dbb3d4474844b82adb5936",
+    "internal/lifecycle/process_linux_test.go": "6df85f9ed108bfbe16df8128952461595e07abeb19184bb8204883203a6ac7fb",
+    "internal/lifecycle/process_linux.go": "b59b5086508b4c540a057d00baffd309a15e9b6def4bada1044d4523f2b6968a",
+    "internal/lifecycle/process_unsupported.go": "07727515e17ccdb928e8f4160e1c891f2694bd3895cc25cdbd64933071084d8d",
+    "internal/lifecycle/process.go": "7147c376dec3148c3d3049b45d2576f5e5746b52c87b37f5abc421835f2cc1df",
+    "internal/store/credentials_cgo_test.go": "18156937b25ca3e849efbd0255fb378451bc78dfb508ebf104c996dc48424292",
+    "internal/store/credentials.go": "a8c3982a724911a6147d8b7909c2c90fa16e337e03c7e1212757ef803b0d435a",
+    "internal/store/enrollment_cgo_test.go": "449fee007a4ae2d5294630e5001d4091a71dba3bf8bd0696041e15c00a3d8997",
+    "internal/store/enrollment.go": "40a1e8e788105c16b7d9a80947a19824c832bb08b16a10b441d56f72c4bb5d3d",
+    "internal/store/journal_cgo_test.go": "dad95f344ad62d38d25d2c11be0f33e6fae4cec3ee03295052598da77bb90dbe",
+    "internal/store/journal_lock_linux.go": "7ffee111e3c4ad4587e38865620cf2e9337be48aca2d63ed1228920c42e47d36",
+    "internal/store/journal_lock_unsupported.go": "2c932f5807b22606a51b4d6a267c52a2f80eb5eabcb7c00b36a07a9675521e09",
+    "internal/store/journal_read_bounds_linux_cgo_test.go": "15222b4e1b80b1513783dface24dc8a9dea0675eb0ebdac85ad06fbf1a58cd2e",
+    "internal/store/journal_read_linux_cgo_test.go": "e17d13a62d91227b5544fd44cd674cab440229209ea1b958a9a16af6c83bf9ff",
+    "internal/store/journal_read_linux_cgo.go": "060f6ce16aa3f56d4eb0aac5405399ab3f4f230190164197ae8517c5fba54657",
+    "internal/store/journal_read_unsupported.go": "f30fc1dc7637662753fbd00293556d1d52d724239a09a159fedf89f8c533c70c",
+    "internal/store/journal_read.go": "0eefb752d031f0f1df35a99d534ec9c09348c3a3ae5f8f0493de0c2ad6a4e94a",
+    "internal/store/journal.go": "fe0e649327977ecff75eed5b585409eb448720d020ab421209c61ae819582418",
+    "internal/store/native_acceptance_cgo_test.go": "2a2a595cba8a9a842002d5a5646e45199d3c843690751a4ec51b11f48cdc7493",
+    "internal/store/ownership_linux_cgo_test.go": "f908a4f4bee47cd2522dd2d5e67c4fb40fb42be9c2158c50b1dfc76d688b6f75",
+    "internal/store/sqlite_cgo.go": "b11ec69950f875f7a6cbaa8d6ee5d9d43c00d6fb94fdc77c654999cc62515a91",
+    "internal/store/sqlite_nocgo.go": "9be66b7716184ea74f6a8a58466aa2c1dbaa91b8d916fe209dc9846149407757",
+    "internal/store/store_cgo_test.go": "659c4286e1b69ad834f57b32715147049011ca58dd01833ca9a0f1b75dd2a9af",
+    "internal/store/store_test.go": "7a46536b4dcad7f7b5c8031ab2755c75d8a5c2fc0ad7585d5eb08c7460ef01bd",
+    "internal/store/store.go": "8b5491e6aabb43e1a22a4c3dd6cef6cc69d14d41abe7c516d787d0eac9560c95"
+  },
+  "runnerSHA256": "322fd40e00970d3b4d8538145dc03d4c89c872fe8b4b781d95aa3243cadad5b8",
+  "scope": "Real loopback TLS API fixture only. No native daemon/SQLite/host lifecycle/process/artifact execution; no full suite, installs, external calls, or Git mutations."
+}
+

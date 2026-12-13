@@ -1,0 +1,87 @@
+test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) ... 
+  test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) (runner='pwsh', scenario='cross_os') ... FAIL
+  test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) (runner='pwsh', scenario='cross_arch') ... FAIL
+  test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) (runner='pwsh', scenario='unsupported_windows') ... FAIL
+  test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) (runner='pwsh', scenario='unsupported_linux_arch') ... FAIL
+test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) ... 
+  test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) (runner='sh', scenario='cross_os') ... FAIL
+  test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) (runner='sh', scenario='cross_arch') ... FAIL
+  test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) (runner='sh', scenario='unsupported_windows') ... FAIL
+  test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) (runner='sh', scenario='unsupported_linux_arch') ... FAIL
+
+======================================================================
+FAIL: test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) (runner='pwsh', scenario='cross_os')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\test_verify.py", line 91, in verify_runner
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 
+
+======================================================================
+FAIL: test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) (runner='pwsh', scenario='cross_arch')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\test_verify.py", line 91, in verify_runner
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 
+
+======================================================================
+FAIL: test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) (runner='pwsh', scenario='unsupported_windows')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\test_verify.py", line 91, in verify_runner
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 
+
+======================================================================
+FAIL: test_powershell_native_admission (__main__.NativeAdmission.test_powershell_native_admission) (runner='pwsh', scenario='unsupported_linux_arch')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\test_verify.py", line 91, in verify_runner
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 
+
+======================================================================
+FAIL: test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) (runner='sh', scenario='cross_os')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\test_verify.py", line 91, in verify_runner
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 
+
+======================================================================
+FAIL: test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) (runner='sh', scenario='cross_arch')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\test_verify.py", line 91, in verify_runner
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 
+
+======================================================================
+FAIL: test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) (runner='sh', scenario='unsupported_windows')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\test_verify.py", line 91, in verify_runner
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 
+
+======================================================================
+FAIL: test_shell_native_admission (__main__.NativeAdmission.test_shell_native_admission) (runner='sh', scenario='unsupported_linux_arch')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mef\.local\share\opencode\worktree\e0bdca\smartdns-unified-design-20261212\smartdns\build\test_verify.py", line 91, in verify_runner
+    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : 
+
+----------------------------------------------------------------------
+Ran 2 tests in 5.928s
+
+FAILED (failures=8)

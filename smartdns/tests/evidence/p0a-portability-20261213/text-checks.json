@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-12T21:10:50.542093+00:00",
+  "action": "UTF-8/final newline/trailing-whitespace on exact8 changed source/report/build files; git diff --check scoped",
+  "paths": [
+    "smartdns/README.md",
+    "smartdns/build/ci-contract.md",
+    "smartdns/build/test_verify.py",
+    "smartdns/build/verify.ps1",
+    "smartdns/build/verify.sh",
+    "smartdns/internal/cli/cli.go",
+    "smartdns/internal/cli/status.go",
+    "smartdns/internal/cli/status_test.go"
+  ],
+  "issues": [],
+  "argv": [
+    "git",
+    "diff",
+    "--check",
+    "--",
+    "smartdns",
+    "docs/smartdns"
+  ],
+  "returncode": 0,
+  "note": "Git diff does not include untracked SmartDNS source; explicit UTF8/line checks above cover these exact paths. Formatting/vet already executed by implementer on same hashes. Not a product test/scanner."
+}

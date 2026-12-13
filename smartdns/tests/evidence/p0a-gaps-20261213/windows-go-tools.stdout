@@ -1,0 +1,12 @@
+go version go1.27.4 windows/amd64
+{
+	"CC": "gcc",
+	"CGO_ENABLED": "0",
+	"GOARCH": "amd64",
+	"GOHOSTARCH": "amd64",
+	"GOHOSTOS": "windows",
+	"GOMODCACHE": "C:\\Users\\mef\\go\\pkg\\mod",
+	"GOOS": "windows",
+	"GOPATH": "C:\\Users\\mef\\go",
+	"GOROOT": "C:\\Program Files\\Go"
+}

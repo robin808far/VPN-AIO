@@ -1,0 +1,15 @@
+/tmp/smartdns-p0a-acceptance-20261212-1855/bin/host-final/smartdnsctl: go1.27.5
+	path	github.com/robin808far/VPN-AIO/smartdns/cmd/smartdnsctl
+	mod	github.com/robin808far/VPN-AIO/smartdns	(devel)	
+	dep	github.com/mattn/go-sqlite3	v1.14.42	h1:MigqEP4ZmHw3aIdIT7T+9TLa90Z6smwcthx+Azv4Cgo=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0
+	build	CGO_ENABLED=1
+	build	CGO_CFLAGS=
+	build	CGO_CPPFLAGS=
+	build	CGO_CXXFLAGS=
+	build	CGO_LDFLAGS=
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1

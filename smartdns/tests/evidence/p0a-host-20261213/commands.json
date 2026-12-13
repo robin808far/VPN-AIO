@@ -1,0 +1,309 @@
+[
+  {
+    "name": "host-adapter-red-20261213",
+    "commands": [
+      {
+        "name": "host-red",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=30s",
+          "-json",
+          "./internal/lifecycle",
+          "-run",
+          "^TestHost"
+        ],
+        "returncode": 1,
+        "logSHA256": "386669fe35a3c73799182a648e0d85e64bf383487b6408097a08b3da3df3ea6b",
+        "counts": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "host-behavior-red-20261213",
+    "commands": [
+      {
+        "name": "host-behavior-red",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=90s",
+          "-json",
+          "./internal/lifecycle",
+          "./tests/integration",
+          "-run",
+          "^TestHost"
+        ],
+        "returncode": 1,
+        "logSHA256": "eeeb569c7b195c66cbac85bde72702afa230d4b81198a6cf75fd2aca36b38b18",
+        "counts": {
+          "pass": 13,
+          "fail": 6,
+          "skip": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "host-conflict-red-20261213",
+    "commands": [
+      {
+        "name": "host-conflict-red",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=15s",
+          "-json",
+          "./internal/lifecycle",
+          "-run",
+          "^TestHostConflictingRequestID"
+        ],
+        "returncode": 1,
+        "logSHA256": "0f33bdecd4b9ea7d80eb68d6fed9bdf62d5cebad9a655cecd9d75d00be5d24f5",
+        "counts": {
+          "pass": 0,
+          "fail": 1,
+          "skip": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "host-final-20261213",
+    "commands": [
+      {
+        "name": "host-final-native",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=180s",
+          "-json",
+          "./internal/cli",
+          "./internal/lifecycle",
+          "./tests/integration",
+          "-run",
+          "^TestHost"
+        ],
+        "returncode": 0,
+        "logSHA256": "2a699181f2dad35809f186f9a2250d049f89457f7cb3d7badede9ae2273bb49a",
+        "counts": {
+          "pass": 39,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      {
+        "name": "host-cli-race-new",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-race",
+          "-count=1",
+          "-timeout=180s",
+          "-json",
+          "./internal/cli",
+          "./internal/lifecycle",
+          "./tests/integration",
+          "-run",
+          "^Test(Host|CLIStatus|CLICommandsAndInvalidConfig$|CLILifecycleCannotMutateAHost$|JournalReadback)"
+        ],
+        "returncode": 0,
+        "logSHA256": "1adbf103d5d5058aa49c480766f30aee0f4ac4b412efe7afbdee6ef20fa72ce2",
+        "counts": {
+          "pass": 135,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      {
+        "name": "host-final-vet",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "vet",
+          "-mod=readonly",
+          "./internal/cli",
+          "./internal/lifecycle",
+          "./tests/integration"
+        ],
+        "returncode": 0,
+        "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      {
+        "name": "host-final-build",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "build",
+          "-mod=readonly",
+          "-buildvcs=false",
+          "-o",
+          "/tmp/smartdns-p0a-acceptance-20261212-1855/bin/host-final/",
+          "./cmd/smartdnsctl",
+          "./cmd/smartdnsd"
+        ],
+        "returncode": 0,
+        "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      {
+        "name": "host-final-ctl-version",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "version",
+          "-m",
+          "/tmp/smartdns-p0a-acceptance-20261212-1855/bin/host-final/smartdnsctl"
+        ],
+        "returncode": 0,
+        "logSHA256": "40633169057a4ee427bd93795ec1cbb9da16afbb62eaaf297025e774f8f4a4ad",
+        "counts": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      },
+      {
+        "name": "host-final-daemon-version",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "version",
+          "-m",
+          "/tmp/smartdns-p0a-acceptance-20261212-1855/bin/host-final/smartdnsd"
+        ],
+        "returncode": 0,
+        "logSHA256": "e6414124e980ee8beaa21ca23d745d1a943ae3cb2799a17353bb2def8c5963a3",
+        "counts": {
+          "pass": 0,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "host-green-20261213",
+    "commands": [
+      {
+        "name": "host-native-green",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=120s",
+          "-json",
+          "./internal/cli",
+          "./internal/lifecycle",
+          "./tests/integration",
+          "-run",
+          "^TestHost"
+        ],
+        "returncode": 0,
+        "logSHA256": "47c6388355ca1ffdbf2ca1ed3d2c1ea467e9377f28e264e89f3315c384b7975f",
+        "counts": {
+          "pass": 21,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "host-input-green-20261213",
+    "commands": [
+      {
+        "name": "host-input-green",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=15s",
+          "-json",
+          "./internal/lifecycle",
+          "-run",
+          "^TestHost(SpecialInputs|IPC)"
+        ],
+        "returncode": 0,
+        "logSHA256": "5bb35c0d9de5143b4580542183dd4651aae594fd9c5ab0ed6ec44970f8dab465",
+        "counts": {
+          "pass": 8,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "host-input-red-20261213",
+    "commands": [
+      {
+        "name": "host-input-red",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=15s",
+          "-json",
+          "./internal/lifecycle",
+          "-run",
+          "^TestHost(SpecialInputs|IPC)"
+        ],
+        "returncode": 1,
+        "logSHA256": "3c53dcef9033ef07e1a2ef7ae2d91d3d5b87ea3211b093a6f830e01b60158f36",
+        "counts": {
+          "pass": 6,
+          "fail": 2,
+          "skip": 0
+        }
+      }
+    ]
+  },
+  {
+    "name": "host-observation-green-20261213",
+    "commands": [
+      {
+        "name": "host-observation-green",
+        "argv": [
+          "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+          "test",
+          "-mod=readonly",
+          "-count=1",
+          "-timeout=30s",
+          "-json",
+          "./internal/lifecycle",
+          "-run",
+          "^TestHost(StatusCannot|RejectsChanged|SameUID|Conflicting)"
+        ],
+        "returncode": 0,
+        "logSHA256": "18670131a840d2dbc12eef1e8fd1373a8e2ddc1cb8b48809161c4f48b0d7dfe4",
+        "counts": {
+          "pass": 4,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    ]
+  }
+]

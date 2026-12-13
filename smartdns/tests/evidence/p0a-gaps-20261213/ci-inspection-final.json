@@ -1,0 +1,40 @@
+{
+  "area": "CI ownership and existing permissions",
+  "status": "BLOCKED",
+  "inspectionStatus": "PASS",
+  "localWorkflowPresent": false,
+  "CODEOWNERS": "None tracked locally; remote main .github/CODEOWNERS CODEOWNERS docs/CODEOWNERS each404",
+  "repositoryPermissions": {
+    "admin": true,
+    "maintain": true,
+    "pull": true,
+    "push": true,
+    "triage": true
+  },
+  "mainBranchProtection": {
+    "message": "Branch not protected",
+    "documentation_url": "https://docs.github.com/rest/branches/branch-protection#get-branch-protection",
+    "status": "404"
+  },
+  "mainBranchRules": [],
+  "designBranchRules": [],
+  "registeredRunners": {
+    "runners": [],
+    "total_count": 0
+  },
+  "actionsPermissions": {
+    "enabled": true,
+    "allowed_actions": "all",
+    "sha_pinning_required": false
+  },
+  "workflowCount": 5,
+  "requiredAuthorization": "Named CI integrator owns .github/workflows/smartdns-check.yml with agreed scope/triggers and assigned native runner/isolation; separate approval for publish/dispatch. Existing admin credentials do not authorize writes.",
+  "actualActions": "Only gh api --method GET; no remote writes, dispatch, secret or permission or setting changes",
+  "sharedWorkflowHashes": {
+    ".github/workflows/cleanup_caches.yml": "2847b99cd3b7ec803a871aec2040506291f0551a275830627acd0a4ba6415ec4",
+    ".github/workflows/codeql.yml": "a352c823a607ae1130a67e0cf9f6e2e455a2c29b92f6fea08b04227c2b49345a",
+    ".github/workflows/vpn-aio-cache.yml": "8a7253b213cb88f40f4e8781cddeb5d7db39df2553d627b3c9ac1f273f7e6461",
+    ".github/workflows/vpn-aio-check.yml": "fd12129d1a572b6721eb4f4e76759a2422ad58cd861b6a68ab761deb2ade0e90",
+    ".github/workflows/vpn-aio-release.yml": "8700c169121c7294dda3d93c24d4dee7bd8183cf1064d1b31092089bf9dfebf1"
+  }
+}

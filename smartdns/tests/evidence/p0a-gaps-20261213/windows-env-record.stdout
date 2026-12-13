@@ -1,0 +1,8 @@
+{
+	"CC": "gcc",
+	"CGO_ENABLED": "0",
+	"GOARCH": "amd64",
+	"GOHOSTARCH": "amd64",
+	"GOHOSTOS": "windows",
+	"GOOS": "windows"
+}

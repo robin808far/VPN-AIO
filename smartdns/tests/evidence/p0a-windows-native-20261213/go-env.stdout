@@ -1,0 +1,14 @@
+{
+	"CC": "gcc",
+	"CGO_ENABLED": "0",
+	"CXX": "g++",
+	"GOARCH": "amd64",
+	"GOENV": "C:\\Users\\mef\\AppData\\Roaming\\go\\env",
+	"GOHOSTARCH": "amd64",
+	"GOHOSTOS": "windows",
+	"GOMOD": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212\\smartdns\\go.mod",
+	"GOOS": "windows",
+	"GOPATH": "C:\\Users\\mef\\go",
+	"GOROOT": "C:\\Program Files\\Go",
+	"GOWORK": "off"
+}

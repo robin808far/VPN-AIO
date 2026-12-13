@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "smartdns/build/test_verify.py"
+  ],
+  "utc": "2026-12-12T20:50:44.404969+00:00",
+  "returncode": 1,
+  "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSHA256": "fc4b52f843e5b0a478f5f5e8438c73b6ab2f8835c5eab5d8f7e8811eb44bbfc2",
+  "scope": "Synthetic verifier admission only; fake go; no real product tests/builds"
+}

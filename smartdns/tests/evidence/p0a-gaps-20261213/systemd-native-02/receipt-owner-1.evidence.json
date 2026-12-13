@@ -1,0 +1,17 @@
+{
+  "ownerPID": 251385,
+  "ownerStarttime": "79363879",
+  "originalPath": "/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919/.smartdns-systemd-exit.json",
+  "verifiedBytes": 67,
+  "verifiedBodySHA256": "709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a",
+  "verifiedBody": "{\"SERVICE_RESULT\":\"success\",\"EXIT_CODE\":\"exited\",\"EXIT_STATUS\":\"0\"}",
+  "serviceResult": "success",
+  "exitCode": "exited",
+  "exitStatus": 0,
+  "sourceLog": "systemd-native-02/evidence/systemd-native.log",
+  "sourceLogSHA256": "2a37341d1f6d5d82fe0684ad81f3f93f5a174686bb6de70643a650113c519573",
+  "sourceLine": 9,
+  "evidenceType": "Derived record from original runtime-verification log; not the removed raw receipt",
+  "originalFileRetained": false,
+  "runtimeValidation": "Fresh absent path; fixed ExecStopPost; O_EXCL|O_NOFOLLOW; regular0600, UID, single link, inode equality, bounded exact body; first verified file removed before second start"
+}

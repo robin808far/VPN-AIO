@@ -1,0 +1,116 @@
+[
+  {
+    "name": "windows-build",
+    "argv": [
+      "go",
+      "build",
+      "-mod=readonly",
+      "-buildvcs=false",
+      "-o",
+      "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\windows\\",
+      "./cmd/smartdnsd",
+      "./cmd/smartdnsctl"
+    ],
+    "cwd": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\source",
+    "utc": "2026-12-12T21:04:53.658984+00:00",
+    "returncode": 0,
+    "expectedReturncode": 0,
+    "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "ctl-version",
+    "argv": [
+      "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\windows\\smartdnsctl.exe",
+      "version"
+    ],
+    "cwd": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\source",
+    "utc": "2026-12-12T21:04:55.265974+00:00",
+    "returncode": 0,
+    "expectedReturncode": 0,
+    "stdoutSHA256": "59a84e54e279d9f520d58034e87dd1ff7cc7f165919a4200b7359c69e0a763bf",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "daemon-version",
+    "argv": [
+      "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\windows\\smartdnsd.exe",
+      "--version"
+    ],
+    "cwd": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\source",
+    "utc": "2026-12-12T21:04:55.938932+00:00",
+    "returncode": 0,
+    "expectedReturncode": 0,
+    "stdoutSHA256": "59a84e54e279d9f520d58034e87dd1ff7cc7f165919a4200b7359c69e0a763bf",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "ctl-help",
+    "argv": [
+      "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\windows\\smartdnsctl.exe",
+      "--help"
+    ],
+    "cwd": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\source",
+    "utc": "2026-12-12T21:04:55.974684+00:00",
+    "returncode": 0,
+    "expectedReturncode": 0,
+    "stdoutSHA256": "66b91bd59083748d08375f7e8f1977c0adb0440782810e0aab501c3f5c2d8fb5",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "ctl-status-usage",
+    "argv": [
+      "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\windows\\smartdnsctl.exe",
+      "status"
+    ],
+    "cwd": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\source",
+    "utc": "2026-12-12T21:04:56.007418+00:00",
+    "returncode": 2,
+    "expectedReturncode": 2,
+    "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrSHA256": "396eb2a254a14135affbf9767234bb7c1ad153997d989d39886bd47d5f281253"
+  },
+  {
+    "name": "ctl-host-start-guard",
+    "argv": [
+      "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\windows\\smartdnsctl.exe",
+      "start"
+    ],
+    "cwd": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\source",
+    "utc": "2026-12-12T21:04:56.037588+00:00",
+    "returncode": 3,
+    "expectedReturncode": 3,
+    "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderrSHA256": "bc8ac4163b19cfd75559d72103a19b223993f138bcb46548663e4964d84a40dc"
+  },
+  {
+    "name": "smartdnsctl-buildinfo",
+    "argv": [
+      "go",
+      "version",
+      "-m",
+      "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\windows\\smartdnsctl.exe"
+    ],
+    "cwd": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\source",
+    "utc": "2026-12-12T21:04:56.116131+00:00",
+    "returncode": 0,
+    "expectedReturncode": 0,
+    "stdoutSHA256": "4db03eff66b22fdaf54b89c53f4c1739ac0e6660676b38b8c79fd829efe3d7e8",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "smartdnsd-buildinfo",
+    "argv": [
+      "go",
+      "version",
+      "-m",
+      "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\windows\\smartdnsd.exe"
+    ],
+    "cwd": "C:\\Users\\mef\\AppData\\Local\\Temp\\opencode\\smartdns-p0a-portability-20261213\\integrated-qa\\source",
+    "utc": "2026-12-12T21:04:56.181824+00:00",
+    "returncode": 0,
+    "expectedReturncode": 0,
+    "stdoutSHA256": "8106154924251efb3673124ce237145a2a4d20cb2b12701adec9fd97002d7b45",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

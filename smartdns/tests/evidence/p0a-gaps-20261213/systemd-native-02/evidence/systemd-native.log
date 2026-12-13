@@ -1,0 +1,19 @@
+=== RUN   TestSystemdTemporaryUserUnitHostLifecycle
+    systemd_user_linux_cgo_test.go:66: SYSTEMD_PARENT_LOOPBACK name=lo flags=up|loopback|running addresses=[127.0.0.1/8 ::1/128]
+    systemd_user_linux_cgo_test.go:76: SYSTEMD_PARENT_INACTIVE_KERNEL_FALLBACK name=gre0 flags=0 addresses=[]
+    systemd_user_linux_cgo_test.go:76: SYSTEMD_PARENT_INACTIVE_KERNEL_FALLBACK name=gretap0 flags=broadcast|multicast addresses=[]
+    systemd_user_linux_cgo_test.go:76: SYSTEMD_PARENT_INACTIVE_KERNEL_FALLBACK name=erspan0 flags=broadcast|multicast addresses=[]
+    systemd_user_linux_cgo_test.go:146: SYSTEMD_FIXTURE_CREATED unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service root=/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919 inventory=/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919/host.json ctl_sha256=3f5c003a835f49819d63bdc67b7f62193dc0fc1ad8c1ca4a08e4c3b00c02682b daemon_sha256=11fe8f0b01c1fcdaa7691ade1bb44589a389e78d37c90d14f979632f65016741 parent_net=net:[4026532632] parent_mnt=mnt:[4026532631]
+    systemd_user_linux_cgo_test.go:272: SYSTEMD_OWNER_VERIFIED unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service pid=251385 started=79363879 manager_pid=251244 net=net:[4026532700] mnt=mnt:[4026532765] manager_net=net:[4026531840] manager_mnt=mnt:[4026531841]
+    systemd_user_linux_cgo_test.go:295: SYSTEMD_DAEMON_VERIFIED unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service owner_pid=251385 daemon_pid=251410 daemon_started=79363978 management=ready data=not_available
+    systemd_user_linux_cgo_test.go:298: SYSTEMD_EXIT_CONFIRMED owner_pid=251385 owner_started=79363879 receipt=/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919/.smartdns-systemd-exit.json bytes=67 sha256=709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a SERVICE_RESULT=success EXIT_CODE=exited EXIT_STATUS=0
+    systemd_user_linux_cgo_test.go:298: SYSTEMD_STOP_DRAINED unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service owner_pid=251385 daemon_gone=true scope_lock=released daemon_lock=released journal_lock=released socket=absent
+    systemd_user_linux_cgo_test.go:306: SYSTEMD_OWNER_REOPEN unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service method=recreate-collected-transient
+    systemd_user_linux_cgo_test.go:306: SYSTEMD_OWNER_VERIFIED unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service pid=251441 started=79364047 manager_pid=251244 net=net:[4026532700] mnt=mnt:[4026532765] manager_net=net:[4026531840] manager_mnt=mnt:[4026531841]
+    systemd_user_linux_cgo_test.go:323: SYSTEMD_EXIT_CONFIRMED owner_pid=251441 owner_started=79364047 receipt=/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919/.smartdns-systemd-exit.json bytes=67 sha256=709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a SERVICE_RESULT=success EXIT_CODE=exited EXIT_STATUS=0
+    systemd_user_linux_cgo_test.go:323: SYSTEMD_STOP_DRAINED unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service owner_pid=251441 daemon_gone=true scope_lock=released daemon_lock=released journal_lock=released socket=absent
+    systemd_user_linux_cgo_test.go:324: SYSTEMD_RUNTIME_ACCEPTED unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service explicit_start=true unit_stop_drained=true reopened_owner=stopped no_autostart=true; temporary management-only runtime, no install/boot acceptance
+    systemd_user_linux_cgo_test.go:170: SYSTEMD_UNIT_CLEANUP unit=smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service load=not-found active=inactive observed_processes=3
+    systemd_user_linux_cgo_test.go:125: SYSTEMD_FIXTURE_REMOVED root=/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919
+--- PASS: TestSystemdTemporaryUserUnitHostLifecycle (3.29s)
+PASS

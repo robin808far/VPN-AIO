@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "ubuntutest1",
+    "python3 -B -"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T22:09:40.846907+00:00",
+  "finishedUTC": "2026-12-12T22:09:41.659670+00:00",
+  "rc": 0,
+  "stdoutSHA256": "7a443b093c314827a3bc070c7323315620bff4887c4ee31e28c980685f0bb0c8",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "inputSHA256": "35487bae053918228caab02c47b529d77273516bc4a3fd8d143b9e07fe03af10"
+}

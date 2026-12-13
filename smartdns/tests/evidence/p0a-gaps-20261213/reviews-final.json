@@ -1,0 +1,41 @@
+{
+  "scope": "Bounded source/evidence re-review of corrected temporary systemd fixture; no production change",
+  "branch": "design/smartdns-unified-panel-20261212",
+  "head": "25de975e063b863f33630cfc13dec20d307d0106",
+  "systemdTestSHA256": "a6911794d708f457c20b05d4566f409b84199d6ed4be70ec5589a254bdd40473",
+  "quality": {
+    "session": "ses_d939e4814ffetDan4Gq4wMMmM2",
+    "verdict": "PASS_STATIC_BOUNDED",
+    "finding": "SD-01",
+    "severity": "Important",
+    "classification": "VALID",
+    "resolution": "RESOLVED",
+    "repair_round": 1,
+    "owner": "parent integration",
+    "reason": "Collection no longer substitutes for clean exit: every normal stop requires a fresh positively validated success/exited/0 receipt; first receipt is verified and removed before second owner admission.",
+    "limits": "Same JSON body/hash is expected; independence is sequential fresh exclusive creation, not unique body identity. Original receipts were runtime-validated then removed, not preserved raw artifacts. No boot/install/data-plane or whole-branch claim. Reviewer ran no commands."
+  },
+  "security": {
+    "session": "ses_d939ccb5fffet5jxbUQ7w1pRU8",
+    "verdict": "CLEAR_STATIC",
+    "scope": "Exact DOWN/unaddressed kernel fallback allowlist, private path gate, fixed Python ExecStopPost recorder, exclusive no-follow 0600 fsynced receipt, positive exit assertion and fixture-only teardown",
+    "findings": [],
+    "execution": "NOT RUN by auditor; inspected source and parent execution records only",
+    "scanners": "BLOCKED / NOT PERFORMED: approved installed scanner binaries/rules unavailable"
+  },
+  "fixtureGuard": {
+    "finding": "SYSTEMD-NET-GUARD-01",
+    "severity": "Minor fixture",
+    "classification": "VALID",
+    "resolution": "RESOLVED",
+    "owner": "backend correction, parent integration",
+    "repair_round": 1,
+    "evidence": "run01 fails before fixture creation; run02 passes with UP loopback and only named DOWN/unaddressed gre0/gretap0/erspan0"
+  },
+  "priorPIDReview": {
+    "reference": "reviews-initial.json:pid",
+    "status": "PASS retained, post-Wait only; no test repeat or new implementation review required"
+  },
+  "prohibitedWrites": "No reviewer/auditor writes; no PROGRESS.md/HANDOFF.md or substitute continuity document",
+  "noThirdRun": true
+}

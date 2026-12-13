@@ -1,0 +1,12 @@
+{
+  "id": "SERVER-CLIENT-HISTORY-VERIFIER-01",
+  "owner": "parent",
+  "severity": "Minor verification helper",
+  "repair_round": 1,
+  "evidence": "verify.py text exited1: AssertionError Do not rewrite historical acceptance; UTF8/fence/whitespace/local-link steps had completed before this assertion",
+  "rootCause": "The helper incorrectly expected the entire previous README, including its top-level title, as a suffix after inserting the current section beneath that same retained title",
+  "correction": "Require the original first title line at the start and the complete prior body from Windows Native continuation through EOF as a byte-identical suffix; no document history edited",
+  "verificationCommand": "python -B C:/Users/mef/AppData/Local/Temp/opencode/smartdns-server-client-20261213/verify.py text",
+  "stopCondition": "Corrected targeted text/hash check must pass; stop on repeated failure rather than weakening historical-content preservation",
+  "status": "RESOLVED: corrected targeted text/hash check returned rc0; all5 documents and49 local links validated, prior historical body byte-identical, root documents unchanged; final manifest seal remains separately recorded"
+}

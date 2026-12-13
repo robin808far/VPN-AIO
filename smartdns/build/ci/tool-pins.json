@@ -1,0 +1,20 @@
+{
+  "govulncheck": {"version": "v1.11.0", "validation": "Go checksum database sum.golang.org"},
+  "gitleaks": {
+    "version": "8.30.1",
+    "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
+    "sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  },
+  "pip": {
+    "version": "26.3",
+    "url": "https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl",
+    "sha256": "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13"
+  },
+  "semgrep": {"version": "1.189.0", "validation": "Complete Linux/amd64 Python3.12 wheel closure pinned by SHA256 in semgrep-requirements.txt"},
+  "semgrepRules": {
+    "commit": "8eb1ac1eaf0926a8b0434a68552f74edcda40db4",
+    "url": "https://codeload.github.com/semgrep/semgrep-rules/tar.gz/8eb1ac1eaf0926a8b0434a68552f74edcda40db4",
+    "prefix": "semgrep-rules-8eb1ac1eaf0926a8b0434a68552f74edcda40db4",
+    "sha256": "8ed3ded7ad8380329d56ac54885f25654b08bf70db3027523c14d8dc7fcfd8c2"
+  }
+}

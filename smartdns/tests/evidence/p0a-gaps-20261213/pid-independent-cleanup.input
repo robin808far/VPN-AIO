@@ -1,0 +1,9 @@
+import json,os,pathlib,subprocess
+hits=[]
+for p in pathlib.Path('/proc').glob('[0-9]*/cmdline'):
+ try:
+  a=p.read_bytes().split(b'\0')
+  if b'pid_reuse.py' in b' '.join(a) and a and a[0] in (b'/usr/bin/python3',b'python3'):
+   hits.append({'pid':int(p.parent.name),'argv':[s.decode(errors='replace') for s in a]})
+ except OSError:pass
+print(json.dumps({'pidReuseHelpers':hits,'unitShow':subprocess.run(['systemctl','--user','show','smartdns-p0a-preflight-2155.service','-p','LoadState','-p','ActiveState'],capture_output=True,text=True).__dict__},default=str))

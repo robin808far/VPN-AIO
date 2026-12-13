@@ -1,0 +1,30 @@
+{
+  "observedUTC": "2026-12-12T23:22:54.462412+00:00",
+  "kind": "Bounded installed-tool discovery only; no scanner or native Windows test/build execution",
+  "PATH": {
+    "govulncheck": null,
+    "semgrep": null,
+    "gitleaks": null,
+    "gosec": null,
+    "osv-scanner": null,
+    "trufflehog": null,
+    "trivy": null
+  },
+  "knownExistingBins": {
+    "C:\\Users\\mef\\go\\bin": [],
+    "C:\\Users\\mef\\.local\\bin": [],
+    "C:\\Users\\mef\\.cargo\\bin": [],
+    "C:\\ProgramData\\chocolatey\\bin": [],
+    "C:\\Users\\mef\\scoop\\shims": []
+  },
+  "semgrepPythonModule": false,
+  "nativeHostInventory": "Reused historical Linux/amd64 inventory; no SSH/new host inventory",
+  "scans": "NOT RUN",
+  "installation": false,
+  "nativeRulesAdvisories": "Not supplied/verified",
+  "staticReferences": [
+    "smartdns/tests/evidence/p0a-20261212/reviews.json",
+    "smartdns/tests/evidence/p0a-host-20261213/reviews.json",
+    "smartdns/tests/evidence/p0a-gaps-20261213/reviews-final.json"
+  ]
+}

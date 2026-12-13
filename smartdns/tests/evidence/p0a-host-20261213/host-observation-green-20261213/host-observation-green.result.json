@@ -1,0 +1,52 @@
+{
+  "argv": [
+    "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin/go",
+    "test",
+    "-mod=readonly",
+    "-count=1",
+    "-timeout=30s",
+    "-json",
+    "./internal/lifecycle",
+    "-run",
+    "^TestHost(StatusCannot|RejectsChanged|SameUID|Conflicting)"
+  ],
+  "cwd": "/tmp/smartdns-p0a-acceptance-20261212-1855/host-observation-green-20261213/source",
+  "elapsedSeconds": 5.4319815509952605,
+  "environment": {
+    "CC": "/tmp/vpn-aio-v740-validation.X6T4PG/toolchain/usr/bin/x86_64-linux-gnu-gcc-13",
+    "CGO_ENABLED": "1",
+    "GOARCH": "amd64",
+    "GOCACHE": "/tmp/smartdns-p0a-acceptance-20261212-1855/gocache",
+    "GOENV": "off",
+    "GOFLAGS": "",
+    "GOMAXPROCS": "2",
+    "GOMODCACHE": "/tmp/smartdns-p0a-acceptance-20261212-1855/modcache",
+    "GOOS": "linux",
+    "GOPATH": "/tmp/smartdns-p0a-acceptance-20261212-1855/gopath",
+    "GOPROXY": "off",
+    "GOROOT": "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go",
+    "GOSUMDB": "off",
+    "GOTMPDIR": "/tmp/smartdns-p0a-acceptance-20261212-1855/gotmp",
+    "GOTOOLCHAIN": "local",
+    "GOVCS": "*:off",
+    "GOWORK": "off",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "LD_LIBRARY_PATH": "/tmp/vpn-aio-v740-validation.X6T4PG/toolchain/usr/lib/x86_64-linux-gnu",
+    "PATH": "/tmp/vpn-aio-v740-validation.X6T4PG/goroot/go/bin:/tmp/vpn-aio-v740-validation.X6T4PG/bin:/tmp/vpn-aio-v740-validation.X6T4PG/toolchain/usr/bin:/usr/sbin:/usr/bin:/bin",
+    "TMPDIR": "/tmp/smartdns-p0a-acceptance-20261212-1855/tmp",
+    "TZ": "UTC"
+  },
+  "logSHA256": "18670131a840d2dbc12eef1e8fd1373a8e2ddc1cb8b48809161c4f48b0d7dfe4",
+  "name": "host-observation-green",
+  "returncode": 0,
+  "sourceMatchesInput": true,
+  "startedUTC": "2026-12-12T21:39:24Z",
+  "tests": {
+    "github.com/robin808far/VPN-AIO/smartdns/internal/lifecycle/TestHostConflictingRequestIDCannotReportAnotherSuccess": "pass",
+    "github.com/robin808far/VPN-AIO/smartdns/internal/lifecycle/TestHostRejectsChangedInventoryAndForeignTarget": "pass",
+    "github.com/robin808far/VPN-AIO/smartdns/internal/lifecycle/TestHostSameUIDAndSocketSubstitutionBoundary": "pass",
+    "github.com/robin808far/VPN-AIO/smartdns/internal/lifecycle/TestHostStatusCannotRecoverPendingJournal": "pass"
+  },
+  "timedOut": false
+}

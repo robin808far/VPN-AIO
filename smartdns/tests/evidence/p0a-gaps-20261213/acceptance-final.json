@@ -1,0 +1,270 @@
+{
+  "overallP0A": "PARTIAL",
+  "ownership": "parent is sole integrator and report/evidence/manifest writer; backend owns new systemd test only",
+  "startingManifestSHA256": "4ce9ab2e3751c10e6cfbe97abcfc3ad8bdd51a64c26904a2df654d22d0f505cf",
+  "intake": {
+    "status": "PASS",
+    "entries": 349,
+    "differences": [],
+    "protectedTrackedFilesMatched": 998,
+    "gitlinks": 2,
+    "newTestHashesMatched": {
+      "smartdns/internal/lifecycle/process_pid_reuse_linux_test.go": "597329d466c6a0ea63fb03dce59da0f3600c2284bac5ebdd106f03e0d5623dc7",
+      "smartdns/tests/helpers/pid_reuse.py": "f6821a9fb013baebc3e765901e43f2b7f9bd80be89f50bc3eb04cf757368fb59",
+      "smartdns/tests/integration/systemd_user_linux_cgo_test.go": "a6911794d708f457c20b05d4566f409b84199d6ed4be70ec5589a254bdd40473"
+    }
+  },
+  "nativeWindows": {
+    "status": "BLOCKED",
+    "newRuntimeTests": "NOT RUN",
+    "reason": "Existing Go1.27.4 windows/amd64 CGO0; no detected GCC/Clang/CL/Zig in PATH or named common locations; vswhere native-C component query empty. Windows Store lock, ProcessManager, Host and Artifact backend/ACL port absent.",
+    "next": "Provide an already installed authorized native Windows C toolchain AND verified Windows ownership/ACL/lock/process/activation implementation; then run native SQLite/host checks. No installation or port attempted."
+  },
+  "nativeLinuxARM64": {
+    "status": "BLOCKED",
+    "newBuildOrRuntime": "NOT RUN",
+    "reason": "Existing authorized native SmartDNS host is x86_64; Windows host AMD64, no WSL distribution; zero registered self-hosted repository runners. Release hosted ARM label is configuration only, without an authorized SmartDNS job.",
+    "next": "Provide an existing authorized native Linux/arm64 sandbox with matching native Go/C compiler, cached sqlite pin and namespace permissions. No new host or infrastructure was configured."
+  },
+  "pidReuse": {
+    "status": "PASS_BOUNDED_RETAINED",
+    "scope": "Real exact numerical PID reuse after completed Wait; stop, killAndWait, shutdown protect fixture-only replacements",
+    "evidence": "pid-native-01/pid-reuse-native.result.json",
+    "topPass": 1,
+    "subPass": 3,
+    "fail": 0,
+    "skip": 0,
+    "logSHA256": "c521143cb8c33cfbdbfcfb1caafe50fa3670ef6effb0e2aa131f61270e1b037d",
+    "preWaitConcurrency": "NOT RUN: not covered by this deterministic post-Wait scenario",
+    "limits": "Python signal counter tracks SIGTERM only; liveness/challenge identity and reap also checked. Does not independently prove pidfd behavior or all signal types.",
+    "rerun": "NOT RUN: prior exact post-Wait success preserved"
+  },
+  "systemd": {
+    "status": "PASS_BOUNDED",
+    "scope": "Existing systemd255 same-UID temporary user unit; private network/mount; pinned prior Linux/amd64 host/daemon; explicit start, clean stop and reopen without daemon replay",
+    "evidence": "systemd-native-02/evidence/result.json",
+    "returncode": 0,
+    "timedOut": false,
+    "logSHA256": "2a37341d1f6d5d82fe0684ad81f3f93f5a174686bb6de70643a650113c519573",
+    "testBinarySHA256": "e98a1831757997cb85c26442da12881c90936488f725a4c160cba3c0641ff818",
+    "actualStartedUTC": "2026-12-12T22:25:29Z",
+    "unit": "smartdns-p0a-9954cbfc-6602-41fb-af15-aaf66347bb8a.service",
+    "outerAttempt01": {
+      "status": "FAIL_FIXTURE_GUARD",
+      "returncode": 1,
+      "unitCreated": false,
+      "source": "systemd-native-01/evidence/systemd-native.log"
+    },
+    "outerAttempt02": {
+      "status": "PASS",
+      "returncode": 0,
+      "topPass": 1,
+      "subPass": 0,
+      "fail": 0,
+      "skip": 0,
+      "ownerInvocations": 2
+    },
+    "receipts": [
+      {
+        "status": "PASS_RUNTIME_VERIFIED",
+        "ownerPID": 251385,
+        "ownerStarttime": "79363879",
+        "originalPath": "/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919/.smartdns-systemd-exit.json",
+        "verifiedBytes": 67,
+        "verifiedBodySHA256": "709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a",
+        "verifiedBody": "{\"SERVICE_RESULT\":\"success\",\"EXIT_CODE\":\"exited\",\"EXIT_STATUS\":\"0\"}",
+        "serviceResult": "success",
+        "exitCode": "exited",
+        "exitStatus": 0,
+        "sourceLog": "systemd-native-02/evidence/systemd-native.log",
+        "sourceLogSHA256": "2a37341d1f6d5d82fe0684ad81f3f93f5a174686bb6de70643a650113c519573",
+        "sourceLine": 9,
+        "evidenceType": "Derived record from original runtime-verification log; not the removed raw receipt",
+        "originalFileRetained": false,
+        "runtimeValidation": "Fresh absent path; fixed ExecStopPost; O_EXCL|O_NOFOLLOW; regular0600, UID, single link, inode equality, bounded exact body; first verified file removed before second start"
+      },
+      {
+        "status": "PASS_RUNTIME_VERIFIED",
+        "ownerPID": 251441,
+        "ownerStarttime": "79364047",
+        "originalPath": "/tmp/smartdns-p0a-gaps-20261213-2155/tmp/h-2957746919/.smartdns-systemd-exit.json",
+        "verifiedBytes": 67,
+        "verifiedBodySHA256": "709d8c793e810d2443c0c3e01d0dd730780942a5165a156e7cc0ff92c9400c2a",
+        "verifiedBody": "{\"SERVICE_RESULT\":\"success\",\"EXIT_CODE\":\"exited\",\"EXIT_STATUS\":\"0\"}",
+        "serviceResult": "success",
+        "exitCode": "exited",
+        "exitStatus": 0,
+        "sourceLog": "systemd-native-02/evidence/systemd-native.log",
+        "sourceLogSHA256": "2a37341d1f6d5d82fe0684ad81f3f93f5a174686bb6de70643a650113c519573",
+        "sourceLine": 13,
+        "evidenceType": "Derived record from original runtime-verification log; not the removed raw receipt",
+        "originalFileRetained": false,
+        "runtimeValidation": "Fresh absent path; fixed ExecStopPost; O_EXCL|O_NOFOLLOW; regular0600, UID, single link, inode equality, bounded exact body; first verified file removed before second start"
+      }
+    ],
+    "receiptsLimit": "The two expected receipts are the two owner invocations inside run02, not two successful outer tests. Removed raw receipts are not claimed retained; exact log assertions plus reviewed source prove runtime verification.",
+    "thirdRun": "NOT RUN: recovered existing completed second process/result, no retry necessary",
+    "productionServices": "Unchanged fixture-only control path; independent readback finds no actual SmartDNS system/user unit, unit file or process",
+    "bootInstallTemplates": "NOT RUN: outside temporary-unit runtime qualification"
+  },
+  "independentCI": {
+    "status": "BLOCKED",
+    "inspection": "PASS read-only; repository credential has admin/maintain/push/pull; Actions enabled allowed_actions all; main protection404 Branch not protected, branch rules empty; local and remote-main CODEOWNERS absent in standard locations; dedicated workflow absent; registered self-hosted runners0",
+    "next": "Explicit assignment of .github/workflows/smartdns-check.yml to a named CI owner, approved scope/triggers and native runners/isolation; separate publication/dispatch authorization. Existing admin capability does not establish task ownership or permission to write workflow.",
+    "workflowWrites": false,
+    "secretPermissionSettingChanges": false,
+    "jobDispatch": false
+  },
+  "securityScanners": {
+    "status": "BLOCKED",
+    "scan": "NOT RUN",
+    "tools": "govulncheck, Semgrep, Gitleaks, gosec, osv-scanner, trufflehog absent in inspected PATH/known bins; semgrep Python module absent locally/native",
+    "static": "CLEAR_STATIC bounded fixture review; never equivalent to complete scanner coverage",
+    "next": "Provide existing approved scanner binaries and local advisory/rule/config data; installation not authorized."
+  },
+  "priorEvidence": {
+    "status": "PASS",
+    "scope": "Retained actual prior bounded Linux/amd64 evidence; 41 production Go files and232 old evidence files hash match",
+    "rerun": "NOT RUN: unchanged inputs and user prohibition on duplicate tests"
+  },
+  "historicalCrossCompile": "PARTIAL: old CGO0 Linux/arm64 compilation retained only; no cross-build in this task",
+  "findings": [
+    {
+      "id": "PREFLIGHT-BINARY-PATH-01",
+      "owner": "parent",
+      "severity": "Minor fixture",
+      "evidence": "pretest-binaries-units.json: pin mismatch on older bin/smartdnsctl",
+      "rootCause": "Final previous artifacts reside in bin/host-final, as native-binaries.json states",
+      "repair_round": 1,
+      "correction": "Use exact prior reported bin/host-final paths and pins",
+      "verification": "verified-prior-binaries.json/stdout",
+      "status": "RESOLVED",
+      "stopCondition": "No execution if either final pin mismatches"
+    },
+    {
+      "id": "PREFLIGHT-EMPTY-UNIT-LIST-01",
+      "owner": "parent",
+      "severity": "Minor fixture",
+      "evidence": "pretest-binaries-units-round1 stderr CalledProcessError list-unit-files returned1",
+      "rootCause": "systemctl list-unit-files wildcard no matches returns1 empty output; check_output treated absence as error",
+      "repair_round": 1,
+      "correction": "Preserve rc/stdout/stderr with run; absent unit independently show not-found/inactive",
+      "verification": "verified-prior-binaries.json; systemd-preflight-cleanup-readback.json; pid-independent-cleanup.json",
+      "status": "RESOLVED",
+      "stopCondition": "Do not classify command-specific no-match exit as runtime failure or PASS"
+    },
+    {
+      "id": "SYSTEMD-NET-GUARD-01",
+      "severity": "Minor fixture",
+      "status": "RESOLVED",
+      "owner": "backend correction, parent integration",
+      "repair_round": 1,
+      "evidence": "run01 failed before any unit; run02 exact test passed with only inert allowed fallbacks",
+      "verification": "systemd-native-02/evidence/systemd-native.log",
+      "stopCondition": "No third run"
+    },
+    {
+      "id": "SD-01",
+      "severity": "Important",
+      "classification": "VALID",
+      "status": "RESOLVED",
+      "owner": "parent integration",
+      "repair_round": 1,
+      "rootCause": "--collect can erase unit exit status",
+      "correction": "Positive fresh ExecStopPost receipts required for both owners",
+      "evidence": "Two success/exited/0 receipts and exact source/binary/log hashes",
+      "verification": "systemd-native-02/evidence/systemd-native.log; reviews-final.json",
+      "stopCondition": "No PASS without receipts; correction loop closed"
+    }
+  ],
+  "forbidden": "No root PROGRESS.md/HANDOFF.md or substitute, P0B/panel/Tunnel/Release/Production/shared workflow writes, install/dependency/commit/push/merge/tag/publish/release.",
+  "utc": "2026-12-12T22:36:49.034867+00:00",
+  "independentCleanup": {
+    "status": "PASS_BOUNDED",
+    "utc": "2026-12-12T22:32:18Z",
+    "evidence": "independent-final-readback.stdout",
+    "metadata": "independent-final-readback.json",
+    "originalIndependentReadback": "systemd-native-02-independent-cleanup.stdout",
+    "exactUnit": "not-found/inactive/MainPID0",
+    "fixtureDirectory": "absent",
+    "temporaryEntries": 0,
+    "runtimeUnitFiles": 0,
+    "matchingProcesses": 0,
+    "observedGenerations": "all three absent",
+    "network": "only host network namespace observed; wrapper/unit network namespaces absent; no named netns; only SSH/DNS/DHCP host listeners; fixture Unix endpoint absent",
+    "action": "Read-only independent observer, no start/stop/signal/delete; existing successful cleanup not repeated",
+    "retained": "Dedicated source/build cache, binaries and logs intentionally retained as evidence; private per-test runtime directory and unit removed"
+  },
+  "preWaitPIDRace": {
+    "status": "NOT RUN",
+    "designOnly": true,
+    "architect": "ses_d939bb07affeh7E5JK3qTF3eGs",
+    "explanation": "A still-unreaped child/zombie reserves its numerical PID. Relevant gap is after kernel reap but before os.Process release / cmd.Wait return / done publication. Sleep/stress or pausing after cmd.Wait cannot deterministically select the earlier boundary.",
+    "feasibleCandidate": "Disposable test-only toolchain seam or controlled syscall-exit interception of the fixture-owned waiter OS thread, verified private PID namespace, clone3(set_tid) fixture replacement, retained original os.Process, bounded IPC and liveness/no-signal proof",
+    "prerequisites": "Exact native Go1.27.5 wait/signal path and selected pidfd-vs-PID backend must be established; isolate every process, avoid external wait/reap/forged os.Process; independently review seam/trace safety before any separate execution",
+    "currentLimit": "Production processStartOwned immediately Waits on a locked OS thread; no existing deterministic boundary hook. No tracer/seam installed, built or run. Runtime pidfd selection is not proved by source alone.",
+    "stop": "No real unrelated PID selected/signaled; no production code, Go runtime or kernel setting modified; no extra PID test executed"
+  },
+  "unchangedProductionGoFiles": 41,
+  "unchangedPriorEvidenceFiles": 232,
+  "newSourceHashes": {
+    "smartdns/internal/lifecycle/process_pid_reuse_linux_test.go": "597329d466c6a0ea63fb03dce59da0f3600c2284bac5ebdd106f03e0d5623dc7",
+    "smartdns/tests/helpers/pid_reuse.py": "f6821a9fb013baebc3e765901e43f2b7f9bd80be89f50bc3eb04cf757368fb59",
+    "smartdns/tests/integration/systemd_user_linux_cgo_test.go": "a6911794d708f457c20b05d4566f409b84199d6ed4be70ec5589a254bdd40473"
+  },
+  "reviews": {
+    "scope": "Bounded source/evidence re-review of corrected temporary systemd fixture; no production change",
+    "branch": "design/smartdns-unified-panel-20261212",
+    "head": "25de975e063b863f33630cfc13dec20d307d0106",
+    "systemdTestSHA256": "a6911794d708f457c20b05d4566f409b84199d6ed4be70ec5589a254bdd40473",
+    "quality": {
+      "session": "ses_d939e4814ffetDan4Gq4wMMmM2",
+      "verdict": "PASS_STATIC_BOUNDED",
+      "finding": "SD-01",
+      "severity": "Important",
+      "classification": "VALID",
+      "resolution": "RESOLVED",
+      "repair_round": 1,
+      "owner": "parent integration",
+      "reason": "Collection no longer substitutes for clean exit: every normal stop requires a fresh positively validated success/exited/0 receipt; first receipt is verified and removed before second owner admission.",
+      "limits": "Same JSON body/hash is expected; independence is sequential fresh exclusive creation, not unique body identity. Original receipts were runtime-validated then removed, not preserved raw artifacts. No boot/install/data-plane or whole-branch claim. Reviewer ran no commands."
+    },
+    "security": {
+      "session": "ses_d939ccb5fffet5jxbUQ7w1pRU8",
+      "verdict": "CLEAR_STATIC",
+      "scope": "Exact DOWN/unaddressed kernel fallback allowlist, private path gate, fixed Python ExecStopPost recorder, exclusive no-follow 0600 fsynced receipt, positive exit assertion and fixture-only teardown",
+      "findings": [],
+      "execution": "NOT RUN by auditor; inspected source and parent execution records only",
+      "scanners": "BLOCKED / NOT PERFORMED: approved installed scanner binaries/rules unavailable"
+    },
+    "fixtureGuard": {
+      "finding": "SYSTEMD-NET-GUARD-01",
+      "severity": "Minor fixture",
+      "classification": "VALID",
+      "resolution": "RESOLVED",
+      "owner": "backend correction, parent integration",
+      "repair_round": 1,
+      "evidence": "run01 fails before fixture creation; run02 passes with UP loopback and only named DOWN/unaddressed gre0/gretap0/erspan0"
+    },
+    "priorPIDReview": {
+      "reference": "reviews-initial.json:pid",
+      "status": "PASS retained, post-Wait only; no test repeat or new implementation review required"
+    },
+    "prohibitedWrites": "No reviewer/auditor writes; no PROGRESS.md/HANDOFF.md or substitute continuity document",
+    "noThirdRun": true
+  },
+  "manifest": {
+    "starting": "smartdns/SHA256SUMS",
+    "startingSHA256": "4ce9ab2e3751c10e6cfbe97abcfc3ad8bdd51a64c26904a2df654d22d0f505cf",
+    "startingRetainedUnchanged": true,
+    "final": "smartdns/SHA256SUMS.final",
+    "status": "Generated after final report/evidence writes; every entry reopened by final verification",
+    "coverage": "All smartdns and docs/smartdns files, including original manifests, logs, derived receipts, final acceptance and Git scope; excludes final manifest itself; final hash stored externally to avoid self-reference"
+  },
+  "continuation": {
+    "overall": "PARTIAL",
+    "next": "No further runtime work from this checkpoint. Remaining acceptance needs verified Windows backend/toolchain, authorized native ARM64 runner, assigned CI owner/dispatch authorization and existing approved scanners/rules. Pre-Wait race has design only; any execution needs a deterministic fixture with reviewed boundary controls.",
+    "finished": "Second systemd result, two owner receipts, independent cleanup, unchanged source/prior evidence, final manifest and Git integrity",
+    "forbidden": "P0B, shared workflow, Tunnel, releasev7.4.2, Production and Git publication remain excluded; root PROGRESS.md/HANDOFF.md and substitute status documents not written"
+  }
+}

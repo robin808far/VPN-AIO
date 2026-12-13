@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "C:\\Program Files\\GitHub CLI\\gh.EXE",
+    "api",
+    "--method",
+    "GET",
+    "repos/robin808far/VPN-AIO/actions/workflows",
+    "--jq",
+    "{total_count,workflows:[.workflows[]|{id,path,state}]}"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T22:49:54.377691+00:00",
+  "finishedUTC": "2026-12-12T22:49:55.749834+00:00",
+  "returncode": 0,
+  "timedOut": false,
+  "stdout": "ci-workflows.stdout",
+  "stdoutSHA256": "86d016f9c475ea7153a725ee4813eef8c28980785fddd2e49b257f3d8f1faed9",
+  "stderr": "ci-workflows.stderr",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "ubuntutest1",
+    "systemctl --user show smartdns-p0a-preflight-2155.service -p LoadState -p ActiveState"
+  ],
+  "cwd": "C:\\Users\\mef\\.local\\share\\opencode\\worktree\\e0bdca\\smartdns-unified-design-20261212",
+  "startedUTC": "2026-12-12T21:59:30.423793+00:00",
+  "finishedUTC": "2026-12-12T21:59:30.750048+00:00",
+  "rc": 0,
+  "stdoutSHA256": "0346f0ff3043eecac3e566c78a7798a6369c1053b7e673ad4f0e86c7889dc435",
+  "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
