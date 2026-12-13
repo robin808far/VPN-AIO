@@ -34,9 +34,31 @@
 | CI و امنیت | CI مستقل اجرا نشده، Scannerها موجود نیستند و NOT RUN؛ مجوز repo/workflow بررسی‌شده، نه اجرای CI؛ static review جای Scanner نیست |
 | Client DNS | Windows/Linux/macOS/Android/iOS/Smart TV و دستگاه سازگار، فقط تنظیم DNS؛ آزمون resolver واقعی/UDP/TCP و DoT/DoH طبق قابلیت، auth و تفاوت دستگاه در P1/P2؛ اکنون **NOT RUN / NOT IMPLEMENTED** |
 
-کامل‌شدن همین اصلاح اسنادی، P0-A یا کل سرویس را کامل نمی‌کند؛ P0-A تا تعیین تکلیف گیت‌های واقعی PARTIAL می‌ماند. مدیریت نهایی از همان VPN-AIO است و هیچ وابستگی اجباری VPN/Tunnel/FRP/GOST اضافه نمی‌شود. آغاز P0-B یا کارکرد Client/data plane با این چک‌لیست مجاز نمی‌شود.
+در checkpoint آن اصلاح اسنادی، P0-A هنوز PARTIAL بود؛ گیت CI دقیق منبع و Scannerها بعداً با درخواست صریح کاربر تکمیل شد. وضعیت جاری در بخش پذیرش P0-A پایین‌تر ثبت است. مدیریت نهایی از همان VPN-AIO است و هیچ وابستگی اجباری VPN/Tunnel/FRP/GOST اضافه نمی‌شود. آغاز P0-B یا کارکرد Client/data plane با این چک‌لیست مجاز نمی‌شود.
 
-## تعیین تکلیف Finalization جاری — 2026-12-13
+## پذیرش جاری P0-A پس از CI دقیق منبع — 2026-12-13
+
+**P0-A: PASS_SCOPED.** هر دو Job یعنی `native` و `scanners` روی SHA دقیق شاخه
+موفق شدند و checksum آرشیوها، فایل‌های گزارش و manifest کامل Source احراز شد.
+حدود پذیرش فقط A1–A4 و مسئولیت‌های پایهٔ مستقل SmartDNS است؛ این نتیجه به معنی
+تکمیل کل P0، ادغام پنل یا آماده‌بودن DNS/data plane نیست. مرجع اجرای نهایی، آخرین
+Run شاخهٔ `ci/smartdns-p0a-final` و گزارش جاری `PROGRESS.md` است.
+
+| Gate ضروری P0-A | نتیجه |
+| --- | --- |
+| ماژول مستقل، GOWORK=off، API/config/schema/PKI و build | PASS روی منبع دقیقِ CI |
+| SQLite بومی Linux/amd64، migration، journal/recovery و process/artifact lifecycle | PASS؛ ۶۸۰ نتیجهٔ مثبت، پنج SKIP مستند و هیچ شکست، مطابق گزارش Run دقیق |
+| `go vet` و ساخت هر دو CLI | PASS روی Linux/amd64 با CGO=1 |
+| CI مستقل، Source/نسخه/خروجی/Artifactهای exact-SHA | PASS؛ دو Job کامل و checksumها احراز شده‌اند |
+| govulncheck، Semgrep و Gitleaks روی محدودهٔ کامل | PASS طبق policy؛ raw hitها صریح و هر false positive disposition شده است، مورد حل‌نشده باقی نمانده |
+| بازبینی مستقل کد و امنیت | PASS محدود؛ یافتهٔ Important/Critical باز گزارش نشده |
+| مرز PID post-reap/pre-Wait | تکمیلی **NOT RUN**؛ blocker نیست و ایمنی آن ادعا نمی‌شود |
+| Linux/arm64 Native | **NOT TESTED / DEFERRED** |
+
+گزارش‌های تاریخیِ قبل از انتشار در بخش بعد حفظ شده‌اند و وضعیت‌های BLOCKED آن‌ها
+برای وضعیت فعلی معتبر نیستند.
+
+## Snapshot تاریخی پیش از انتشار — P0-A PARTIAL — 2026-12-13
 
 **P0-A: PARTIAL؛ پیشنهاد PASS_SCOPED صادر نمی‌شود.** مرجع جزئیات، [گزارش پذیرش ماژول](../../smartdns/README.md#p0-a-finalization--2026-12-13) و [شواهد نهایی](../../smartdns/tests/evidence/p0a-finalization-20261213/acceptance.json) است. معیارها از A1–A4، ماتریس همین برنامه و ADR استخراج شدند؛ وضعیت تاریخی هیچ آزمون به PASS تازه تبدیل نشده است.
 

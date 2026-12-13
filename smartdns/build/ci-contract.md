@@ -44,7 +44,24 @@ contracts; they do not bootstrap tools. Current workflow helpers are under
 `build/ci/`. Historical observations below are preserved as evidence of their
 original checkpoints, not current execution results or authorization barriers.
 
-## Current finalization disposition — 2026-12-13
+## Current scoped P0-A disposition — 2026-12-13
+
+P0-A is **PASS_SCOPED** for the current branch revision: its exact-SHA `native`
+and `scanners` jobs succeeded, and the downloaded archives, report checksums and
+complete source manifest verified against that SHA. The native job covers Linux/amd64,
+CGO=1, GOWORK=off, real SQLite, the full test suite, vet and both CLI builds in
+private namespaces. The scanner job runs govulncheck, Semgrep and Gitleaks over
+the entire independent SmartDNS source boundary and fails on missing paths,
+reports, data/config or unresolved findings. The latest exact-source workflow
+run for `ci/smartdns-p0a-final` is authoritative; root `PROGRESS.md` records its
+SHA, run ID and artifact hashes.
+
+The result is limited to P0-A. P0-B/panel, P1 DNS/resolvers, production
+installation, Windows Native and Linux/arm64 Native are outside this acceptance;
+ARM64 remains **NOT TESTED / DEFERRED**. The pre-Wait PID case remains a
+supplemental **NOT RUN** item.
+
+## Historical blocker checkpoint before publication — 2026-12-13
 
 Independent Linux/amd64 CI remains a **required P0-A gate: BLOCKED**, execution
 **NOT RUN**. Fresh authenticated GET inspection confirms repository admin/push

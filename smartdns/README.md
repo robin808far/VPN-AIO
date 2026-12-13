@@ -9,11 +9,27 @@ P0-A to `ci/smartdns-p0a-final`, and the independent workflow
 actual published commit and its retained CI artifacts; workflow existence or
 an intermediate local result is never an acceptance PASS.
 
+## P0-A scoped acceptance
+
+**Result: PASS_SCOPED.** The exact-source `native` and `scanners` jobs passed and
+both report artifacts were verified against their event SHA and source
+manifest. The current branch's exact-source workflow is the acceptance record.
+Native acceptance
+requires CGO=1, GOWORK=off, real SQLite, the full module suite, vet and both CLI
+builds in the private namespace. All three contract-required scanners must cover
+the complete SmartDNS boundary; reviewed findings stay explicit and unresolved
+findings fail the gate.
+
+This scope does not accept P0-B/panel integration, P1 DNS or resolver behavior,
+the complete product, or production installation. The pre-Wait PID race remains
+supplemental **NOT RUN**. Windows Native remains **OUT OF SCOPE** and ARM64
+Native remains **NOT TESTED / DEFERRED**.
+
 The starting manifest `SHA256SUMS.finalization-20261213` retains SHA256
 `8aaa96a54d61ac8446db41db906e61ae5a513004019bfa46905ba11164fe1eea`.
 Its604-file byte backup remains intact. Every historical manifest and original
 evidence file is preserved. The final source manifest is
-`SHA256SUMS.p0a-ci-20261213`; it covers the complete SmartDNS module, design
+`SHA256SUMS.p0a-final-20261213`; it covers the complete SmartDNS module, design
 documents and dedicated workflow, excluding only itself to avoid self-reference.
 CI's `source.sha256` includes that final manifest too, and is checked before and
 after execution.
