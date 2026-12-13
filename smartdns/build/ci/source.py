@@ -28,7 +28,7 @@ def main():
     root, output = Path(root).resolve(), Path(output).resolve()
     current = snapshot(root)
     text = manifest(current)
-    repository_manifest = 'smartdns/SHA256SUMS.p0a-ci-20261213'
+    repository_manifest = 'smartdns/SHA256SUMS.p0a-final-20261213'
     if repository_manifest in current:
         expected = manifest({p: digest for p, digest in current.items() if p != repository_manifest})
         if (root / repository_manifest).read_text() != expected:
