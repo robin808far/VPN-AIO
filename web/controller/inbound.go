@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -650,7 +651,7 @@ func (a *InboundController) addInbound(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.inboundCreateSuccess"), err)
 		return
 	}
-
+	clearEmptyInboundNodeID(inbound, c.Request.PostForm)
 	if coreMissingForProtocol(c, inbound.Protocol) {
 		return
 	}
@@ -768,6 +769,18 @@ func (a *InboundController) addInbound(c *gin.Context) {
 	// every other admin a table that isn't theirs.
 	inbounds, _ := a.inboundService.GetInboundsFor(user)
 	websocket.BroadcastInboundsToUser(user.Id, inbounds)
+}
+
+// clearEmptyInboundNodeID restores the form contract for the local target.
+// The Vue form represents Local as null; Qs.stringify sends that as an empty
+// form value, which Gin otherwise binds to a non-nil *int containing zero.
+// Do not normalize numeric zero: an explicitly supplied invalid remote id must
+// still fail RuntimeFor's strict node lookup rather than silently becoming local.
+func clearEmptyInboundNodeID(inbound *model.Inbound, form url.Values) {
+	values, exists := form["nodeId"]
+	if exists && len(values) > 0 && strings.TrimSpace(values[0]) == "" {
+		inbound.NodeID = nil
+	}
 }
 
 // delInbound deletes an inbound configuration by its ID.
